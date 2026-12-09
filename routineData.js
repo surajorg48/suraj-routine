@@ -1,6 +1,6 @@
 /**
  * SURAJ AESTHETIC TRANSFORMATION PROGRAM — DATABASE
- * Updated V6.1 with Restructured Abs, Progress Report & Daily Mobility Flow
+ * Updated V6.2 (Nov 15, 2026) with Carried-Over Weights, New Exercises, Progress & Mobility Updates
  * November 2026
  */
 
@@ -10,13 +10,13 @@ const ROUTINE_DATA = {
     "title": "6-Month Aesthetic Transformation Program",
     "age": 25,
     "height": "5'8\"",
-    "weight": "65-66 kg",
+    "weight": "65-67 kg",
     "status": "Natural Athlete",
     "standard": "Men's Physique Standard",
     "split": "6 Days / Week (Push / Pull / Legs / Push / Pull / Arms)",
-    "duration": "Extended to April–May 2027 (Originally 6 Months)",
-    "version": "Version 6.1 (Restructured Abs + Mobility)",
-    "date": "November 2026",
+    "duration": "Extended to April–May 2027 · Next check-in: December 15, 2026",
+    "version": "Version 6.2 (November 15, 2026)",
+    "date": "November 15, 2026",
     "theme": {
       "primary": "#F4510B",
       "secondary": "#263137",
@@ -77,49 +77,49 @@ const ROUTINE_DATA = {
     "schedule": [
       {
         "day": "Monday",
-        "session": "Push A — Upper Chest + Shoulders",
+        "session": "Push A — Upper Chest, Lower Chest, Shoulders, Triceps",
         "preWorkout": true,
         "amount": "1 scoop",
         "time": "5:50 AM"
       },
       {
         "day": "Tuesday",
-        "session": "Pull A — Lats + Biceps",
+        "session": "Pull A — Lats, Biceps, Upper Back",
         "preWorkout": true,
         "amount": "1 scoop",
         "time": "5:50 AM"
       },
       {
         "day": "Wednesday",
-        "session": "Legs + Abs",
+        "session": "Abs First, Then Legs",
         "preWorkout": false,
         "amount": "Skip (Save tolerance)",
         "time": "None"
       },
       {
         "day": "Thursday",
-        "session": "Push B — Mid + Lower Chest + Triceps",
+        "session": "Push B — Mid + Lower Chest, Triceps",
         "preWorkout": true,
         "amount": "1 scoop",
         "time": "5:50 AM"
       },
       {
         "day": "Friday",
-        "session": "Pull B — Rear Delts + Back + Abs",
+        "session": "Pull B — Rear Delts, Back, Arms + Abs",
         "preWorkout": true,
         "amount": "1 scoop",
         "time": "5:50 AM"
       },
       {
         "day": "Saturday",
-        "session": "Shoulders + Arms + Abs",
+        "session": "Abs First, Then Shoulders + Arms",
         "preWorkout": true,
         "amount": "1 scoop",
         "time": "5:50 AM"
       },
       {
         "day": "Sunday",
-        "session": "Complete Rest",
+        "session": "Complete Rest (5 min mobility + light walk)",
         "preWorkout": false,
         "amount": "None",
         "time": "Rest"
@@ -180,28 +180,28 @@ const ROUTINE_DATA = {
       ]
     },
     "legs": {
-      "title": "Legs Warm-Up (Wednesday)",
-      "duration": "7-9 min",
+      "title": "Legs Morning Prep & Warm-Up (Wednesday)",
+      "duration": "8-10 min",
       "steps": [
+        {
+          "text": "Morning Posture Prep: Couch Stretch 60 sec per side (fixes anterior pelvic tilt from desk work)",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=couch+stretch+hip+flexor+proper+form"
+        },
         {
           "text": "5 minutes stationary bike or incline treadmill (Zone 1/2)",
           "youtubeUrl": "https://www.youtube.com/results?search_query=stationary+bike+warmup+legs+zone+2"
         },
         {
-          "text": "10 bodyweight squats full depth with pause",
+          "text": "After the abs block: 10 bodyweight squats full depth with pause",
           "youtubeUrl": "https://www.youtube.com/results?search_query=bodyweight+squat+full+depth+pause+warmup+form"
         },
         {
-          "text": "10 leg swings forward/backward & sideways (each leg)",
+          "text": "10 leg swings each leg (forward/backward & sideways)",
           "youtubeUrl": "https://www.youtube.com/results?search_query=leg+swings+hip+mobility+warmup"
         },
         {
-          "text": "10 bodyweight glute bridges (hold top squeeze)",
+          "text": "10 bodyweight glute bridges + squat warm-up sets (10 kg × 15, 32.5 kg × 8, 42.5 kg × 5)",
           "youtubeUrl": "https://www.youtube.com/results?search_query=bodyweight+glute+bridge+activation+warmup"
-        },
-        {
-          "text": "Specific progressive warm-up sets for Barbell Squat",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=squat+warmup+pyramid+sets+proper+depth"
         }
       ]
     },
@@ -277,7 +277,7 @@ const ROUTINE_DATA = {
     ]
   },
   "nutrition": {
-    "dailyTarget": "130g protein / day minimum (2g × 65kg bodyweight = 130g)",
+    "dailyTarget": "130g protein / day (Stays at 130g; 65-67 kg recomposition)",
     "bellyFatPhilosophy": "80% of belly fat reduction is nutrition. One extra roti adds back what you burned in 5 minutes of cardio. You cannot out-train a bad diet.",
     "proteinSources": [
       {
@@ -370,24 +370,28 @@ const ROUTINE_DATA = {
     "mealPlanTotal": "~128 - 130g protein",
     "bellyFatRules": [
       {
-        "rule": "No eating 2 hours before sleep",
-        "reason": "Lowers nighttime insulin spikes so body burns stored adipose tissue overnight."
+        "rule": "No food after 9:00 PM",
+        "reason": "Eliminates late-night insulin spikes so your body burns stored adipose tissue overnight."
       },
       {
-        "rule": "Eat protein FIRST at every meal",
-        "reason": "Triggers peptide YY and satiety hormones, preventing carbohydrate overconsumption."
+        "rule": "Dinner before 8:00 PM if possible (same calories, earlier)",
+        "reason": "Improves digestion and overnight fat oxidation without cutting needed calories."
       },
       {
-        "rule": "Drink 3-4 litres of water daily",
-        "reason": "Essential for glycogen storage in muscle bellies and flushing sodium water retention."
+        "rule": "Do not cut food — weight is flat at 65-67 kg (recomping, not bulking)",
+        "reason": "Maintain food quality and 130g daily protein while leaning out through cardio and post-dinner walks."
       },
       {
-        "rule": "If weight unchanged for 2 weeks, reduce dinner rice by 1/2 cup",
-        "reason": "Slight deficit reduction without crashing metabolic rate or workout energy."
+        "rule": "20 min walk after dinner, 5 nights a week",
+        "reason": "Lowers post-meal blood glucose and adds effortless fat-loss expenditure without recovery cost."
       },
       {
-        "rule": "Sugar is the enemy — eliminate entirely",
-        "reason": "Cold drinks, biscuits, bakery treats, and mithai must be completely eliminated, not just reduced."
+        "rule": "Weigh every Monday morning and track the trend, not daily swings",
+        "reason": "Monitors true body recomposition trajectory rather than water-weight noise."
+      },
+      {
+        "rule": "Protein stays at 130 g per day & sleep 8 hours where you can",
+        "reason": "Protects muscle mass, drives recovery, and lowers cortisol around the midsection."
       }
     ]
   },
@@ -422,61 +426,61 @@ const ROUTINE_DATA = {
     {
       "name": "Incline Barbell Press",
       "target": "Upper Chest",
-      "startingWeight": "32.5kg"
+      "startingWeight": "35kg"
     },
     {
       "name": "Flat Barbell Bench Press",
       "target": "Mid Chest",
-      "startingWeight": "40kg"
+      "startingWeight": "42.5kg"
     },
     {
       "name": "Barbell Back Squat",
       "target": "Quads & Glutes",
-      "startingWeight": "50kg"
+      "startingWeight": "52.5kg"
     },
     {
       "name": "Wide Grip Lat Pulldown",
       "target": "Lats (Width)",
-      "startingWeight": "32.5kg"
+      "startingWeight": "35kg"
     },
     {
       "name": "Barbell Row (Overhand)",
       "target": "Back Thickness",
-      "startingWeight": "40kg"
+      "startingWeight": "42.5kg"
     }
   ],
   "days": [
     {
       "id": "monday",
       "day": "Monday",
-      "title": "Push A — Upper Chest + Shoulders",
+      "title": "Push A — Upper Chest + Lower Chest + Shoulders + Triceps",
       "sessionName": "Push A",
-      "primaryFocus": "Upper Chest Clavicular Priority + Side Delts + Triceps",
-      "duration": "~75 min",
+      "primaryFocus": "Upper Chest + Lower Chest (Decline DB Press) + Incline DB Fly + Side/Rear Delts + Triceps + Hanging Knee Raise",
+      "duration": "~85 min",
       "preWorkout": true,
       "preWorkoutTiming": "5:50 AM (1 scoop Karnage)",
       "warmupKey": "push",
       "finisher": {
         "name": "Cable Face Pull (Rear Delt Finisher)",
-        "target": "Rear Delts (high weekly frequency)",
+        "target": "Rear Delts (max weekly frequency)",
         "setsReps": "2 x 12",
-        "weight": "15kg",
+        "weight": "17.5 kg",
         "rest": "60 sec",
         "restSeconds": 60,
-        "note": "Rear delts are currently your most underdeveloped muscle and need maximum weekly frequency.",
+        "note": "Rear delts are one of your biggest gaps. Next step: +2.5 kg when 2×12 is clean.",
         "youtubeUrl": "https://www.youtube.com/results?search_query=cable+face+pull+rear+delts+external+rotation+proper+form"
       },
       "cardio": {
-        "name": "Stationary Cycling (Zone 2)",
-        "duration": "15-20 min",
-        "timing": "After lifting, never before",
+        "name": "Stationary Bike, Zone 2",
+        "duration": "15 min",
+        "timing": "After lifting",
         "intensity": "Conversational pace (Zone 2)",
-        "note": "Supports cardiovascular work capacity and recovery without eating into pressing strength or leg recovery."
+        "note": "Conversational pace — hard to talk, not gasping. Supports fat loss without hurting pressing recovery."
       },
       "exercises": [
         {
           "id": "ex_1",
-          "name": "Incline Barbell Press",
+          "name": "Incline Barbell Press (bench 30-35°, tempo 3-1-1-0)",
           "rawName": "Incline Barbell Press",
           "muscleGroup": "Upper Chest",
           "target": "Upper chest (clavicular head) — #1 Priority",
@@ -485,7 +489,7 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 8",
           "rest": "3 min",
           "restSeconds": 180,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2 | Sets 3-4: RIR 1",
           "warmupSets": [
             "10kg x 15",
             "20kg x 10",
@@ -494,30 +498,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "32.5kg x 8",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 8",
+              "defaultWeight": "35",
               "defaultReps": "8"
             },
             {
               "set": 2,
-              "target": "32.5kg x 8",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 8",
+              "defaultWeight": "35",
               "defaultReps": "8"
             },
             {
               "set": 3,
-              "target": "32.5kg x 7",
-              "defaultWeight": "32.5",
-              "defaultReps": "7"
+              "target": "35 kg × 8",
+              "defaultWeight": "35",
+              "defaultReps": "8"
             },
             {
               "set": 4,
-              "target": "32.5kg x 6",
-              "defaultWeight": "32.5",
-              "defaultReps": "6"
+              "target": "35 kg × 8",
+              "defaultWeight": "35",
+              "defaultReps": "8"
             }
           ],
-          "progression": "All 4x8 at RIR 2 → increase to 35kg. Stay if any set drops below 6.",
+          "progression": "37.5 kg when all sets hit 8 at RIR 2",
           "doThis": [
             "Set bench EXACTLY 30-35° — NOT 45°",
             "Retract scapula before unracking and hold throughout",
@@ -537,7 +541,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_2",
-          "name": "Incline Dumbbell Press",
+          "name": "Incline Dumbbell Press (30-35°)",
           "rawName": "Incline Dumbbell Press",
           "muscleGroup": "Upper Chest",
           "target": "Upper chest — second compound for upper chest priority",
@@ -546,31 +550,31 @@ const ROUTINE_DATA = {
           "setsReps": "3 x 10",
           "rest": "2 min",
           "restSeconds": 120,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "10kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "16kg x 10",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 10",
+              "defaultWeight": "18.5",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "16kg x 10",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 10",
+              "defaultWeight": "18.5",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "16kg x 10",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 10",
+              "defaultWeight": "18.5",
               "defaultReps": "10"
             }
           ],
-          "progression": "All 3x10 → increase to 18kg",
+          "progression": "20.5 kg when all sets hit 10",
           "doThis": [
             "Same angle as barbell press — 30-35°",
             "Full stretch at bottom, feel upper pec open",
@@ -587,141 +591,145 @@ const ROUTINE_DATA = {
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Incline%20Dumbbell%20Press%20exercise%20proper%20form"
         },
         {
-          "id": "ex_3",
-          "name": "Cable Low-to-High Fly",
-          "rawName": "Cable Low-to-High Fly",
+          "id": "ex_mon_inc_fly",
+          "name": "Incline DB Fly (NEW)",
+          "rawName": "Incline DB Fly",
           "muscleGroup": "Upper Chest",
-          "target": "Upper chest — constant cable tension through full range",
-          "equipment": "Cable Machine — Low Pulley",
-          "tempo": "2-1-2-1 (1 sec squeeze at top)",
-          "setsReps": "2 x 12",
+          "target": "Outer chest sweep — full pec stretch at the bottom (replaces Cable Low-to-High Fly)",
+          "equipment": "Dumbbells + Incline Bench (30°)",
+          "tempo": "3-1-1-0 (full stretch pause at bottom)",
+          "setsReps": "3 x 12",
           "rest": "90 sec",
           "restSeconds": 90,
-          "rir": "RIR 1 all sets",
+          "rir": "RIR 2",
           "warmupSets": [
-            "5kg x 12"
+            "6kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "8kg x 12",
-              "defaultWeight": "8",
+              "target": "10-12 kg × 12",
+              "defaultWeight": "10",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "8kg x 12",
-              "defaultWeight": "8",
+              "target": "10-12 kg × 12",
+              "defaultWeight": "10",
               "defaultReps": "12"
-            }
-          ],
-          "progression": "2x12 → add 2.5kg",
-          "doThis": [
-            "Pulleys set at LOWEST position",
-            "Fly upward and inward — matching upper chest fiber direction",
-            "Squeeze at top like clapping above your head"
-          ],
-          "neverDo": [
-            "Elbows bending too much — becomes a press",
-            "Standing too close to the cable stack"
-          ],
-          "youtubeQuery": "cable low to high fly upper chest clavicular head proper form tutorial",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=cable+low+to+high+fly+upper+chest+clavicular+head+proper+form+tutorial",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Cable%20Low-to-High%20Fly%20exercise%20proper%20form"
-        },
-        {
-          "id": "ex_4",
-          "name": "Cable Reverse Fly",
-          "rawName": "Cable Reverse Fly",
-          "muscleGroup": "Rear Delts",
-          "target": "Rear delt isolation — cable constant-tension variation",
-          "equipment": "Cable Machine — Low Pulley (crossed handles)",
-          "tempo": "2-1-2-1 (1 sec squeeze at contraction)",
-          "setsReps": "3 x 12-15",
-          "rest": "60 sec",
-          "restSeconds": 60,
-          "rir": "RIR 1 all sets",
-          "warmupSets": [
-            "5kg x 15"
-          ],
-          "workingSets": [
-            {
-              "set": 1,
-              "target": "7.5kg x 15",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
-            },
-            {
-              "set": 2,
-              "target": "7.5kg x 15",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "7.5kg x 15",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
+              "target": "10-12 kg × 12",
+              "defaultWeight": "10",
+              "defaultReps": "12"
             }
           ],
-          "progression": "3x15 → add 2.5kg (one pin)",
+          "progression": "+1 kg when all sets are clean",
           "doThis": [
-            "Cross the handles, pull hands apart and back",
-            "Squeeze shoulder blades together at the peak",
-            "Slight elbow bend throughout, held constant",
-            "Control the return — don't let the cables snap back"
+            "Keep a slight soft bend in elbows locked throughout the arc",
+            "Get a full deep pec stretch at the bottom before squeezing back up",
+            "Replace or add Cable Low-to-High Fly back only if you have extra time"
           ],
           "neverDo": [
-            "Using momentum or leaning back to move the weight",
-            "Going too heavy — this is a feel exercise, not a strength one",
-            "Bending elbows too much — turns it into a row"
+            "Turning the fly into a dumbbell press by bending elbows excessively",
+            "Bouncing out of the bottom stretch"
           ],
-          "youtubeQuery": "cable reverse fly rear delts cross cable proper form tutorial",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=cable+reverse+fly+rear+delts+cross+cable+proper+form+tutorial",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Cable%20Reverse%20Fly%20exercise%20proper%20form"
+          "youtubeQuery": "incline dumbbell fly upper chest outer sweep proper form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=incline+dumbbell+fly+upper+chest+outer+sweep+proper+form",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Incline+Dumbbell+Fly+proper+form"
+        },
+        {
+          "id": "ex_mon_dec_press",
+          "name": "Decline DB Press (NEW)",
+          "rawName": "Decline DB Press",
+          "muscleGroup": "Lower Chest",
+          "target": "Lower chest, fixes the top-heavy chest look (feet elevated on a flat bench if no decline bench)",
+          "equipment": "Dumbbells + Decline Bench (or flat bench with feet elevated)",
+          "tempo": "3-1-1-0",
+          "setsReps": "3 x 12",
+          "rest": "2 min",
+          "restSeconds": 120,
+          "rir": "RIR 2",
+          "warmupSets": [
+            "10kg x 12"
+          ],
+          "workingSets": [
+            {
+              "set": 1,
+              "target": "Start 16.5 kg × 12",
+              "defaultWeight": "16.5",
+              "defaultReps": "12"
+            },
+            {
+              "set": 2,
+              "target": "Start 16.5 kg × 12",
+              "defaultWeight": "16.5",
+              "defaultReps": "12"
+            },
+            {
+              "set": 3,
+              "target": "Start 16.5 kg × 12",
+              "defaultWeight": "16.5",
+              "defaultReps": "12"
+            }
+          ],
+          "progression": "+2 kg when all sets hit 12",
+          "doThis": [
+            "If gym has no decline bench, put feet elevated on a flat bench / plate to angle the torso",
+            "Keep elbows tucked ~45° — avoid flaring to 90°",
+            "Adjust starting weight by feel so the final rep finishes at RIR 2"
+          ],
+          "neverDo": [
+            "Bouncing dumbbells off the lower ribcage",
+            "Flaring elbows wide near the shoulders"
+          ],
+          "youtubeQuery": "decline dumbbell bench press lower chest proper form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=decline+dumbbell+bench+press+lower+chest+proper+form",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Decline+Dumbbell+Press+proper+form"
         },
         {
           "id": "ex_5",
-          "name": "Dumbbell Lateral Raise",
+          "name": "Dumbbell Lateral Raise (3 sec lowering, slight forward lean)",
           "rawName": "Dumbbell Lateral Raise",
           "muscleGroup": "Side Delts",
           "target": "Side delts — most important muscle for visible width",
           "equipment": "Dumbbells",
           "tempo": "1-0-3-0 (raise fast, LOWER SLOWLY 3 sec)",
-          "setsReps": "4 x 15 + Drop Set on Set 4",
+          "setsReps": "4 x 15, drop set on set 4",
           "rest": "60 sec",
           "restSeconds": 60,
-          "rir": "Sets 1-3: RIR 2 \\",
+          "rir": "Sets 1-3: RIR 2",
           "warmupSets": [
             "5kg x 15"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "8kg x 15",
-              "defaultWeight": "8",
+              "target": "10.5 kg × 15",
+              "defaultWeight": "10.5",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "8kg x 15",
-              "defaultWeight": "8",
+              "target": "10.5 kg × 15",
+              "defaultWeight": "10.5",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "8kg x 15",
-              "defaultWeight": "8",
+              "target": "10.5 kg × 15",
+              "defaultWeight": "10.5",
               "defaultReps": "15"
             },
             {
               "set": 4,
-              "target": "8kg x 15 then immediately 5kg x 10 — NO rest between weights",
-              "defaultWeight": "8",
+              "target": "10.5 kg × 15, drop to 7.5 kg × 10",
+              "defaultWeight": "10.5",
               "defaultReps": "15"
             }
           ],
-          "progression": "All 4x15 clean → increase to 10kg",
+          "progression": "12.5 kg when all 4 x 15 are clean",
           "doThis": [
             "Slight forward lean at hips (10-15°)",
             "Lead with ELBOWS not hands",
@@ -738,6 +746,57 @@ const ROUTINE_DATA = {
           "youtubeQuery": "dumbbell lateral raise side delts proper form technique hypertrophy",
           "youtubeUrl": "https://www.youtube.com/results?search_query=dumbbell+lateral+raise+side+delts+proper+form+technique+hypertrophy",
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Dumbbell%20Lateral%20Raise%20exercise%20proper%20form"
+        },
+        {
+          "id": "ex_4",
+          "name": "Cable Reverse Fly",
+          "rawName": "Cable Reverse Fly",
+          "muscleGroup": "Rear Delts",
+          "target": "Rear delt isolation — cable constant-tension variation",
+          "equipment": "Cable Machine — Low Pulley (crossed handles)",
+          "tempo": "2-1-2-1 (1 sec squeeze at contraction)",
+          "setsReps": "3 x 15",
+          "rest": "60 sec",
+          "restSeconds": 60,
+          "rir": "RIR 1 all sets",
+          "warmupSets": [
+            "5kg x 15"
+          ],
+          "workingSets": [
+            {
+              "set": 1,
+              "target": "10 kg × 15",
+              "defaultWeight": "10",
+              "defaultReps": "15"
+            },
+            {
+              "set": 2,
+              "target": "10 kg × 15",
+              "defaultWeight": "10",
+              "defaultReps": "15"
+            },
+            {
+              "set": 3,
+              "target": "10 kg × 15",
+              "defaultWeight": "10",
+              "defaultReps": "15"
+            }
+          ],
+          "progression": "+2.5 kg",
+          "doThis": [
+            "Cross the handles, pull hands apart and back",
+            "Squeeze shoulder blades together at the peak",
+            "Slight elbow bend throughout, held constant",
+            "Control the return — don't let the cables snap back"
+          ],
+          "neverDo": [
+            "Using momentum or leaning back to move the weight",
+            "Going too heavy — this is a feel exercise, not a strength one",
+            "Bending elbows too much — turns it into a row"
+          ],
+          "youtubeQuery": "cable reverse fly rear delts cross cable proper form tutorial",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=cable+reverse+fly+rear+delts+cross+cable+proper+form+tutorial",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Cable%20Reverse%20Fly%20exercise%20proper%20form"
         },
         {
           "id": "ex_6",
@@ -757,24 +816,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "17.5kg x 12",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 12",
+              "defaultWeight": "20",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "17.5kg x 12",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 12",
+              "defaultWeight": "20",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "17.5kg x 12",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 12",
+              "defaultWeight": "20",
               "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Pin elbows to sides — they do NOT move",
             "Spread rope apart at bottom for max contraction",
@@ -791,13 +850,13 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_mon_abs",
-          "name": "Hanging Knee Raise (Monday Abs Finisher)",
+          "name": "Hanging Knee Raise",
           "rawName": "⭐ CALISTHENICS — Hanging Knee Raise",
           "muscleGroup": "Lower Abs",
           "target": "Lower abs (Calisthenics knee curl) — Frequency addition without CNS fatigue",
           "equipment": "Pull-Up Bar",
           "tempo": "Controlled (3-1-1-0)",
-          "setsReps": "3 × 12",
+          "setsReps": "3 x 12",
           "rest": "60 sec",
           "restSeconds": 60,
           "rir": "RIR 1 all sets",
@@ -822,7 +881,7 @@ const ROUTINE_DATA = {
               "defaultReps": "12"
             }
           ],
-          "progression": "3×12 clean without swing → progress to straight-leg raise",
+          "progression": "Straight-leg raise when easy",
           "doThis": [
             "Dead hang start on bar",
             "Curl knees up toward chest using the lower abs, not momentum",
@@ -843,9 +902,9 @@ const ROUTINE_DATA = {
     {
       "id": "tuesday",
       "day": "Tuesday",
-      "title": "Pull A — Lats + Biceps",
+      "title": "Pull A — Lats + Biceps + Upper Back",
       "sessionName": "Pull A",
-      "primaryFocus": "Lat Width (V-Taper) + Horizontal Thickness + Biceps",
+      "primaryFocus": "Lat Width (V-Taper) + Horizontal Thickness + Biceps (No ab work today)",
       "duration": "~75 min",
       "preWorkout": true,
       "preWorkoutTiming": "5:50 AM (1 scoop Karnage)",
@@ -855,38 +914,38 @@ const ROUTINE_DATA = {
       "exercises": [
         {
           "id": "ex_7",
-          "name": "Pull-Ups",
+          "name": "Pull-Ups (full dead hang, chin over bar)",
           "rawName": "⭐ CALISTHENICS — Pull-Ups",
           "muscleGroup": "Lats & Biceps",
           "target": "Lats + biceps (Calisthenics compound)",
           "equipment": "Gym standard",
           "tempo": "Controlled (3-1-1-0)",
-          "setsReps": "3 sets",
-          "rest": "90 sec",
-          "restSeconds": 90,
+          "setsReps": "3 x 6-8, last set AMRAP",
+          "rest": "2 min",
+          "restSeconds": 120,
           "rir": "Sets 1-2: RIR 1-2 | Set 3: RIR 1 (AMRAP)",
           "warmupSets": [],
           "workingSets": [
             {
               "set": 1,
-              "target": "Bodyweight x 6-8 (RIR 1-2)",
+              "target": "Bodyweight × 6-8",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 6-8 (RIR 1-2)"
+              "defaultReps": "6-8"
             },
             {
               "set": 2,
-              "target": "Bodyweight x 6-8 (RIR 1-2)",
+              "target": "Bodyweight × 6-8",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 6-8 (RIR 1-2)"
+              "defaultReps": "6-8"
             },
             {
               "set": 3,
-              "target": "Bodyweight x AMRAP (RIR 1)",
+              "target": "Bodyweight × AMRAP",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x AMRAP (RIR 1)"
+              "defaultReps": "AMRAP"
             }
           ],
-          "progression": "",
+          "progression": "Add weight once 3 x 10 is clean",
           "doThis": [
             "Full dead hang at bottom, chin clears the bar at top. Add weight once 3x10 is clean."
           ],
@@ -915,24 +974,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "10kg x 15",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 15",
+              "defaultWeight": "12.5",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "10kg x 15",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 15",
+              "defaultWeight": "12.5",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "10kg x 15",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 15",
+              "defaultWeight": "12.5",
               "defaultReps": "15"
             }
           ],
-          "progression": "3x15 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Slight forward hip hinge, arms stay almost straight throughout",
             "Pull the bar down in an arc to your thighs",
@@ -959,7 +1018,7 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 10",
           "rest": "2.5 min",
           "restSeconds": 150,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "15kg x 15",
             "22.5kg x 8",
@@ -968,30 +1027,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "32.5kg x 9",
-              "defaultWeight": "32.5",
-              "defaultReps": "9"
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
+              "defaultReps": "10"
             },
             {
               "set": 4,
-              "target": "32.5kg x 8",
-              "defaultWeight": "32.5",
-              "defaultReps": "8"
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
+              "defaultReps": "10"
             }
           ],
-          "progression": "All 4x10 → increase to 37.5kg",
+          "progression": "40 kg when all sets hit 10",
           "doThis": [
             "Start from dead hang — full lat stretch every rep",
             "Pull elbows DOWN and BACK — think elbows to back pockets",
@@ -1009,7 +1068,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_10",
-          "name": "Seated Cable Row (Close Grip)",
+          "name": "Seated Cable Row (V-bar, to lower sternum)",
           "rawName": "Seated Cable Row (Close Grip)",
           "muscleGroup": "Back (Thickness)",
           "target": "Back thickness + lats — horizontal pull",
@@ -1018,7 +1077,7 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 10",
           "rest": "2 min",
           "restSeconds": 120,
-          "rir": "Sets 1-3: RIR 2 \\",
+          "rir": "Sets 1-3: RIR 2",
           "warmupSets": [
             "15kg x 15",
             "25kg x 8"
@@ -1026,30 +1085,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
               "defaultReps": "10"
             },
             {
               "set": 4,
-              "target": "32.5kg x 9",
-              "defaultWeight": "32.5",
-              "defaultReps": "9"
+              "target": "35 kg × 10",
+              "defaultWeight": "35",
+              "defaultReps": "10"
             }
           ],
-          "progression": "All 4x10 → add 5kg",
+          "progression": "40 kg when all sets hit 10",
           "doThis": [
             "Pull to LOWER STERNUM — not belly button",
             "Squeeze shoulder blades together and hold 1 sec",
@@ -1074,7 +1133,7 @@ const ROUTINE_DATA = {
           "equipment": "Dumbbell + Flat Bench",
           "tempo": "3-0-2-1 (1 sec squeeze at top)",
           "setsReps": "2 x 10 each side",
-          "rest": "90 sec between sides",
+          "rest": "90 sec",
           "restSeconds": 90,
           "rir": "RIR 1 all sets",
           "warmupSets": [
@@ -1083,18 +1142,18 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "20kg x 10 each side",
-              "defaultWeight": "20",
+              "target": "22.5 kg × 10 each side",
+              "defaultWeight": "22.5",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "20kg x 10 each side",
-              "defaultWeight": "20",
+              "target": "22.5 kg × 10 each side",
+              "defaultWeight": "22.5",
               "defaultReps": "10"
             }
           ],
-          "progression": "2x10 both sides clean → increase to 22.5kg",
+          "progression": "25 kg when both sides are clean",
           "doThis": [
             "Drive ELBOW TO CEILING — not out to the side",
             "Spine neutral and parallel to floor",
@@ -1112,7 +1171,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_12",
-          "name": "Dumbbell Pullover",
+          "name": "Dumbbell Pullover (2 sec stretch pause)",
           "rawName": "Dumbbell Pullover",
           "muscleGroup": "Lats (Stretch)",
           "target": "Lats in FULLY STRETCHED position — loaded stretch = maximum hypertrophy",
@@ -1128,18 +1187,18 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "16kg x 12",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 12",
+              "defaultWeight": "18.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "16kg x 12",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 12",
+              "defaultWeight": "18.5",
               "defaultReps": "12"
             }
           ],
-          "progression": "2x12 → increase to 18kg",
+          "progression": "20.5 kg",
           "doThis": [
             "Upper back on bench, hips dropped down",
             "Lower dumbbell slowly behind head in wide arc",
@@ -1157,7 +1216,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_13",
-          "name": "Incline Dumbbell Curl",
+          "name": "Incline Dumbbell Curl (bench 45-60°)",
           "rawName": "Incline Dumbbell Curl",
           "muscleGroup": "Biceps (Long Head)",
           "target": "Biceps in fully lengthened/stretched position",
@@ -1166,37 +1225,37 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 10",
           "rest": "90 sec",
           "restSeconds": 90,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "8kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "10kg x 10",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 10",
+              "defaultWeight": "12.5",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "10kg x 10",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 10",
+              "defaultWeight": "12.5",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "10kg x 10",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 10",
+              "defaultWeight": "12.5",
               "defaultReps": "10"
             },
             {
               "set": 4,
-              "target": "10kg x 10",
-              "defaultWeight": "10",
+              "target": "12.5 kg × 10",
+              "defaultWeight": "12.5",
               "defaultReps": "10"
             }
           ],
-          "progression": "All 4x10 → increase to 12kg",
+          "progression": "14.5 kg when all sets hit 10",
           "doThis": [
             "Arms hang STRAIGHT DOWN behind torso",
             "Elbows stay BEHIND torso — non-negotiable",
@@ -1214,7 +1273,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_14",
-          "name": "Preacher Curl (EZ Bar)",
+          "name": "Preacher Curl (EZ bar, full stretch)",
           "rawName": "Preacher Curl (EZ Bar)",
           "muscleGroup": "Biceps (Peak)",
           "target": "Bicep peak — the bottom stretch builds the peak",
@@ -1230,24 +1289,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "17.5kg x 10",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 10",
+              "defaultWeight": "20",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "17.5kg x 10",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 10",
+              "defaultWeight": "20",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "17.5kg x 10",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 10",
+              "defaultWeight": "20",
               "defaultReps": "10"
             }
           ],
-          "progression": "3x10 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Lower to FULL extension — this is where growth happens",
             "2 second pause at bottom every rep",
@@ -1267,25 +1326,25 @@ const ROUTINE_DATA = {
     {
       "id": "wednesday",
       "day": "Wednesday",
-      "title": "Legs + Abs (Session 1 of 3) — Abs FIRST Priority",
-      "sessionName": "Legs + Abs",
-      "primaryFocus": "ABS FIRST PRIORITY (Cable Crunch → Hanging Leg Raise → Reverse Crunch) before Leg Fatigue, followed by Squat Strength & Hypertrophy",
-      "duration": "~85 min",
+      "title": "Abs First, Then Legs (Session 1 of 3)",
+      "sessionName": "Abs First + Legs",
+      "primaryFocus": "Morning: Couch Stretch 60s/side. Do Abs Block FIRST (Cable Crunch, Hanging Leg Raise, Reverse Crunch, Ab Wheel Rollout), then Legs.",
+      "duration": "~100 min",
       "preWorkout": false,
-      "preWorkoutTiming": "Skip pre-workout today to preserve caffeine receptor sensitivity",
+      "preWorkoutTiming": "No pre-workout today (Morning Couch Stretch 60s/side)",
       "warmupKey": "legs",
       "finisher": null,
       "cardio": {
-        "name": "Fast Walk or Light Stationary Bike (Zone 2 Fat Loss)",
+        "name": "Fast Walk or Light Bike (Zone 2)",
         "duration": "15 min",
-        "timing": "After lifting session",
-        "intensity": "Conversational pace (Zone 2)",
-        "note": "NEW from November — 3rd weekly cardio session to accelerate belly fat reduction alongside Monday cycling & Thursday jump rope."
+        "timing": "After lifting",
+        "intensity": "Zone 2 pace (hard to talk, not gasping)",
+        "note": "Optional: If you want Farmer Carry back, add 3 rounds of 30 m as a Wednesday finisher."
       },
       "exercises": [
         {
           "id": "ex_21",
-          "name": "Cable Crunch (Weighted)",
+          "name": "Cable Crunch (must do): flex spine, hold 2 sec at bottom",
           "rawName": "Cable Crunch (Weighted)",
           "muscleGroup": "Upper/Mid Abs",
           "target": "Upper/mid abs (Spinal flexion) — MUST DO FIRST, never skip. Highest yield weighted ab lift.",
@@ -1299,24 +1358,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "20 kg × 15 (22.5 kg from mid-Nov)",
+              "defaultWeight": "20",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "20 kg × 15 (22.5 kg from mid-Nov)",
+              "defaultWeight": "20",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "15kg x 12",
-              "defaultWeight": "15",
-              "defaultReps": "12"
+              "target": "20 kg × 15 (22.5 kg from mid-Nov)",
+              "defaultWeight": "20",
+              "defaultReps": "15"
             }
           ],
-          "progression": "Increase by 2.5kg every 2 weeks. If at 15kg, progress to 17.5kg–20kg in November.",
+          "progression": "+2.5 kg every 2 weeks (22.5 kg from mid-November)",
           "doThis": [
             "Flex at the SPINE not just hips. Round lower back at bottom. Hold 2 sec. Progress weight every 2 weeks."
           ],
@@ -1329,7 +1388,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_20",
-          "name": "Hanging Leg Raise",
+          "name": "Hanging Leg Raise (must do): no swinging, parallel or higher",
           "rawName": "Hanging Leg Raise",
           "muscleGroup": "Lower Abs",
           "target": "Lower abs (Pelvic curl) — MUST DO SECOND, never skip. Hardest lower ab movement.",
@@ -1343,24 +1402,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "Bodyweight x 12",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 12"
+              "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "Bodyweight x 12",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 12"
+              "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "Bodyweight x 10",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 10"
+              "defaultReps": "12"
             }
           ],
-          "progression": "Progress to straight-leg raises once 3×12 with bent knee feels easy.",
+          "progression": "Straight legs once bent-knee 3 x 12 is easy",
           "doThis": [
             "Dead hang start. Raise legs to parallel min. Do NOT swing. Lower slowly."
           ],
@@ -1373,13 +1432,13 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_wed_reverse_crunch",
-          "name": "Reverse Crunch (Floor/Bench)",
+          "name": "Reverse Crunch",
           "rawName": "Reverse Crunch",
           "muscleGroup": "Lower Abs",
           "target": "Lower abs (Pelvic curl off floor) — Third ab movement before squats",
           "equipment": "Floor Mat / Flat Bench",
           "tempo": "Controlled (3-1-1-0)",
-          "setsReps": "3 × 15",
+          "setsReps": "3 x 15",
           "rest": "60 sec",
           "restSeconds": 60,
           "rir": "RIR 1 all sets",
@@ -1404,7 +1463,7 @@ const ROUTINE_DATA = {
               "defaultReps": "15"
             }
           ],
-          "progression": "3×15 clean → incline decline bench or add small ankle weight",
+          "progression": "Slow the lowering",
           "doThis": [
             "Lie flat, knees bent at 90°",
             "Curl pelvis UP off floor bringing knees toward chest",
@@ -1421,8 +1480,55 @@ const ROUTINE_DATA = {
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Reverse+Crunch+exercise+proper+form"
         },
         {
+          "id": "ex_wed_ab_wheel",
+          "name": "Ab Wheel Rollout (NEW)",
+          "rawName": "Ab Wheel Rollout",
+          "muscleGroup": "Lower Abs",
+          "target": "Lower-ab strength & anti-extension core stability",
+          "equipment": "Ab Wheel (or barbell with round plates if no wheel)",
+          "tempo": "3-1-2-0 (roll out slowly until nearly parallel)",
+          "setsReps": "3 x 8-10",
+          "rest": "90 sec",
+          "restSeconds": 90,
+          "rir": "RIR 1-2",
+          "warmupSets": [],
+          "workingSets": [
+            {
+              "set": 1,
+              "target": "Bodyweight × 8-10",
+              "defaultWeight": "",
+              "defaultReps": "8-10"
+            },
+            {
+              "set": 2,
+              "target": "Bodyweight × 8-10",
+              "defaultWeight": "",
+              "defaultReps": "8-10"
+            },
+            {
+              "set": 3,
+              "target": "Bodyweight × 8-10",
+              "defaultWeight": "",
+              "defaultReps": "8-10"
+            }
+          ],
+          "progression": "Add reps up to 10, then roll further",
+          "doThis": [
+            "Kneel and brace glutes + abs tightly (posterior pelvic tilt) before rolling out",
+            "Roll out slowly until nearly parallel to the floor, then pull back with abs",
+            "Use a barbell loaded with round plates if your gym does not have an ab wheel"
+          ],
+          "neverDo": [
+            "Letting the lower back sag or hyperextend at the bottom",
+            "Pulling back using only hip flexors instead of bracing abs"
+          ],
+          "youtubeQuery": "ab wheel rollout kneeling lower abs proper form tutorial",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=ab+wheel+rollout+kneeling+lower+abs+proper+form+tutorial",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Ab+Wheel+Rollout+proper+form"
+        },
+        {
           "id": "ex_15",
-          "name": "Barbell Back Squat",
+          "name": "Barbell Back Squat (parallel or below, tempo 3-1-2-0)",
           "rawName": "Barbell Back Squat",
           "muscleGroup": "Quads & Glutes",
           "target": "Quads, glutes, hamstrings",
@@ -1431,39 +1537,39 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 8",
           "rest": "3 min",
           "restSeconds": 180,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "10kg x 15",
-            "30kg x 8",
-            "40kg x 5"
+            "32.5kg x 8",
+            "42.5kg x 5"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "50kg x 8",
-              "defaultWeight": "50",
+              "target": "52.5 kg × 8",
+              "defaultWeight": "52.5",
               "defaultReps": "8"
             },
             {
               "set": 2,
-              "target": "50kg x 8",
-              "defaultWeight": "50",
+              "target": "52.5 kg × 8",
+              "defaultWeight": "52.5",
               "defaultReps": "8"
             },
             {
               "set": 3,
-              "target": "50kg x 7",
-              "defaultWeight": "50",
-              "defaultReps": "7"
+              "target": "52.5 kg × 8",
+              "defaultWeight": "52.5",
+              "defaultReps": "8"
             },
             {
               "set": 4,
-              "target": "50kg x 6",
-              "defaultWeight": "50",
-              "defaultReps": "6"
+              "target": "52.5 kg × 8",
+              "defaultWeight": "52.5",
+              "defaultReps": "8"
             }
           ],
-          "progression": "All 4x8 → add 5kg",
+          "progression": "57.5 kg when all sets hit 8; never to failure",
           "doThis": [
             "Bar on upper traps — NOT neck",
             "Toes out 15-30°, slightly wide stance",
@@ -1500,24 +1606,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "40kg x 10",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 10",
+              "defaultWeight": "42.5",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "40kg x 10",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 10",
+              "defaultWeight": "42.5",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "40kg x 10",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 10",
+              "defaultWeight": "42.5",
               "defaultReps": "10"
             }
           ],
-          "progression": "3x10 → add 5kg",
+          "progression": "47.5 kg",
           "doThis": [
             "Hip hinge — push hips BACK not down",
             "Maintain arch in lower back throughout",
@@ -1552,24 +1658,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "80kg x 12",
-              "defaultWeight": "80",
+              "target": "82.5 kg × 12",
+              "defaultWeight": "82.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "80kg x 12",
-              "defaultWeight": "80",
+              "target": "82.5 kg × 12",
+              "defaultWeight": "82.5",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "80kg x 12",
-              "defaultWeight": "80",
+              "target": "82.5 kg × 12",
+              "defaultWeight": "82.5",
               "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → add 10kg",
+          "progression": "92.5 kg",
           "doThis": [
             "Feet low-to-mid on platform, hip width",
             "Lower until knees reach 90°",
@@ -1602,30 +1708,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "25kg x 12",
-              "defaultWeight": "25",
+              "target": "27.5 kg × 12",
+              "defaultWeight": "27.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "25kg x 12",
-              "defaultWeight": "25",
+              "target": "27.5 kg × 12",
+              "defaultWeight": "27.5",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "25kg x 12",
-              "defaultWeight": "25",
+              "target": "27.5 kg × 12",
+              "defaultWeight": "27.5",
               "defaultReps": "12"
             },
             {
               "set": 4,
-              "target": "25kg x 10",
-              "defaultWeight": "25",
-              "defaultReps": "10"
+              "target": "27.5 kg × 12",
+              "defaultWeight": "27.5",
+              "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → add 5kg",
+          "progression": "32.5 kg",
           "doThis": [
             "Hips stay FLAT on pad",
             "Curl heels fully toward glutes",
@@ -1643,7 +1749,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_19",
-          "name": "Standing Calf Raise",
+          "name": "Standing Calf Raise (2 sec pause top and bottom)",
           "rawName": "Standing Calf Raise",
           "muscleGroup": "Calves (Gastrocnemius)",
           "target": "Gastrocnemius, soleus — full ROM essential for growth",
@@ -1659,36 +1765,36 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "20kg x 20",
-              "defaultWeight": "20",
+              "target": "22.5 kg × 20",
+              "defaultWeight": "22.5",
               "defaultReps": "20"
             },
             {
               "set": 2,
-              "target": "20kg x 20",
-              "defaultWeight": "20",
+              "target": "22.5 kg × 20",
+              "defaultWeight": "22.5",
               "defaultReps": "20"
             },
             {
               "set": 3,
-              "target": "20kg x 20",
-              "defaultWeight": "20",
+              "target": "22.5 kg × 20",
+              "defaultWeight": "22.5",
               "defaultReps": "20"
             },
             {
               "set": 4,
-              "target": "20kg x 15",
-              "defaultWeight": "20",
-              "defaultReps": "15"
+              "target": "22.5 kg × 20",
+              "defaultWeight": "22.5",
+              "defaultReps": "20"
             },
             {
               "set": 5,
-              "target": "20kg x 15",
-              "defaultWeight": "20",
-              "defaultReps": "15"
+              "target": "22.5 kg × 20",
+              "defaultWeight": "22.5",
+              "defaultReps": "20"
             }
           ],
-          "progression": "All 4 sets full ROM → add 5kg",
+          "progression": "27.5 kg when all sets are full range",
           "doThis": [
             "Rise as HIGH as possible at top",
             "Heel BELOW platform at bottom",
@@ -1710,23 +1816,23 @@ const ROUTINE_DATA = {
       "day": "Thursday",
       "title": "Push B — Mid + Lower Chest + Triceps",
       "sessionName": "Push B",
-      "primaryFocus": "Flat Heavy Bench, Lower Pec Cable Arc + Close Grip Triceps",
-      "duration": "~65 min",
+      "primaryFocus": "Flat Barbell Bench + Decline DB Press + Incline DB Fly + EZ Bar Skull Crusher & Overhead Triceps (No ab work today)",
+      "duration": "~75 min",
       "preWorkout": true,
       "preWorkoutTiming": "5:50 AM (1 scoop Karnage)",
       "warmupKey": "push",
       "finisher": null,
       "cardio": {
-        "name": "Jump Rope Intervals (HIIT / Calf Stiffness)",
-        "duration": "10 min total (10 rounds)",
+        "name": "Jump Rope, 30 sec on / 30 sec off",
+        "duration": "10 rounds (10 min)",
         "timing": "After lifting",
-        "protocol": "30 sec skipping / 30 sec rest x 10 rounds",
-        "note": "Trains coordination, foot and calf stiffness without spinal compression. 2 days away from Wednesday squats and Saturday soleus."
+        "intensity": "30 sec on / 30 sec off",
+        "note": "Start 20 on / 40 off if 30/30 is too hard."
       },
       "exercises": [
         {
           "id": "ex_22",
-          "name": "Flat Barbell Bench Press",
+          "name": "Flat Barbell Bench Press (tempo 3-1-1-0)",
           "rawName": "Flat Barbell Bench Press",
           "muscleGroup": "Mid Chest",
           "target": "Mid chest (sternal head) — foundational chest mass builder",
@@ -1735,7 +1841,7 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 8",
           "rest": "3 min",
           "restSeconds": 180,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "10kg x 15",
             "20kg x 10",
@@ -1745,30 +1851,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "40kg x 8",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
               "defaultReps": "8"
             },
             {
               "set": 2,
-              "target": "40kg x 8",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
               "defaultReps": "8"
             },
             {
               "set": 3,
-              "target": "40kg x 7",
-              "defaultWeight": "40",
-              "defaultReps": "7"
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
+              "defaultReps": "8"
             },
             {
               "set": 4,
-              "target": "40kg x 6",
-              "defaultWeight": "40",
-              "defaultReps": "6"
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
+              "defaultReps": "8"
             }
           ],
-          "progression": "All 4x8 at RIR 2 → increase to 42.5kg (1.25kg each side)",
+          "progression": "45 kg when all sets hit 8 at RIR 2",
           "doThis": [
             "Grip slightly wider than shoulder width",
             "Bar touches LOWER pec line — not upper chest",
@@ -1787,7 +1893,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_23",
-          "name": "Decline Dumbbell Press",
+          "name": "Decline Dumbbell Press (20-25°)",
           "rawName": "Decline Dumbbell Press",
           "muscleGroup": "Lower Chest",
           "target": "Lower chest (lower pec head) — dedicated lower chest exercise",
@@ -1796,31 +1902,31 @@ const ROUTINE_DATA = {
           "setsReps": "3 x 10",
           "rest": "2 min",
           "restSeconds": 120,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "10kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "16kg x 10",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 10",
+              "defaultWeight": "18.5",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "16kg x 10",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 10",
+              "defaultWeight": "18.5",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "16kg x 10",
-              "defaultWeight": "16",
+              "target": "18.5 kg × 10",
+              "defaultWeight": "18.5",
               "defaultReps": "10"
             }
           ],
-          "progression": "All 3x10 → increase to 18kg",
+          "progression": "20.5 kg",
           "doThis": [
             "Bench EXACTLY 20-25° decline — not steeper",
             "Lower to lower chest — feel lower pec stretch",
@@ -1835,6 +1941,53 @@ const ROUTINE_DATA = {
           "youtubeQuery": "decline dumbbell press lower chest proper form technique",
           "youtubeUrl": "https://www.youtube.com/results?search_query=decline+dumbbell+press+lower+chest+proper+form+technique",
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Decline%20Dumbbell%20Press%20exercise%20proper%20form"
+        },
+        {
+          "id": "ex_thu_inc_fly",
+          "name": "Incline DB Fly (NEW)",
+          "rawName": "Incline DB Fly",
+          "muscleGroup": "Upper Chest",
+          "target": "Outer chest sweep — full pec stretch at bottom",
+          "equipment": "Dumbbells + Incline Bench (30°)",
+          "tempo": "3-1-1-0",
+          "setsReps": "3 x 12",
+          "rest": "90 sec",
+          "restSeconds": 90,
+          "rir": "RIR 2",
+          "warmupSets": [
+            "6kg x 12"
+          ],
+          "workingSets": [
+            {
+              "set": 1,
+              "target": "10-12 kg × 12",
+              "defaultWeight": "10",
+              "defaultReps": "12"
+            },
+            {
+              "set": 2,
+              "target": "10-12 kg × 12",
+              "defaultWeight": "10",
+              "defaultReps": "12"
+            },
+            {
+              "set": 3,
+              "target": "10-12 kg × 12",
+              "defaultWeight": "10",
+              "defaultReps": "12"
+            }
+          ],
+          "progression": "+1 kg when all sets are clean",
+          "doThis": [
+            "Full pec stretch at bottom with soft elbow bend fixed",
+            "Bring weights smoothly upward and inward"
+          ],
+          "neverDo": [
+            "Flaring or dropping shoulders forward at the bottom"
+          ],
+          "youtubeQuery": "incline dumbbell fly outer chest sweep proper form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=incline+dumbbell+fly+outer+chest+sweep+proper+form",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Incline+Dumbbell+Fly+proper+form"
         },
         {
           "id": "ex_24",
@@ -1854,18 +2007,18 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "8kg x 12",
-              "defaultWeight": "8",
+              "target": "10.5 kg × 12",
+              "defaultWeight": "10.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "8kg x 12",
-              "defaultWeight": "8",
+              "target": "10.5 kg × 12",
+              "defaultWeight": "10.5",
               "defaultReps": "12"
             }
           ],
-          "progression": "2x12 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Pulleys at HIGHEST position",
             "Fly downward and inward — matching lower chest fiber direction",
@@ -1881,64 +2034,58 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_25",
-          "name": "Close Grip Bench Press",
-          "rawName": "Close Grip Bench Press",
-          "muscleGroup": "Triceps",
-          "target": "Triceps — long head + lateral head",
-          "equipment": "Barbell + Flat Bench",
-          "tempo": "3-1-1-1 (1 sec hold at lockout)",
-          "setsReps": "4 x 10",
+          "name": "EZ Bar Skull Crusher (replaces Close Grip Bench)",
+          "rawName": "EZ Bar Skull Crusher",
+          "muscleGroup": "Triceps (Long Head)",
+          "target": "Long head of triceps (horseshoe from behind). Overhead DB Tricep Extension if no EZ bar.",
+          "equipment": "EZ Bar + Flat Bench",
+          "tempo": "3-1-1-0",
+          "setsReps": "3 x 10-12",
           "rest": "2 min",
           "restSeconds": 120,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "RIR 1",
           "warmupSets": [
-            "20kg x 12",
-            "27.5kg x 6"
+            "10kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
-              "defaultReps": "10"
+              "target": "20 kg × 10-12",
+              "defaultWeight": "20",
+              "defaultReps": "10-12"
             },
             {
               "set": 2,
-              "target": "32.5kg x 10",
-              "defaultWeight": "32.5",
-              "defaultReps": "10"
+              "target": "20 kg × 10-12",
+              "defaultWeight": "20",
+              "defaultReps": "10-12"
             },
             {
               "set": 3,
-              "target": "32.5kg x 9",
-              "defaultWeight": "32.5",
-              "defaultReps": "9"
-            },
-            {
-              "set": 4,
-              "target": "32.5kg x 8",
-              "defaultWeight": "32.5",
-              "defaultReps": "8"
+              "target": "20 kg × 10-12",
+              "defaultWeight": "20",
+              "defaultReps": "10-12"
             }
           ],
-          "progression": "All 4x10 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
-            "Grip 30-35cm between hands",
-            "Elbows tuck CLOSE to ribs as you lower",
-            "Full lockout at top — feel tricep squeeze"
+            "Bar directly above eyes to start",
+            "Elbows stay fixed pointing straight up",
+            "Lower toward forehead — NOT behind head",
+            "Only the forearm moves"
           ],
           "neverDo": [
-            "Grip too narrow — wrist strain",
-            "Elbows flaring out — becomes a chest press",
-            "No lockout at top"
+            "Elbows flaring outward",
+            "Lowering behind head — shoulder strain risk",
+            "Upper arm moving with forearm"
           ],
-          "youtubeQuery": "close grip bench press triceps proper form technique",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=close+grip+bench+press+triceps+proper+form+technique",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Close%20Grip%20Bench%20Press%20exercise%20proper%20form"
+          "youtubeQuery": "ez bar skull crusher lying triceps extension long head form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=ez+bar+skull+crusher+lying+triceps+extension+long+head+form",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Skull%20Crusher%20(EZ%20Bar"
         },
         {
           "id": "ex_26",
-          "name": "Overhead Tricep Extension",
+          "name": "Overhead Tricep Extension (cable or EZ bar)",
           "rawName": "Overhead Tricep Extension",
           "muscleGroup": "Triceps (Long Head)",
           "target": "Tricep long head in fully stretched position",
@@ -1954,24 +2101,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "12.5kg x 12",
-              "defaultWeight": "12.5",
+              "target": "15 kg × 12",
+              "defaultWeight": "15",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "12.5kg x 12",
-              "defaultWeight": "12.5",
+              "target": "15 kg × 12",
+              "defaultWeight": "15",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "12.5kg x 10",
-              "defaultWeight": "12.5",
-              "defaultReps": "10"
+              "target": "15 kg × 12",
+              "defaultWeight": "15",
+              "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Elbows point FORWARD — they do NOT flare outward",
             "Only the forearm moves — upper arm stays locked",
@@ -1992,8 +2139,8 @@ const ROUTINE_DATA = {
       "day": "Friday",
       "title": "Pull B — Rear Delts + Back + Abs (Session 2 of 3)",
       "sessionName": "Pull B + Abs",
-      "primaryFocus": "Rear Delt Thickness, Overhand Rows, Forearms & Targeted Belly Circuit",
-      "duration": "~95 min",
+      "primaryFocus": "Rear Delts (4×15 Face Pull), Overhand Rows, Close Grip Cable Row & Abs at End (do before shrugs if time runs short)",
+      "duration": "~85 min",
       "preWorkout": true,
       "preWorkoutTiming": "5:50 AM (1 scoop Karnage)",
       "warmupKey": "pull",
@@ -2002,7 +2149,7 @@ const ROUTINE_DATA = {
       "exercises": [
         {
           "id": "ex_27",
-          "name": "Barbell Row (Overhand)",
+          "name": "Barbell Row, overhand (torso 45° or lower)",
           "rawName": "Barbell Row (Overhand)",
           "muscleGroup": "Back (Rhomboids & Traps)",
           "target": "Mid traps, rhomboids, back thickness",
@@ -2011,7 +2158,7 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 8",
           "rest": "2.5 min",
           "restSeconds": 150,
-          "rir": "Sets 1-3: RIR 2 \\",
+          "rir": "Sets 1-3: RIR 2",
           "warmupSets": [
             "20kg x 12",
             "30kg x 8",
@@ -2020,30 +2167,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "40kg x 8",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
               "defaultReps": "8"
             },
             {
               "set": 2,
-              "target": "40kg x 8",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
               "defaultReps": "8"
             },
             {
               "set": 3,
-              "target": "40kg x 8",
-              "defaultWeight": "40",
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
               "defaultReps": "8"
             },
             {
               "set": 4,
-              "target": "40kg x 7",
-              "defaultWeight": "40",
-              "defaultReps": "7"
+              "target": "42.5 kg × 8",
+              "defaultWeight": "42.5",
+              "defaultReps": "8"
             }
           ],
-          "progression": "All 4x8 → add 5kg",
+          "progression": "47.5 kg",
           "doThis": [
             "Torso at 45° or more toward parallel to floor",
             "Pull bar to LOWER CHEST — not belly button",
@@ -2061,13 +2208,13 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_28",
-          "name": "Cable Face Pull",
+          "name": "Cable Face Pull (rope at eye level, elbows high, hands finish near ears)",
           "rawName": "Cable Face Pull",
           "muscleGroup": "Rear Delts",
-          "target": "Rear delts, external rotators — PRIORITY given rear delt weakness",
+          "target": "Rear delts — 4th set added to replace Chest-Supported Rear Delt Raise without duplicate exercise",
           "equipment": "Cable Machine — Rope Attachment High",
           "tempo": "2-1-3-1 (3 sec slow return)",
-          "setsReps": "3 x 15",
+          "setsReps": "4 x 15",
           "rest": "60 sec",
           "restSeconds": 60,
           "rir": "RIR 1 all sets",
@@ -2077,24 +2224,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
+              "defaultReps": "15"
+            },
+            {
+              "set": 4,
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
               "defaultReps": "15"
             }
           ],
-          "progression": "3x15 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Pull rope to FACE — nose level",
             "Elbows stay HIGH — at ear level or above throughout",
@@ -2112,138 +2265,89 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_29",
-          "name": "Chest Supported Dumbbell Row",
-          "rawName": "Chest Supported Dumbbell Row",
-          "muscleGroup": "Mid Back & Lats",
-          "target": "Mid back + lats — no lower back fatigue, 100% back effort",
-          "equipment": "Dumbbells + Incline Bench 30°",
-          "tempo": "3-0-2-2 (2 sec squeeze)",
+          "name": "Seated Cable Row, close grip (NEW)",
+          "rawName": "Seated Cable Row, close grip",
+          "muscleGroup": "Back (Thickness & Lats)",
+          "target": "V-bar to lower sternum, hold 1 sec, full stretch forward (replaces Chest-Supported DB Row — easier to load progressively)",
+          "equipment": "Cable Machine — V-Bar Attachment",
+          "tempo": "3-1-2-1 (1 sec squeeze)",
           "setsReps": "3 x 12",
           "rest": "90 sec",
           "restSeconds": 90,
-          "rir": "RIR 1 all sets",
+          "rir": "RIR 2",
           "warmupSets": [
-            "12kg x 12"
+            "15kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "18kg x 12",
-              "defaultWeight": "18",
+              "target": "Start 32.5 kg × 12",
+              "defaultWeight": "32.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "18kg x 12",
-              "defaultWeight": "18",
+              "target": "Start 32.5 kg × 12",
+              "defaultWeight": "32.5",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "18kg x 10",
-              "defaultWeight": "18",
-              "defaultReps": "10"
+              "target": "Start 32.5 kg × 12",
+              "defaultWeight": "32.5",
+              "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → add 2kg each side",
+          "progression": "+2.5 kg",
           "doThis": [
-            "Lie face down — chest fully on pad throughout",
-            "Row to HIPS — not armpits",
-            "Squeeze shoulder blades 2 full seconds at top"
+            "Pull to LOWER STERNUM — not belly button",
+            "Squeeze shoulder blades together and hold 1 sec",
+            "Full lat stretch at front every rep",
+            "Sit tall with slight lower back arch"
           ],
           "neverDo": [
-            "Rowing to armpits — becomes rear delt row, wrong target",
-            "Lifting chest off pad to generate momentum"
+            "Rounding lower back",
+            "Leaning back excessively",
+            "Pulling to belly button — lats disengage"
           ],
-          "youtubeQuery": "chest supported dumbbell row incline bench back thickness form",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=chest+supported+dumbbell+row+incline+bench+back+thickness+form",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Chest%20Supported%20Dumbbell%20Row%20exercise%20proper%20form"
-        },
-        {
-          "id": "ex_30",
-          "name": "Chest-Supported Incline Rear Delt Raise",
-          "rawName": "Chest-Supported Incline Rear Delt Raise",
-          "muscleGroup": "Rear Delts",
-          "target": "Rear delt isolation — chest support removes balance and lower-back demand",
-          "equipment": "Dumbbells + Incline Bench (face-down, 45°)",
-          "tempo": "2-1-2-0",
-          "setsReps": "3 x 15",
-          "rest": "60 sec",
-          "restSeconds": 60,
-          "rir": "RIR 1 all sets",
-          "warmupSets": [
-            "5kg x 15"
-          ],
-          "workingSets": [
-            {
-              "set": 1,
-              "target": "8kg x 15",
-              "defaultWeight": "8",
-              "defaultReps": "15"
-            },
-            {
-              "set": 2,
-              "target": "8kg x 15",
-              "defaultWeight": "8",
-              "defaultReps": "15"
-            },
-            {
-              "set": 3,
-              "target": "8kg x 15",
-              "defaultWeight": "8",
-              "defaultReps": "15"
-            }
-          ],
-          "progression": "3x15 → add 2kg",
-          "doThis": [
-            "Chest pressed flat into the bench the entire set",
-            "Lead with elbows, raise to shoulder height",
-            "Squeeze shoulder blades together at the top",
-            "Slow 2-3 sec descent on every rep"
-          ],
-          "neverDo": [
-            "Lifting the chest off the bench to cheat the weight up",
-            "Going too heavy",
-            "Using momentum instead of feeling the squeeze"
-          ],
-          "youtubeQuery": "chest supported rear delt raise dumbbell incline bench form",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=chest+supported+rear+delt+raise+dumbbell+incline+bench+form",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Chest%20Supported%20Incline%20Rear%20Delt%20Raise%20exercise%20proper%20form"
+          "youtubeQuery": "seated cable row close grip v bar back thickness proper form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=seated+cable+row+close+grip+v+bar+back+thickness+proper+form",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Seated%20Cable%20Row%20(Close%20Grip"
         },
         {
           "id": "ex_31",
-          "name": "Chin-Ups",
+          "name": "Chin-Ups (full dead hang)",
           "rawName": "⭐ CALISTHENICS — Chin-Ups",
           "muscleGroup": "Lats & Biceps",
           "target": "Lats + biceps (Underhand calisthenics)",
           "equipment": "Gym standard",
           "tempo": "Controlled (3-1-1-0)",
-          "setsReps": "3 sets",
-          "rest": "90 sec",
-          "restSeconds": 90,
+          "setsReps": "3 x 6-8, last set AMRAP",
+          "rest": "2 min",
+          "restSeconds": 120,
           "rir": "Sets 1-2: RIR 1-2 | Set 3: RIR 1 (AMRAP)",
           "warmupSets": [],
           "workingSets": [
             {
               "set": 1,
-              "target": "Bodyweight x 6-8 (RIR 1-2)",
+              "target": "Bodyweight × 6-8",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 6-8 (RIR 1-2)"
+              "defaultReps": "6-8"
             },
             {
               "set": 2,
-              "target": "Bodyweight x 6-8 (RIR 1-2)",
+              "target": "Bodyweight × 6-8",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 6-8 (RIR 1-2)"
+              "defaultReps": "6-8"
             },
             {
               "set": 3,
-              "target": "Bodyweight x AMRAP (RIR 1)",
+              "target": "Bodyweight × AMRAP",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x AMRAP (RIR 1)"
+              "defaultReps": "AMRAP"
             }
           ],
-          "progression": "",
+          "progression": "Add weight once 3 x 10 is clean",
           "doThis": [
             "Underhand grip, full dead hang at bottom, chin clears bar at top. Add weight once 3x10 is clean."
           ],
@@ -2272,24 +2376,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "12kg x 12 each",
-              "defaultWeight": "12",
+              "target": "14.5 kg × 12 each",
+              "defaultWeight": "14.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "12kg x 12 each",
-              "defaultWeight": "12",
+              "target": "14.5 kg × 12 each",
+              "defaultWeight": "14.5",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "12kg x 10 each",
-              "defaultWeight": "12",
-              "defaultReps": "10"
+              "target": "14.5 kg × 12 each",
+              "defaultWeight": "14.5",
+              "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → increase to 14kg",
+          "progression": "16.5 kg",
           "doThis": [
             "Neutral grip — palms face each other THROUGHOUT",
             "Elbows pinned to sides",
@@ -2307,7 +2411,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_33",
-          "name": "Reverse Curl (EZ Bar) — Forearms",
+          "name": "Reverse Curl (EZ bar, forearms)",
           "rawName": "Reverse Curl (EZ Bar) — Forearms",
           "muscleGroup": "Forearms",
           "target": "Forearms — brachioradialis + extensors, visible in everyday clothes",
@@ -2323,18 +2427,18 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "15kg x 12",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 12",
+              "defaultWeight": "17.5",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "15kg x 12",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 12",
+              "defaultWeight": "17.5",
               "defaultReps": "12"
             }
           ],
-          "progression": "2x12 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Overhand grip (knuckles facing up)",
             "Elbows pinned to sides",
@@ -2351,52 +2455,8 @@ const ROUTINE_DATA = {
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Reverse%20Curl%20(EZ%20Bar"
         },
         {
-          "id": "ex_34",
-          "name": "Farmer Carry (Forearms)",
-          "rawName": "Farmer Carry (Forearms)",
-          "muscleGroup": "Grip & Traps",
-          "target": "Grip strength + traps (Loaded carry)",
-          "equipment": "Gym standard",
-          "tempo": "Controlled (3-1-1-0)",
-          "setsReps": "3 x 30-40m",
-          "rest": "60 sec",
-          "restSeconds": 60,
-          "rir": "RIR 1",
-          "warmupSets": [],
-          "workingSets": [
-            {
-              "set": 1,
-              "target": "30-40m (heaviest DBs you can carry with a neutral grip)",
-              "defaultWeight": "",
-              "defaultReps": "30-40m (heaviest DBs you can carry with a neutral grip)"
-            },
-            {
-              "set": 2,
-              "target": "30-40m",
-              "defaultWeight": "",
-              "defaultReps": "30-40m"
-            },
-            {
-              "set": 3,
-              "target": "30-40m",
-              "defaultWeight": "",
-              "defaultReps": "30-40m"
-            }
-          ],
-          "progression": "",
-          "doThis": [
-            "Shoulders back and down, ribs stacked over hips, grip crushed hard the whole walk."
-          ],
-          "neverDo": [
-            "Shrugging shoulders up toward ears. Letting the weight swing."
-          ],
-          "youtubeQuery": "dumbbell farmers walk carry grip strength traps proper form",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=dumbbell+farmers+walk+carry+grip+strength+traps+proper+form",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Farmer%20Carry%20exercise%20proper%20form"
-        },
-        {
           "id": "ex_35",
-          "name": "Dumbbell Shrug",
+          "name": "Dumbbell Shrug (2 sec hold at top)",
           "rawName": "Dumbbell Shrug",
           "muscleGroup": "Upper Traps",
           "target": "Upper traps — builds the neck-to-shoulder line visible from behind",
@@ -2410,24 +2470,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "22.5kg x 15",
-              "defaultWeight": "22.5",
+              "target": "25 kg × 15",
+              "defaultWeight": "25",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "22.5kg x 15",
-              "defaultWeight": "22.5",
+              "target": "25 kg × 15",
+              "defaultWeight": "25",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "22.5kg x 15",
-              "defaultWeight": "22.5",
+              "target": "25 kg × 15",
+              "defaultWeight": "25",
               "defaultReps": "15"
             }
           ],
-          "progression": "3x15 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Shrug STRAIGHT UP — not forward or backward",
             "Hold at top 2 full seconds — squeeze hard",
@@ -2444,38 +2504,38 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_36",
-          "name": "Reverse Crunch",
+          "name": "Reverse Crunch (Abs block — end of session)",
           "rawName": "Reverse Crunch",
           "muscleGroup": "Lower Abs",
           "target": "Lower abs (Pelvic tilt off floor)",
           "equipment": "Gym standard",
           "tempo": "Controlled (3-1-1-0)",
           "setsReps": "3 x 15",
-          "rest": "90 sec",
-          "restSeconds": 90,
+          "rest": "60 sec",
+          "restSeconds": 60,
           "rir": "RIR 1",
           "warmupSets": [],
           "workingSets": [
             {
               "set": 1,
-              "target": "x 15 reps",
+              "target": "Bodyweight × 15",
               "defaultWeight": "",
-              "defaultReps": "x 15 reps"
+              "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "x 15 reps",
+              "target": "Bodyweight × 15",
               "defaultWeight": "",
-              "defaultReps": "x 15 reps"
+              "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "x 12 reps",
+              "target": "Bodyweight × 15",
               "defaultWeight": "",
-              "defaultReps": "x 12 reps"
+              "defaultReps": "15"
             }
           ],
-          "progression": "",
+          "progression": "Slow the lowering",
           "doThis": [
             "Lie flat, knees bent to 90°. Curl the pelvis UP off the floor bringing knees to chest. Lower with control."
           ],
@@ -2487,63 +2547,61 @@ const ROUTINE_DATA = {
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Reverse%20Crunch%20exercise%20proper%20form"
         },
         {
-          "id": "ex_fri_bicycle",
-          "name": "Bicycle Crunch (Obliques & Waist)",
-          "rawName": "Bicycle Crunch",
+          "id": "ex_fri_heel_tap",
+          "name": "Heel Tap (NEW)",
+          "rawName": "Heel Tap",
           "muscleGroup": "Obliques & Abs",
-          "target": "Obliques + Rectus Abdominis — Essential for tightening the waistline and narrowing waist-to-shoulder ratio",
-          "equipment": "Floor Mat",
-          "tempo": "Controlled 2-1-2-0",
-          "setsReps": "3 × 20 (10 each side)",
+          "target": "Oblique work with easier form (replaces Bicycle Crunch)",
+          "equipment": "Floor / Exercise Mat",
+          "tempo": "Controlled reach, 1 sec squeeze",
+          "setsReps": "3 x 20 total",
           "rest": "60 sec",
           "restSeconds": 60,
-          "rir": "RIR 1 all sets",
+          "rir": "RIR 1",
           "warmupSets": [],
           "workingSets": [
             {
               "set": 1,
-              "target": "20 reps (10/side)",
+              "target": "Bodyweight × 20 total",
               "defaultWeight": "",
               "defaultReps": "20"
             },
             {
               "set": 2,
-              "target": "20 reps (10/side)",
+              "target": "Bodyweight × 20 total",
               "defaultWeight": "",
               "defaultReps": "20"
             },
             {
               "set": 3,
-              "target": "20 reps (10/side)",
+              "target": "Bodyweight × 20 total",
               "defaultWeight": "",
               "defaultReps": "20"
             }
           ],
-          "progression": "3×20 slow with 2-sec hold on each side",
+          "progression": "Slow, controlled reach",
           "doThis": [
-            "Light fingertips behind ears — DO NOT pull neck",
-            "Rotate opposite shoulder/elbow to opposite knee",
-            "Fully extend the other leg out straight (hovering above floor)",
-            "Pause and squeeze the oblique for 1 second on each twist"
+            "Knees bent, feet flat on the floor, lower back pressed down into mat",
+            "Right hand reaches to touch right heel, left hand to left heel = 1 rep",
+            "Keep shoulder blades slightly lifted and tension on obliques continuously"
           ],
           "neverDo": [
-            "Yanking on the neck with hands",
-            "Rushing reps without full torso rotation",
-            "Letting extended leg touch the ground"
+            "Pulling on the neck or jerking forward with momentum",
+            "Letting lower back arch off the mat"
           ],
-          "youtubeQuery": "bicycle crunch obliques abs core waist proper form",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=bicycle+crunch+obliques+abs+core+waist+proper+form",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Bicycle+Crunch+exercise+proper+form"
+          "youtubeQuery": "heel taps obliques abs exercise proper form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=heel+taps+obliques+abs+exercise+proper+form",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Heel+Taps+abs+proper+form"
         },
         {
           "id": "ex_37",
-          "name": "Plank",
+          "name": "Plank (forearms, straight line, brace glutes)",
           "rawName": "Plank",
           "muscleGroup": "Core (Anti-Extension)",
           "target": "Anti-extension core stability",
           "equipment": "Gym standard",
           "tempo": "Controlled (3-1-1-0)",
-          "setsReps": "3 × 45 sec",
+          "setsReps": "3 x 45 sec",
           "rest": "60 sec",
           "restSeconds": 60,
           "rir": "Hold to RIR 1",
@@ -2551,24 +2609,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "45 sec hold",
+              "target": "Bodyweight × 45 sec",
               "defaultWeight": "",
               "defaultReps": "45 sec"
             },
             {
               "set": 2,
-              "target": "45 sec hold",
+              "target": "Bodyweight × 45 sec",
               "defaultWeight": "",
               "defaultReps": "45 sec"
             },
             {
               "set": 3,
-              "target": "45 sec hold",
+              "target": "Bodyweight × 45 sec",
               "defaultWeight": "",
               "defaultReps": "45 sec"
             }
           ],
-          "progression": "",
+          "progression": "+5 sec per week",
           "doThis": [
             "Forearms and toes on floor, straight line head to heels. Brace core and glutes."
           ],
@@ -2584,9 +2642,9 @@ const ROUTINE_DATA = {
     {
       "id": "saturday",
       "day": "Saturday",
-      "title": "Shoulders + Arms + Abs (Session 3 of 3) — Abs FIRST Priority",
-      "sessionName": "Shoulders + Arms + Abs",
-      "primaryFocus": "ABS FIRST (Flat Bench Leg Raise → Weighted Crunch → Plank) before Shoulder & Arm Fatigue, followed by 3D Deltoid Caps & Horseshoe Triceps",
+      "title": "Abs First, Then Shoulders + Arms (Session 3 of 3)",
+      "sessionName": "Abs First + Shoulders/Arms",
+      "primaryFocus": "Do the Abs block FIRST, then start Seated DB Shoulder Press, Leaning Cable Lateral Raise, Arms & Rear Pec Deck Fly",
       "duration": "~95 min",
       "preWorkout": true,
       "preWorkoutTiming": "5:50 AM (1 scoop Karnage)",
@@ -2596,7 +2654,7 @@ const ROUTINE_DATA = {
       "exercises": [
         {
           "id": "ex_47",
-          "name": "Flat Bench Leg Raise",
+          "name": "Flat Bench Leg Raise (to 90°, do not touch the bench)",
           "rawName": "Flat Bench Leg Raise",
           "muscleGroup": "Lower Abs",
           "target": "Lower abs (Hip & spinal control)",
@@ -2610,24 +2668,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "x 15",
+              "target": "Bodyweight × 15",
               "defaultWeight": "",
-              "defaultReps": "x 15"
+              "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "x 15",
+              "target": "Bodyweight × 15",
               "defaultWeight": "",
-              "defaultReps": "x 15"
+              "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "x 12",
+              "target": "Bodyweight × 15",
               "defaultWeight": "",
-              "defaultReps": "x 12"
+              "defaultReps": "15"
             }
           ],
-          "progression": "",
+          "progression": "Slow the lowering",
           "doThis": [
             "Raise to 90°. Lower slowly without touching bench. Tilt pelvis upward at top for max lower ab contraction."
           ],
@@ -2640,7 +2698,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_48",
-          "name": "Weighted Ab Crunch (Decline Bench)",
+          "name": "Weighted Crunch (decline or flat, plate at chest)",
           "rawName": "Weighted Ab Crunch (Decline Bench)",
           "muscleGroup": "Upper/Mid Abs",
           "target": "Upper/mid abs (Weighted crunch)",
@@ -2654,24 +2712,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "10kg plate x 15",
-              "defaultWeight": "",
-              "defaultReps": "10kg plate x 15"
+              "target": "10 kg plate × 15",
+              "defaultWeight": "10",
+              "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "10kg plate x 15",
-              "defaultWeight": "",
-              "defaultReps": "10kg plate x 15"
+              "target": "10 kg plate × 15",
+              "defaultWeight": "10",
+              "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "10kg plate x 12",
-              "defaultWeight": "",
-              "defaultReps": "10kg plate x 12"
+              "target": "10 kg plate × 15",
+              "defaultWeight": "10",
+              "defaultReps": "15"
             }
           ],
-          "progression": "Increase from 5kg plate to 7.5kg plate in November.",
+          "progression": "12.5 kg once 3 x 15 is clean",
           "doThis": [
             "Decline bench, plate held at chest. Curl the torso up flexing the SPINE — this is a crunch, not a sit-up. Exhale hard at the top."
           ],
@@ -2684,13 +2742,13 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_sat_plank",
-          "name": "Plank (Anti-Extension Core Stability)",
+          "name": "Plank",
           "rawName": "Plank",
           "muscleGroup": "Core (Anti-Extension)",
           "target": "Anti-extension core stability & transverse abdominis activation before heavy pressing",
           "equipment": "Floor Mat",
           "tempo": "Hold",
-          "setsReps": "3 × 45 sec",
+          "setsReps": "3 x 45 sec",
           "rest": "60 sec",
           "restSeconds": 60,
           "rir": "Hold to RIR 1",
@@ -2698,24 +2756,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "45 sec hold",
+              "target": "Bodyweight × 45 sec",
               "defaultWeight": "",
               "defaultReps": "45 sec"
             },
             {
               "set": 2,
-              "target": "45 sec hold",
+              "target": "Bodyweight × 45 sec",
               "defaultWeight": "",
               "defaultReps": "45 sec"
             },
             {
               "set": 3,
-              "target": "45 sec hold",
+              "target": "Bodyweight × 45 sec",
               "defaultWeight": "",
               "defaultReps": "45 sec"
             }
           ],
-          "progression": "Progress hold from 45s to 60s without hips sagging",
+          "progression": "+5 sec per week",
           "doThis": [
             "Forearms and toes on floor, straight line head to heels",
             "Brace core hard like preparing for a punch",
@@ -2733,7 +2791,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_38",
-          "name": "Seated Dumbbell Shoulder Press",
+          "name": "Seated DB Shoulder Press (bench at 90°)",
           "rawName": "Seated Dumbbell Shoulder Press",
           "muscleGroup": "Deltoids (Front/Side)",
           "target": "Front + side delts — heavy strength press",
@@ -2742,37 +2800,37 @@ const ROUTINE_DATA = {
           "setsReps": "4 x 10",
           "rest": "2 min",
           "restSeconds": 120,
-          "rir": "Sets 1-2: RIR 2 \\",
+          "rir": "Sets 1-2: RIR 2",
           "warmupSets": [
             "8kg x 12"
           ],
           "workingSets": [
             {
               "set": 1,
-              "target": "14kg x 10",
-              "defaultWeight": "14",
+              "target": "16.5 kg × 10",
+              "defaultWeight": "16.5",
               "defaultReps": "10"
             },
             {
               "set": 2,
-              "target": "14kg x 10",
-              "defaultWeight": "14",
+              "target": "16.5 kg × 10",
+              "defaultWeight": "16.5",
               "defaultReps": "10"
             },
             {
               "set": 3,
-              "target": "14kg x 9",
-              "defaultWeight": "14",
-              "defaultReps": "9"
+              "target": "16.5 kg × 10",
+              "defaultWeight": "16.5",
+              "defaultReps": "10"
             },
             {
               "set": 4,
-              "target": "14kg x 8",
-              "defaultWeight": "14",
-              "defaultReps": "8"
+              "target": "16.5 kg × 10",
+              "defaultWeight": "16.5",
+              "defaultReps": "10"
             }
           ],
-          "progression": "All 4x10 → increase to 16kg",
+          "progression": "18.5 kg when all sets hit 10",
           "doThis": [
             "Bench exactly 90°",
             "Press up and slightly inward at top",
@@ -2789,115 +2847,6 @@ const ROUTINE_DATA = {
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Seated%20Dumbbell%20Shoulder%20Press%20exercise%20proper%20form"
         },
         {
-          "id": "ex_39",
-          "name": "Cable Lateral Raise",
-          "rawName": "Cable Lateral Raise",
-          "muscleGroup": "Side Delts",
-          "target": "Side delts — constant tension variation to Monday dumbbells",
-          "equipment": "Cable Machine — Low Pulley",
-          "tempo": "1-0-3-0",
-          "setsReps": "4 x 15 each side",
-          "rest": "60 sec between sides",
-          "restSeconds": 60,
-          "rir": "Sets 1-3: RIR 1 \\",
-          "warmupSets": [],
-          "workingSets": [
-            {
-              "set": 1,
-              "target": "7.5kg x 15 each",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
-            },
-            {
-              "set": 2,
-              "target": "7.5kg x 15 each",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
-            },
-            {
-              "set": 3,
-              "target": "7.5kg x 15 each",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
-            },
-            {
-              "set": 4,
-              "target": "7.5kg x 15 each",
-              "defaultWeight": "7.5",
-              "defaultReps": "15"
-            }
-          ],
-          "progression": "4x15 → add 2.5kg",
-          "doThis": [
-            "Stand side-on, grab handle with FAR arm",
-            "Lead with elbow, stop at shoulder height",
-            "3 sec slow descent"
-          ],
-          "neverDo": [
-            "Swinging or leaning excessively",
-            "Raising above shoulder height"
-          ],
-          "youtubeQuery": "cable lateral raise side delts constant tension proper form",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=cable+lateral+raise+side+delts+constant+tension+proper+form",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Cable%20Lateral%20Raise%20exercise%20proper%20form"
-        },
-        {
-          "id": "ex_40",
-          "name": "EZ Bar Curl",
-          "rawName": "EZ Bar Curl",
-          "muscleGroup": "Biceps (Mass)",
-          "target": "Bicep overall mass and thickness",
-          "equipment": "EZ Bar",
-          "tempo": "3-0-2-1",
-          "setsReps": "4 x 10",
-          "rest": "90 sec",
-          "restSeconds": 90,
-          "rir": "Sets 1-2: RIR 2 \\",
-          "warmupSets": [
-            "10kg x 15",
-            "15kg x 8"
-          ],
-          "workingSets": [
-            {
-              "set": 1,
-              "target": "20kg x 10",
-              "defaultWeight": "20",
-              "defaultReps": "10"
-            },
-            {
-              "set": 2,
-              "target": "20kg x 10",
-              "defaultWeight": "20",
-              "defaultReps": "10"
-            },
-            {
-              "set": 3,
-              "target": "20kg x 10",
-              "defaultWeight": "20",
-              "defaultReps": "10"
-            },
-            {
-              "set": 4,
-              "target": "20kg x 8",
-              "defaultWeight": "20",
-              "defaultReps": "8"
-            }
-          ],
-          "progression": "All 4x10 → add 2.5kg",
-          "doThis": [
-            "Elbows pinned to sides throughout",
-            "Full extension at bottom every single rep",
-            "Squeeze hard at top — hold 1 sec"
-          ],
-          "neverDo": [
-            "Swinging body to generate momentum",
-            "Partial reps at the bottom"
-          ],
-          "youtubeQuery": "standing ez bar bicep curl mass proper form technique",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=standing+ez+bar+bicep+curl+mass+proper+form+technique",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=EZ%20Bar%20Curl%20exercise%20proper%20form"
-        },
-        {
           "id": "ex_41",
           "name": "Leaning Cable Lateral Raise",
           "rawName": "Leaning Cable Lateral Raise",
@@ -2905,38 +2854,38 @@ const ROUTINE_DATA = {
           "target": "Side delts — leaning increases tension at the bottom of the raise, where DB laterals are weakest",
           "equipment": "Cable Machine — Low Pulley (hold frame for lean)",
           "tempo": "1-0-3-0",
-          "setsReps": "4 x 15 each side",
-          "rest": "60 sec between sides",
+          "setsReps": "4 x 15 each",
+          "rest": "60 sec",
           "restSeconds": 60,
-          "rir": "Sets 1-3: RIR 1 \\",
+          "rir": "Sets 1-3: RIR 1",
           "warmupSets": [],
           "workingSets": [
             {
               "set": 1,
-              "target": "5kg x 15 each",
-              "defaultWeight": "5",
+              "target": "7.5 kg × 15 each",
+              "defaultWeight": "7.5",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "5kg x 15 each",
-              "defaultWeight": "5",
+              "target": "7.5 kg × 15 each",
+              "defaultWeight": "7.5",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "5kg x 15 each",
-              "defaultWeight": "5",
+              "target": "7.5 kg × 15 each",
+              "defaultWeight": "7.5",
               "defaultReps": "15"
             },
             {
               "set": 4,
-              "target": "5kg x 15 each",
-              "defaultWeight": "5",
+              "target": "7.5 kg × 15 each",
+              "defaultWeight": "7.5",
               "defaultReps": "15"
             }
           ],
-          "progression": "4x15 → add 1.25kg (small increments — stretch-position exercise)",
+          "progression": "+1.25 kg",
           "doThis": [
             "Lean AWAY from the cable, holding the frame with your free hand",
             "Lead with elbow, raise to shoulder height",
@@ -2951,8 +2900,64 @@ const ROUTINE_DATA = {
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Leaning%20Cable%20Lateral%20Raise%20exercise%20proper%20form"
         },
         {
+          "id": "ex_40",
+          "name": "EZ Bar Curl",
+          "rawName": "EZ Bar Curl",
+          "muscleGroup": "Biceps (Mass)",
+          "target": "Bicep overall mass and thickness",
+          "equipment": "EZ Bar",
+          "tempo": "3-0-2-1",
+          "setsReps": "4 x 10",
+          "rest": "90 sec",
+          "restSeconds": 90,
+          "rir": "Sets 1-2: RIR 2",
+          "warmupSets": [
+            "10kg x 15",
+            "15kg x 8"
+          ],
+          "workingSets": [
+            {
+              "set": 1,
+              "target": "22.5 kg × 10",
+              "defaultWeight": "22.5",
+              "defaultReps": "10"
+            },
+            {
+              "set": 2,
+              "target": "22.5 kg × 10",
+              "defaultWeight": "22.5",
+              "defaultReps": "10"
+            },
+            {
+              "set": 3,
+              "target": "22.5 kg × 10",
+              "defaultWeight": "22.5",
+              "defaultReps": "10"
+            },
+            {
+              "set": 4,
+              "target": "22.5 kg × 10",
+              "defaultWeight": "22.5",
+              "defaultReps": "10"
+            }
+          ],
+          "progression": "+2.5 kg",
+          "doThis": [
+            "Elbows pinned to sides throughout",
+            "Full extension at bottom every single rep",
+            "Squeeze hard at top — hold 1 sec"
+          ],
+          "neverDo": [
+            "Swinging body to generate momentum",
+            "Partial reps at the bottom"
+          ],
+          "youtubeQuery": "standing ez bar bicep curl mass proper form technique",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=standing+ez+bar+bicep+curl+mass+proper+form+technique",
+          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=EZ%20Bar%20Curl%20exercise%20proper%20form"
+        },
+        {
           "id": "ex_42",
-          "name": "Dips (Forward Lean)",
+          "name": "Dips, forward lean",
           "rawName": "Dips (Forward Lean)",
           "muscleGroup": "Lower Chest & Triceps",
           "target": "Lower chest + triceps — bodyweight compound",
@@ -2968,30 +2973,30 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "Bodyweight x 12",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 12"
+              "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "Bodyweight x 12",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 12"
+              "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "Bodyweight x 10",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 10"
+              "defaultReps": "12"
             },
             {
               "set": 4,
-              "target": "Bodyweight x 10",
+              "target": "Bodyweight × 12",
               "defaultWeight": "",
-              "defaultReps": "Bodyweight x 10"
+              "defaultReps": "12"
             }
           ],
-          "progression": "All 4x12 → add 5kg weight belt",
+          "progression": "Add a 5 kg belt when all sets hit 12",
           "doThis": [
             "Forward lean 15-20° — chest and tricep version",
             "Lower until upper arms parallel to floor",
@@ -3009,7 +3014,7 @@ const ROUTINE_DATA = {
         },
         {
           "id": "ex_43",
-          "name": "Skull Crusher (EZ Bar)",
+          "name": "Skull Crusher (EZ bar)",
           "rawName": "Skull Crusher (EZ Bar)",
           "muscleGroup": "Triceps (Long Head)",
           "target": "Tricep long head — builds the horseshoe arm shape",
@@ -3025,24 +3030,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "17.5kg x 12",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 12",
+              "defaultWeight": "20",
               "defaultReps": "12"
             },
             {
               "set": 2,
-              "target": "17.5kg x 12",
-              "defaultWeight": "17.5",
+              "target": "20 kg × 12",
+              "defaultWeight": "20",
               "defaultReps": "12"
             },
             {
               "set": 3,
-              "target": "17.5kg x 10",
-              "defaultWeight": "17.5",
-              "defaultReps": "10"
+              "target": "20 kg × 12",
+              "defaultWeight": "20",
+              "defaultReps": "12"
             }
           ],
-          "progression": "3x12 → add 2.5kg",
+          "progression": "+2.5 kg (If elbows complain on Thu + Sat Skull Crushers, swap this for Overhead DB Tricep Extension)",
           "doThis": [
             "Bar directly above eyes to start",
             "Elbows stay fixed pointing straight up",
@@ -3057,62 +3062,6 @@ const ROUTINE_DATA = {
           "youtubeQuery": "ez bar skull crusher lying triceps extension long head form",
           "youtubeUrl": "https://www.youtube.com/results?search_query=ez+bar+skull+crusher+lying+triceps+extension+long+head+form",
           "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Skull%20Crusher%20(EZ%20Bar"
-        },
-        {
-          "id": "ex_44",
-          "name": "Seated Calf Raise",
-          "rawName": "Seated Calf Raise",
-          "muscleGroup": "Calves (Soleus)",
-          "target": "Soleus emphasis — complements Wednesday standing calf raise (gastrocnemius bias)",
-          "equipment": "Seated Calf Raise Machine",
-          "tempo": "1-2-1-2 (2 sec pause TOP and BOTTOM)",
-          "setsReps": "4 x 15-20",
-          "rest": "60 sec",
-          "restSeconds": 60,
-          "rir": "RIR 0 on last 2 sets",
-          "warmupSets": [
-            "Bodyweight x 15"
-          ],
-          "workingSets": [
-            {
-              "set": 1,
-              "target": "15kg x 20",
-              "defaultWeight": "15",
-              "defaultReps": "20"
-            },
-            {
-              "set": 2,
-              "target": "15kg x 20",
-              "defaultWeight": "15",
-              "defaultReps": "20"
-            },
-            {
-              "set": 3,
-              "target": "15kg x 18",
-              "defaultWeight": "15",
-              "defaultReps": "18"
-            },
-            {
-              "set": 4,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
-              "defaultReps": "15"
-            }
-          ],
-          "progression": "All 4 sets full ROM → add 5kg",
-          "doThis": [
-            "Rise as HIGH as possible at top",
-            "Knees bent throughout — this is what shifts emphasis to the soleus",
-            "2 sec pause at BOTH top and bottom — non-negotiable"
-          ],
-          "neverDo": [
-            "Partial reps — same mistake as standing version, kills the stimulus",
-            "Bouncing at bottom",
-            "Skipping the pauses"
-          ],
-          "youtubeQuery": "seated calf raise soleus full stretch and pause proper form",
-          "youtubeUrl": "https://www.youtube.com/results?search_query=seated+calf+raise+soleus+full+stretch+and+pause+proper+form",
-          "originalYoutubeUrl": "https://www.youtube.com/results?search_query=Seated%20Calf%20Raise%20exercise%20proper%20form"
         },
         {
           "id": "ex_46",
@@ -3132,24 +3081,24 @@ const ROUTINE_DATA = {
           "workingSets": [
             {
               "set": 1,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
               "defaultReps": "15"
             },
             {
               "set": 2,
-              "target": "15kg x 15",
-              "defaultWeight": "15",
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
               "defaultReps": "15"
             },
             {
               "set": 3,
-              "target": "12.5kg x 15",
-              "defaultWeight": "12.5",
+              "target": "17.5 kg × 15",
+              "defaultWeight": "17.5",
               "defaultReps": "15"
             }
           ],
-          "progression": "3x15 → add 2.5kg",
+          "progression": "+2.5 kg",
           "doThis": [
             "Chest against the pad the entire set",
             "Slight elbow bend held constant throughout",
@@ -3172,8 +3121,8 @@ const ROUTINE_DATA = {
       "day": "Sunday",
       "title": "Complete Rest & Recovery",
       "sessionName": "Complete Rest",
-      "primaryFocus": "Full Nervous System Recovery, Muscle Protein Synthesis, Sleep",
-      "duration": "24 Hours Rest",
+      "primaryFocus": "No gym, no pre-workout. Do the 5 min morning mobility flow (hip flexor and posture work), walk lightly, sleep 8+ hours and hit 130 g protein.",
+      "duration": "5 min mobility",
       "preWorkout": false,
       "preWorkoutTiming": "No pre-workout. Sleep 8+ hours. Hit 130g protein. Light walking only.",
       "warmupKey": "none",
@@ -3183,57 +3132,47 @@ const ROUTINE_DATA = {
     }
   ],
   "progress": {
-    "lastUpdated": "October 31, 2026",
-    "dayNumber": 131,
+    "lastUpdated": "November 15, 2026",
+    "dayNumber": 146,
     "totalDaysOriginal": 180,
     "extendedDeadline": "April–May 2027",
-    "overallPercent": 39,
-    "assessment": "Muscle development (chest, back, arms) is 50-58% complete (ahead of schedule). Belly fat regressed in October (-5%) due to skipped end-of-session abs and dietary looseness. Program extended to April–May 2027.",
+    "overallPercent": 44,
+    "assessment": "Overall progress is 44% (up from 39% on Oct 27), moving at about +1.8% per week. Month 5, Week 3 · Next check-in: December 15, 2026. Back is the standout (V-taper already present). The biggest gaps are lower belly fat, shoulder caps and rear delts.",
     "muscles": [
       {
-        "muscle": "Back (thickness)",
-        "percent": 58,
-        "note": "Ahead of schedule. Dense mid-back."
+        "muscle": "Back (V-taper + thickness)",
+        "percent": 62,
+        "note": "Standout muscle group — V-taper already present."
       },
       {
-        "muscle": "Back (width + V-taper)",
-        "percent": 55,
-        "note": "Best muscle. Relaxed V-taper visible."
+        "muscle": "Chest (upper + mid + lower)",
+        "percent": 52,
+        "note": "Strong projection; V6.2 adds Incline DB Fly & Decline DB Press for sweep & lower chest."
       },
       {
-        "muscle": "Chest (upper + mid)",
+        "muscle": "Arms (Biceps + Triceps)",
         "percent": 50,
-        "note": "3D projection confirmed."
+        "note": "Steady progression; EZ Bar Skull Crusher now on both Thu & Sat for triceps long head."
       },
       {
-        "muscle": "Biceps",
-        "percent": 50,
-        "note": "Clear peak forming."
-      },
-      {
-        "muscle": "Triceps",
-        "percent": 42,
-        "note": "Horseshoe outline present."
-      },
-      {
-        "muscle": "Shoulders (side delt)",
-        "percent": 42,
-        "note": "Progressing steadily but needs volume."
+        "muscle": "Shoulders (side delt caps)",
+        "percent": 44,
+        "note": "Major gap priority — Leaning Cable Lateral Raise & lateral drop sets emphasized."
       },
       {
         "muscle": "Rear delts",
-        "percent": 22,
-        "note": "Still weakest muscle group. Priority face-pulls & raises."
+        "percent": 26,
+        "note": "Major gap priority — Cable Face Pull increased to 4×15 on Friday + Monday finisher + Sat Pec Deck."
       },
       {
         "muscle": "Upper abs",
-        "percent": 14,
-        "note": "Blocked by superficial fat layer."
+        "percent": 20,
+        "note": "Ab Wheel Rollout & Heel Taps added (33 sets/week total)."
       },
       {
         "muscle": "Lower belly reduction",
-        "percent": -5,
-        "note": "⚠️ Regressed in October. Expanded. Primary bottleneck!"
+        "percent": 5,
+        "note": "Biggest gap — Recomping at 65-67 kg with 3x/week Zone 2 cardio, 20 min post-dinner walks & Couch Stretch."
       }
     ],
     "timeline": [
@@ -3246,26 +3185,20 @@ const ROUTINE_DATA = {
       {
         "goal": "Back V-taper obvious",
         "original": "Already present",
-        "realistic": "Cleaner by Jan 2027",
-        "status": "Ahead"
+        "realistic": "Already present",
+        "status": "Achieved"
+      },
+      {
+        "goal": "Visible upper abs",
+        "original": "Dec 2026",
+        "realistic": "Feb 2027 (diet dependent)",
+        "status": "Diet Bound"
       },
       {
         "goal": "Shoulders complete",
         "original": "Dec 2026",
         "realistic": "Mar 2027",
-        "status": "Adjusted"
-      },
-      {
-        "goal": "Rear delts complete",
-        "original": "Feb 2027",
-        "realistic": "May 2027",
-        "status": "Lagging"
-      },
-      {
-        "goal": "Visible upper abs",
-        "original": "Dec 2026",
-        "realistic": "Feb 2027 (Strict diet)",
-        "status": "Critical"
+        "status": "In Progress"
       },
       {
         "goal": "Lower belly flat",
@@ -3274,42 +3207,50 @@ const ROUTINE_DATA = {
         "status": "Diet Bound"
       },
       {
-        "goal": "Complete Men's Physique Standard",
+        "goal": "Rear delts complete",
+        "original": "Feb 2027",
+        "realistic": "May 2027",
+        "status": "Priority"
+      },
+      {
+        "goal": "Complete men's physique standard",
         "original": "Apr 2027",
         "realistic": "Apr–May 2027",
         "status": "Achievable"
       }
     ],
     "keyDietRules": [
-      "Cut 1 roti at dinner every single day (Non-negotiable).",
-      "No food consumption after 9:00 PM (Shutdown late-night startup snacking).",
-      "Weigh in Monday morning every week without fail. If weight climbs 2 weeks in a row, cut another roti.",
-      "20-minute brisk walk after dinner 5 nights/week (Cheapest fat loss intervention)."
+      "No food after 9:00 PM.",
+      "Dinner before 8:00 PM if possible: same calories, earlier.",
+      "Do not cut food. Weight is flat at 65-67 kg and you are recomposing, not bulking.",
+      "20 min walk after dinner, 5 nights a week.",
+      "Weigh every Monday morning and track the trend, not daily swings.",
+      "Protein stays at 130 g per day. Sleep 8 hours where you can."
     ],
     "absSummary": {
-      "totalSetsPerWeek": 27,
-      "previousSetsPerWeek": "15-18 (frequently skipped)",
+      "totalSetsPerWeek": 33,
+      "previousSetsPerWeek": "27 (V6.1) / 30 in feedback",
       "sessionsWithAbsFirst": "2 of 4 sessions (Wednesday & Saturday)",
       "structure": [
         {
           "day": "Monday (End)",
-          "exercises": "Hanging Knee Raise",
-          "sets": "3 × 12"
+          "exercises": "Hanging Knee Raise 3 × 12",
+          "sets": "3"
         },
         {
-          "day": "Wednesday (START)",
-          "exercises": "Cable Crunch (3×15) + Hanging Leg Raise (3×12) + Reverse Crunch (3×15)",
-          "sets": "9 sets"
+          "day": "Wednesday (Start)",
+          "exercises": "Cable Crunch 3 × 15, Hanging Leg Raise 3 × 12, Reverse Crunch 3 × 15, Ab Wheel Rollout 3 × 8-10",
+          "sets": "12"
         },
         {
           "day": "Friday (End)",
-          "exercises": "Reverse Crunch (3×15) + Bicycle Crunch (3×20) + Plank (3×45s)",
-          "sets": "9 sets"
+          "exercises": "Reverse Crunch 3 × 15, Heel Tap 3 × 20, Plank 3 × 45 sec",
+          "sets": "9"
         },
         {
-          "day": "Saturday (START)",
-          "exercises": "Flat Bench Leg Raise (3×15) + Weighted Crunch (3×15) + Plank (3×45s)",
-          "sets": "9 sets"
+          "day": "Saturday (Start)",
+          "exercises": "Flat Bench Leg Raise 3 × 15, Weighted Crunch 3 × 15, Plank 3 × 45 sec",
+          "sets": "9"
         }
       ]
     }
@@ -3317,7 +3258,7 @@ const ROUTINE_DATA = {
   "mobility": {
     "title": "Weekly Mobility Flow",
     "subtitle": "For all-day energy + joint health & injury prevention",
-    "version": "V1 — November 2026",
+    "version": "V6.2 — November 15, 2026",
     "duration": "8–10 minutes total",
     "howToUse": "Morning, before breakfast or gym. Non-negotiable on rest days — especially not on rest days. Do this flow BEFORE your existing warm-up on training days, separately on rest days.",
     "goals": [
@@ -3526,9 +3467,28 @@ const ROUTINE_DATA = {
         ]
       },
       "sunday": {
-        "title": "Sunday (Rest Day — 5-min Base Block Only)",
-        "duration": "5-8 min",
-        "exercises": []
+        "title": "Sunday (Rest Day — 5-min Mobility Flow: Hip Flexor & Posture Work)",
+        "duration": "5 min",
+        "exercises": [
+          {
+            "name": "Couch Stretch (Hip Flexor & Posture)",
+            "reps": "60 sec per side",
+            "cue": "Fixes anterior pelvic tilt from desk work that pushes the lower belly outward.",
+            "youtubeUrl": "https://www.youtube.com/results?search_query=couch+stretch+hip+flexor+proper+form"
+          },
+          {
+            "name": "90/90 Hip Rotation",
+            "reps": "5 reps per side",
+            "cue": "Keep torso upright and slowly rotate hips side to side to open deep hip capsules.",
+            "youtubeUrl": "https://www.youtube.com/results?search_query=90+90+hip+rotation+mobility+tutorial"
+          },
+          {
+            "name": "Cat-Cow + Thoracic Rotation",
+            "reps": "8 slow reps + 5/side",
+            "cue": "Decompresses spine and resets upper-back posture for Monday heavy pressing.",
+            "youtubeUrl": "https://www.youtube.com/results?search_query=cat+cow+spinal+articulation+proper+form"
+          }
+        ]
       }
     },
     "shortOnTime": {
