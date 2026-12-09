@@ -1,5 +1,5 @@
 // Service Worker for Offline Gym Support — openGym V6.2
-const CACHE_NAME = 'suraj-routine-cache-v14';
+const CACHE_NAME = 'suraj-routine-cache-v15';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

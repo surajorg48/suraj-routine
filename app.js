@@ -6,8 +6,8 @@
 (function () {
   'use strict';
 
-  const DATA = window.ROUTINE_DATA || {};
-  const BODY_PATHS = window.BODY_PATHS || { front: { vb: '0 95 727 1280', p: {} }, back: { vb: '0 95 727 1280', p: {} } };
+  const DATA = (typeof ROUTINE_DATA !== 'undefined' ? ROUTINE_DATA : window.ROUTINE_DATA) || {};
+  const BODY_PATHS = (typeof window !== 'undefined' && window.BODY_PATHS) || { front: { vb: '0 95 727 1280', p: {} }, back: { vb: '0 95 727 1280', p: {} } };
   const STORAGE_KEY = 'suraj_gym_storage_v3';
 
   function localDateISO(d = new Date()) {
