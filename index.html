@@ -40,6 +40,10 @@
         </div>
 
         <div class="header-actions">
+          <a id="btn-download-apk" href="SurajRoutine-v6.2.apk" download="SurajRoutine-v6.2.apk" class="header-btn header-btn-apk" title="Download Android APK" style="text-decoration:none;">
+            <span class="material-symbols-rounded" style="font-size:15px;">android</span>
+            <span>APK</span>
+          </a>
           <button id="btn-quick-today" class="header-btn header-btn-today" title="Jump to Today's Workout">
             <span class="material-symbols-rounded">today</span>
             <span>Today</span>
@@ -215,6 +219,53 @@
         </div>
         <div id="sound-picker-list" class="sound-picker-scroll"></div>
         <input type="file" id="custom-sound-file-input" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" hidden>
+      </div>
+    </div>
+
+    <!-- Exercise-Specific Tempo Explainer Modal (Closes on Close or Outside Click) -->
+    <div id="tempo-modal" class="app-modal" style="display:none;" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" id="tempo-modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-sheet-header">
+          <div class="sheet-title-wrap">
+            <span class="sheet-icon-box"><span class="material-symbols-rounded">timer</span></span>
+            <div>
+              <h3 id="tempo-modal-title">Tempo Guide</h3>
+              <p id="tempo-modal-sub">Exercise execution breakdown</p>
+            </div>
+          </div>
+          <button id="btn-close-tempo-modal" class="icon-clean-btn" aria-label="Close"><span class="material-symbols-rounded">close</span></button>
+        </div>
+        <div id="tempo-modal-phases" class="sound-picker-scroll"></div>
+        <button id="btn-tempo-done" class="btn-lime-full mt-3">Close</button>
+      </div>
+    </div>
+
+    <!-- Add Custom Protein Food Modal -->
+    <div id="custom-food-modal" class="app-modal" style="display:none;" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" id="custom-food-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-sheet-header">
+          <div class="sheet-title-wrap">
+            <span class="sheet-icon-box"><span class="material-symbols-rounded">restaurant</span></span>
+            <div>
+              <h3>Add Custom Protein Food</h3>
+              <p>Saved to your sources list for quick logging</p>
+            </div>
+          </div>
+          <button id="btn-close-custom-food" class="icon-clean-btn"><span class="material-symbols-rounded">close</span></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="cf-name" class="og-input" placeholder="Food name (e.g. Boiled Eggs / Whey Shake)">
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+            <input type="text" id="cf-serving" class="og-input" placeholder="Serving (e.g. 3 eggs / 1 scoop)">
+            <input type="number" id="cf-grams" class="og-input" placeholder="Protein (g)">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:4px;">
+            <button id="cf-save-only" class="btn-modal-step">Save Only</button>
+            <button id="cf-save-log" class="btn-modal-primary">Save &amp; Log Today</button>
+          </div>
+        </div>
       </div>
     </div>
 

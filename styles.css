@@ -148,6 +148,11 @@ html, body {
 }
 .header-btn-today { color: var(--acc); }
 .header-btn-today .material-symbols-rounded { font-size: 14px; color: var(--acc); }
+.header-btn-apk {
+  background: var(--acc-soft);
+  border-color: color-mix(in srgb, var(--acc) 45%, transparent);
+  color: var(--acc);
+}
 .header-btn-icon-only { width: 34px; padding: 0; }
 .header-btn-icon-only .material-symbols-rounded { font-size: 17px; }
 

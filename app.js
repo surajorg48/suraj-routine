@@ -34,7 +34,12 @@
     autoAdvanceExercise: false,
     christmasTheme: true,
     snowAnimation: true,
-    accentChoice: 'lime'
+    accentChoice: 'lime',
+    forceDeloadMode: false,
+    cloudGistToken: '',
+    cloudGistId: '',
+    cloudAutoSync: true,
+    cloudLastSync: ''
   };
 
   const defaultState = {
@@ -50,6 +55,7 @@
     proteinByDate: {},        // { "2026-12-09": 130 }
     mobilityByDate: {},       // { "2026-12-09": true }
     customSoundsMeta: [],     // [{ id, name }]
+    customProteinSources: [], // [{ id, food, serving, grams }]
     settings: Object.assign({}, defaultSettings)
   };
 
@@ -78,10 +84,11 @@
     return Object.assign({}, defaultState);
   }
 
-  function saveState() {
+  function saveState(triggerCloud = true) {
     try {
       localStorage.setItem('suraj_timer_sound_enabled', state.settings.soundEnabled ? 'true' : 'false');
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (triggerCloud) scheduleCloudSync();
     } catch (e) {
       console.warn('Could not save state', e);
     }
@@ -126,7 +133,7 @@
   }
 
   function closeTopModalIfAny() {
-    const modals = ['sound-picker-modal', 'weight-step-modal', 'warmup-modal', 'rest-timer-modal'];
+    const modals = ['tempo-modal', 'custom-food-modal', 'sound-picker-modal', 'weight-step-modal', 'warmup-modal', 'rest-timer-modal'];
     for (const id of modals) {
       const el = document.getElementById(id);
       if (el && el.style.display !== 'none') {
@@ -686,6 +693,158 @@
     return single ? Math.max(1, Math.min(100, +single[1])) : 10;
   }
 
+  // -------------------------------------------------------------
+  // DELOAD ENGINE (Every 6th Week from Monday Dec 14, 2026: -40%) & CLOUD SYNC
+  // -------------------------------------------------------------
+  function parseLocalISO(str) {
+    const [y, m, d] = (str || localDateISO()).split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function mondayOf(dt) {
+    const dow = (dt.getDay() + 6) % 7;
+    return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - dow);
+  }
+
+  function getDeloadState(dateStr = state.selectedDate || localDateISO()) {
+    const anchor = new Date(2026, 11, 14); // Mon Dec 14, 2026
+    const dt = parseLocalISO(dateStr);
+    const mon = mondayOf(dt);
+    const diffDays = Math.round((mon - anchor) / 86400000);
+    const mod = ((diffDays % 42) + 42) % 42;
+    const isScheduled = mod === 0;
+    const isForced = !!state.settings.forceDeloadMode;
+    const isDeloadActive = isScheduled || isForced;
+
+    let nextMon = new Date(anchor.getTime());
+    if (mon > anchor) {
+      const steps = Math.ceil(diffDays / 42);
+      nextMon = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + steps * 42);
+    } else {
+      while (new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() - 42) >= mon) {
+        nextMon = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() - 42);
+      }
+    }
+    const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const activeMon = isScheduled ? mon : nextMon;
+    const activeSun = new Date(activeMon.getFullYear(), activeMon.getMonth(), activeMon.getDate() + 6);
+    const nextSun = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() + 6);
+    const daysUntil = Math.max(0, Math.round((nextMon - dt) / 86400000));
+
+    return {
+      isDeloadActive,
+      isScheduled,
+      activeRangeLabel: `${fmt(activeMon)} – ${fmt(activeSun)}`,
+      nextDeloadRangeLabel: `${fmt(nextMon)} – ${fmt(nextSun)}`,
+      daysUntilNextDeload: daysUntil
+    };
+  }
+
+  function effectiveDefaultWeight(dateStr, rawDefaultWeight) {
+    const st = getDeloadState(dateStr);
+    const s = String(rawDefaultWeight || '').trim();
+    if (!st.isDeloadActive || !s || /^bw$/i.test(s) || s.toLowerCase().includes('body')) return s;
+    const m = s.match(/(\d+(?:\.\d+)?)/);
+    if (!m) return s;
+    const val = parseFloat(m[1]);
+    const reduced = Math.round((val * 0.6) * 2) / 2;
+    const numStr = reduced % 1 === 0 ? String(Math.round(reduced)) : reduced.toFixed(1);
+    return s.replace(m[1], numStr);
+  }
+
+  function parseProteinGrams(str) {
+    const s = String(str || '');
+    const rg = s.match(/(\d+)\s*[-–]\s*(\d+)/);
+    if (rg) return Math.round((+rg[1] + +rg[2]) / 2);
+    const single = s.match(/(\d+)/);
+    return single ? +single[1] : 0;
+  }
+
+  let _cloudTimer = null;
+  function scheduleCloudSync() {
+    if (!state.settings.cloudAutoSync || !state.settings.cloudGistToken) return;
+    clearTimeout(_cloudTimer);
+    _cloudTimer = setTimeout(() => { syncToCloudGist(true); }, 1800);
+  }
+
+  async function syncToCloudGist(silent = false) {
+    const token = (state.settings.cloudGistToken || '').trim();
+    if (!token) { if (!silent) showToast('Enter a Cloud Sync token first.'); return false; }
+    try {
+      const payload = JSON.stringify({ app: 'SurajRoutineV62', exportedAt: localDateISO(), syncedAt: Date.now(), state }, null, 2);
+      const body = { description: 'Suraj Routine V6.2 Cloud Sync', public: false, files: { 'suraj-v62-sync.json': { content: payload } } };
+      let gid = (state.settings.cloudGistId || '').trim();
+      const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+      let res;
+      if (gid) {
+        res = await fetch(`https://api.github.com/gists/${gid}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+      } else {
+        // Check if an existing Suraj sync gist already exists before creating a new one
+        const listRes = await fetch('https://api.github.com/gists?per_page=30', { headers });
+        const list = listRes.ok ? await listRes.json() : [];
+        const existing = Array.isArray(list) ? list.find(g => g.files && g.files['suraj-v62-sync.json']) : null;
+        if (existing) {
+          gid = existing.id;
+          state.settings.cloudGistId = gid;
+          res = await fetch(`https://api.github.com/gists/${gid}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+        } else {
+          res = await fetch('https://api.github.com/gists', { method: 'POST', headers, body: JSON.stringify(body) });
+        }
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      state.settings.cloudGistId = data.id;
+      state.settings.cloudLastSync = `Synced ${localDateISO()} ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+      saveState(false);
+      if (!silent) { showToast('Synced to Cloud!'); if (ui.activeView === 'view-settings') renderSettingsView(); }
+      return true;
+    } catch (e) {
+      if (!silent) showToast('Cloud sync failed. Check token.');
+      return false;
+    }
+  }
+
+  async function restoreFromCloudGist(silent = false) {
+    const token = (state.settings.cloudGistToken || '').trim();
+    if (!token) { if (!silent) showToast('Enter a Cloud Sync token first.'); return false; }
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      let gid = (state.settings.cloudGistId || '').trim();
+      if (!gid) {
+        const listRes = await fetch('https://api.github.com/gists?per_page=30', { headers });
+        const list = listRes.ok ? await listRes.json() : [];
+        const found = Array.isArray(list) ? list.find(g => g.files && g.files['suraj-v62-sync.json']) : null;
+        if (!found) { if (!silent) showToast('No existing cloud backup found—creating first sync.'); return false; }
+        gid = found.id;
+      }
+      const gRes = await fetch(`https://api.github.com/gists/${gid}`, { headers });
+      if (!gRes.ok) throw new Error('HTTP ' + gRes.status);
+      const gData = await gRes.json();
+      const raw = gData.files?.['suraj-v62-sync.json']?.content;
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.state) {
+        const curToken = state.settings.cloudGistToken;
+        state = Object.assign({}, defaultState, parsed.state);
+        state.settings = Object.assign({}, defaultSettings, parsed.state.settings || {}, {
+          cloudGistToken: curToken,
+          cloudGistId: gid,
+          cloudLastSync: `Restored ${localDateISO()} ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+        });
+        applyAccentTheme();
+        saveState();
+        renderHeader();
+        renderActiveView();
+        if (!silent) showToast('Cloud data checked & auto-restored!');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      if (!silent) showToast('Could not restore from Cloud.');
+      return false;
+    }
+  }
+
   function getDayVolumeKg(dateStr) {
     const dayObj = (DATA.days || []).find(d => d.id === dayKeyFromDate(dateStr));
     const checked = state.checkedSetsByDate[dateStr];
@@ -697,7 +856,7 @@
         const k = `${dayObj.id}_${ex.id}_${ws.set}`;
         if (checked[k]) {
           const c = customMap[k] || {};
-          vol += parseW(c.weight || ws.defaultWeight) * parseR(c.reps || ws.defaultReps || ws.target);
+          vol += parseW(c.weight || effectiveDefaultWeight(dateStr, ws.defaultWeight)) * parseR(c.reps || ws.defaultReps || ws.target);
         }
       });
     });
@@ -991,6 +1150,7 @@
     const pGrams = state.proteinByDate[activeDate] || 0;
     const pPct = Math.min(100, Math.round((pGrams / 130) * 100));
     const mobDone = !!state.mobilityByDate[activeDate];
+    const deload = getDeloadState(activeDate);
 
     root.innerHTML = `
       ${xmasHtml}
@@ -1001,7 +1161,7 @@
       <div>
         <div class="section-header-row">
           <h2 class="section-title">${activeDate === todayStr ? "Today's Workout" : activeDateObj.toLocaleDateString('en-US', { weekday: 'long' })}</h2>
-          <span style="font-size:12px;font-weight:700;color:var(--acc);">Day ${agg.tillDateDay} / ${agg.totalGoal}</span>
+          <span style="font-size:11px;font-weight:700;color:${deload.isDeloadActive ? 'var(--orange)' : 'var(--acc)'};">${deload.isDeloadActive ? `DELOAD -40% • Day ${agg.tillDateDay}` : `Deload in ${deload.daysUntilNextDeload}d (${deload.nextDeloadRangeLabel})`}</span>
         </div>
         <div class="og-card">
           <div class="og-row" id="home-start-today">
@@ -1259,7 +1419,7 @@
               <span class="meta-tag">${escHtml(ex.setsReps)}</span>
               <span class="meta-tag blue">Rest ${escHtml(ex.rest)}</span>
               ${ex.rir ? `<span class="meta-tag orange">RIR ${escHtml(ex.rir)}</span>` : ''}
-              ${ex.tempo ? `<span class="meta-tag dim">Tempo ${escHtml(ex.tempo)}</span>` : ''}
+              ${ex.tempo ? `<button type="button" class="meta-tag" style="border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);cursor:pointer;" data-open-tempo="${escHtml(ex.id)}">Tempo ${escHtml(ex.tempo)} ⓘ</button>` : ''}
             </div>
             ${ex.warmupSets && ex.warmupSets.length ? `<div style="font-size:11px;color:var(--label-dim);margin-top:8px;">Warm-up: ${ex.warmupSets.map(escHtml).join(' | ')}</div>` : ''}
           </div>
@@ -1272,15 +1432,16 @@
             const k = `${dayKey}_${ex.id}_${ws.set}`;
             const isDone = !!checkedMap[k];
             const c = customMap[k] || {};
-            const wVal = c.weight || ws.defaultWeight || '';
+            const effDef = effectiveDefaultWeight(dateStr, ws.defaultWeight);
+            const wVal = c.weight || effDef || '';
             const rVal = c.reps || ws.defaultReps || ws.target || '';
             return `
               <div class="set-row ${isDone ? 'done' : ''}">
                 <span class="set-idx">${ws.set}</span>
                 <div class="stepper-box">
-                  <button class="stepper-btn" data-step-w="${k}" data-delta="-1" data-defw="${escHtml(ws.defaultWeight)}">-</button>
+                  <button class="stepper-btn" data-step-w="${k}" data-delta="-1" data-defw="${escHtml(effDef)}">-</button>
                   <input class="stepper-input" data-edit-w="${k}" value="${escHtml(wVal)}">
-                  <button class="stepper-btn plus" data-step-w="${k}" data-delta="1" data-defw="${escHtml(ws.defaultWeight)}">+</button>
+                  <button class="stepper-btn plus" data-step-w="${k}" data-delta="1" data-defw="${escHtml(effDef)}">+</button>
                 </div>
                 <div class="reps-box">
                   <input class="reps-input" data-edit-r="${k}" value="${escHtml(rVal)}">
@@ -1310,6 +1471,13 @@
             </details>` : ''}
         </div>`;
     };
+
+    const deload = getDeloadState(dateStr);
+    const deloadBannerHtml = (deload.isDeloadActive && dayKey !== 'sunday') ? `
+      <div class="og-card og-pad" style="background:rgba(255,159,10,0.12);border-color:rgba(255,159,10,0.5);">
+        <div style="font-size:11px;font-weight:800;color:var(--orange);">DELOAD WEEK (${deload.activeRangeLabel}) • -40% WEIGHTS APPLIED</div>
+        <div style="font-size:11px;color:var(--label-dim);margin-top:2px;">Working weights auto-reduced 40% to recover joints &amp; CNS. Same sets &amp; reps. Skip pre-workout.</div>
+      </div>` : '';
 
     root.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1343,6 +1511,7 @@
         </div>
         <div class="og-track" style="height:3px;border-radius:0;"><div class="og-fill" style="width:${progPct}%;background:${progPct >= 100 ? 'var(--green)' : 'var(--acc)'};"></div></div>
       </div>
+      ${deloadBannerHtml}
 
       ${dayKey === 'sunday' || !workout || !exercises.length ? `
         <div class="og-card og-pad" style="text-align:center;padding:28px 18px;">
@@ -1494,11 +1663,23 @@
           }
           if (state.settings.autoAdvanceExercise && !ui.showAllExercises && activeEx && activeEx.id === btn.dataset.exid) {
             const nowAll = activeEx.workingSets.every(s => state.checkedSetsByDate[dateStr][`${dayKey}_${activeEx.id}_${s.set}`]);
-            if (nowAll && safeIdx < exercises.length - 1) ui.focusIndex = safeIdx + 1;
+            if (nowAll && safeIdx < exercises.length - 1) {
+              setTimeout(() => {
+                ui.focusIndex = Math.min(exercises.length - 1, safeIdx + 1);
+                renderWorkoutView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }, 280);
+            }
           }
         }
         saveState();
         renderWorkoutView();
+      };
+    });
+    root.querySelectorAll('[data-open-tempo]').forEach(b => {
+      b.onclick = () => {
+        const exObj = exercises.find(e => e.id === b.dataset.openTempo);
+        if (exObj) openTempoModal(exObj);
       };
     });
     root.querySelectorAll('[data-quick-timer]').forEach(b => {
@@ -1869,12 +2050,31 @@
         </div>
 
         <div class="og-card og-pad">
-          <strong style="font-size:15px;display:block;margin-bottom:8px;">Top Protein Sources</strong>
-          ${(n.proteinSources || []).map(s => `
-            <div style="background:var(--surface-2);border-radius:10px;padding:9px 11px;margin-bottom:6px;display:flex;justify-content:space-between;">
-              <div><strong style="font-size:13px;">${escHtml(s.food)}</strong><div style="font-size:11px;color:var(--label-dim);">${escHtml(s.serving)} • ${escHtml(s.cost)}</div></div>
-              <strong style="color:var(--acc);">${escHtml(s.protein)}</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:15px;">Protein Sources (Tap to Add)</strong>
+              <div style="font-size:11px;color:var(--label-dim);">Click any food below to add protein directly to today</div>
+            </div>
+            <button class="chip-pill" id="hub-add-custom-food" style="display:inline-flex;align-items:center;gap:4px;">
+              <span class="material-symbols-rounded" style="font-size:14px;">add</span>Custom
+            </button>
+          </div>
+          ${(state.customProteinSources || []).map(cf => `
+            <div style="background:var(--surface-2);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:10px;padding:9px 11px;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+              <button data-tap-protein="${cf.grams}" data-tap-food="${escHtml(cf.food)}" style="flex:1;background:none;border:none;color:inherit;text-align:left;cursor:pointer;padding:0;display:flex;justify-content:space-between;align-items:center;">
+                <div><strong style="font-size:13px;">${escHtml(cf.food)} (Custom)</strong><div style="font-size:11px;color:var(--label-dim);">${escHtml(cf.serving)}</div></div>
+                <span class="chip-pill">+${cf.grams}g</span>
+              </button>
+              <button class="icon-clean-btn" data-del-food="${escHtml(cf.id)}" style="color:var(--red);width:30px;height:30px;"><span class="material-symbols-rounded" style="font-size:16px;">delete</span></button>
             </div>`).join('')}
+          ${(n.proteinSources || []).map(s => {
+            const g = parseProteinGrams(s.protein);
+            return `
+              <button data-tap-protein="${g}" data-tap-food="${escHtml(s.food)}" style="width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;color:inherit;text-align:left;cursor:pointer;">
+                <div><strong style="font-size:13px;">${escHtml(s.food)}</strong><div style="font-size:11px;color:var(--label-dim);">${escHtml(s.serving)} • ${escHtml(s.cost)}</div></div>
+                <span class="chip-pill">+${g}g</span>
+              </button>`;
+          }).join('')}
         </div>
 
         <div class="og-card og-pad">
@@ -1953,6 +2153,26 @@
 
     root.querySelectorAll('[data-hsub]').forEach(b => { b.onclick = () => { ui.hubSubTab = b.dataset.hsub; renderHeader(); renderHubView(); }; });
     root.querySelectorAll('[data-hub-p]').forEach(b => { b.onclick = () => { state.proteinByDate[dateStr] = (state.proteinByDate[dateStr] || 0) + Number(b.dataset.hubP); saveState(); renderHubView(); }; });
+    root.querySelectorAll('[data-tap-protein]').forEach(b => {
+      b.onclick = () => {
+        const g = Number(b.dataset.tapProtein) || 0;
+        if (g > 0) {
+          state.proteinByDate[dateStr] = (state.proteinByDate[dateStr] || 0) + g;
+          saveState();
+          showToast(`Added +${g}g (${b.dataset.tapFood})!`);
+          renderHubView();
+        }
+      };
+    });
+    root.querySelectorAll('[data-del-food]').forEach(b => {
+      b.onclick = () => {
+        state.customProteinSources = (state.customProteinSources || []).filter(x => x.id !== b.dataset.delFood);
+        saveState();
+        renderHubView();
+      };
+    });
+    const addCfBtn = document.getElementById('hub-add-custom-food');
+    if (addCfBtn) addCfBtn.onclick = openCustomFoodModal;
     const pr = document.getElementById('hub-p-reset');
     if (pr) pr.onclick = () => { state.proteinByDate[dateStr] = 0; saveState(); renderHubView(); };
     const mt = document.getElementById('hub-mob-toggle');
@@ -2023,6 +2243,30 @@
         <div class="og-row"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(147,197,253,0.16);color:#93c5fd;"><span class="material-symbols-rounded">ac_unit</span></span><div><strong>Home Snowfall Animation</strong><div style="font-size:11px;color:var(--label-dim);">Lag-free 60fps snow particles on Home</div></div></span>${sw('st-snow', st.snowAnimation)}</div>
       </div>
 
+      <p class="section-cap">DELOAD PROTOCOL (-40% EVERY 6TH WEEK)</p>
+      <div class="og-card">
+        <div class="og-row"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(48,209,88,0.16);color:var(--green);"><span class="material-symbols-rounded">battery_charging_full</span></span><div><strong>${getDeloadState().isScheduled ? 'Scheduled Deload Active (-40%)' : 'Force / Preview Deload Week (-40%)'}</strong><div style="font-size:11px;color:var(--label-dim);">Next auto deload: ${getDeloadState().nextDeloadRangeLabel} (${getDeloadState().daysUntilNextDeload}d away)</div></div></span>${sw('st-deload', getDeloadState().isDeloadActive)}</div>
+      </div>
+
+      <p class="section-cap">ANDROID NATIVE APP (BROWSER ONLY)</p>
+      <div class="og-card">
+        <a href="SurajRoutine-v6.2.apk" download="SurajRoutine-v6.2.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">Updated V6.2 native app with background rest timer, icons &amp; Drive sync</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
+      </div>
+
+      <p class="section-cap">CROSS-DEVICE CLOUD AUTO-SYNC</p>
+      <div class="og-card">
+        <div class="og-pad" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;color:var(--label-dim);">Optional: paste a personal GitHub Gist token once to auto-sync workouts &amp; auto-restore across any browser &amp; phone cleanly (zero Google OAuth expiry). ${st.cloudLastSync ? `<strong style="color:var(--acc);">${escHtml(st.cloudLastSync)}</strong>` : ''}</div>
+          <input type="password" id="st-cloud-token" class="og-input" placeholder="Private Gist Token (ghp_...)" value="${escHtml(st.cloudGistToken || '')}">
+          <div style="display:flex;gap:8px;">
+            <button id="st-cloud-sync-btn" class="btn-lime-pill" style="flex:1;justify-content:center;">Sync &amp; Save Now</button>
+            <button id="st-cloud-restore-btn" class="btn-modal-step" style="height:36px;">Check &amp; Restore</button>
+          </div>
+        </div>
+        <div class="og-divider"></div>
+        <div class="og-row"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(10,132,255,0.16);color:var(--blue);"><span class="material-symbols-rounded">cloud_sync</span></span><div><strong>Auto-Sync on Changes</strong><div style="font-size:11px;color:var(--label-dim);">Automatically pushes changes after workouts &amp; diet</div></div></span>${sw('st-cloud-auto', st.cloudAutoSync)}</div>
+      </div>
+
       <p class="section-cap">DATA &amp; LOCAL BACKUP</p>
       <div class="og-card">
         <button class="og-row" id="st-export"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(10,132,255,0.16);color:var(--blue);"><span class="material-symbols-rounded">upload</span></span><div><strong>Export Backup (.json)</strong><div style="font-size:11px;color:var(--label-dim);">Download sets, weights, history &amp; settings</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Export</span></button>
@@ -2052,6 +2296,23 @@
     bindToggle('st-cues', 'expandCuesDefault');
     bindToggle('st-xmas', 'christmasTheme', updateSnowLoopState);
     bindToggle('st-snow', 'snowAnimation', updateSnowLoopState);
+    bindToggle('st-deload', 'forceDeloadMode');
+    bindToggle('st-cloud-auto', 'cloudAutoSync');
+
+    const ctInp = document.getElementById('st-cloud-token');
+    if (ctInp) ctInp.onchange = () => { state.settings.cloudGistToken = ctInp.value.trim(); saveState(false); };
+    const csBtn = document.getElementById('st-cloud-sync-btn');
+    if (csBtn) csBtn.onclick = () => {
+      if (ctInp) state.settings.cloudGistToken = ctInp.value.trim();
+      saveState(false);
+      syncToCloudGist(false);
+    };
+    const crBtn = document.getElementById('st-cloud-restore-btn');
+    if (crBtn) crBtn.onclick = () => {
+      if (ctInp) state.settings.cloudGistToken = ctInp.value.trim();
+      saveState(false);
+      restoreFromCloudGist(false);
+    };
 
     root.querySelectorAll('[data-set-wstep]').forEach(b => {
       b.onclick = () => { state.settings.defaultWeightStep = Number(b.dataset.setWstep); saveState(); renderSettingsView(); };
@@ -2130,7 +2391,7 @@
       dayObj.exercises.forEach(ex => ex.workingSets.forEach(ws => {
         const k = `${dayKey}_${ex.id}_${ws.set}`;
         const cur = state.customSetsByDate[dateStr][k] || {};
-        const nxt = Math.max(0, Math.round((parseW(cur.weight || ws.defaultWeight) + delta) * 100) / 100);
+        const nxt = Math.max(0, Math.round((parseW(cur.weight || effectiveDefaultWeight(dateStr, ws.defaultWeight)) + delta) * 100) / 100);
         state.customSetsByDate[dateStr][k] = { weight: String(nxt), reps: cur.reps || '' };
       }));
       saveState();
@@ -2220,6 +2481,90 @@
     };
   }
 
+  function buildExerciseTempoPhases(ex) {
+    const raw = (ex.tempo || '').trim();
+    const n = (ex.name || '').toLowerCase();
+    const secW = v => v === 1 ? '1 second' : `${v} seconds`;
+
+    if (/^hold$/i.test(raw) || n.includes('plank')) {
+      return [
+        { sec: 'Hold', col: 'var(--green)', title: 'Isometric Tension Hold', detail: 'Lock ribs down, tuck pelvis slightly, squeeze glutes & brace hard for the full duration without sagging your lower back.' },
+        { sec: 'Breath', col: 'var(--blue)', title: 'Steady Nasal Breathing', detail: 'Maintain tight core tension while taking shallow controlled breaths.' }
+      ];
+    }
+
+    const m = raw.match(/(\d)\s*-\s*(\d)\s*-\s*(\d)\s*-\s*(\d)/);
+    if (!m) {
+      return [{ sec: 'Slow', col: 'var(--orange)', title: 'Controlled Tempo', detail: `Perform "${raw}" cleanly on ${ex.name} with controlled stretch and strong contraction squeeze.` }];
+    }
+
+    const [, d1, d2, d3, d4] = m.map(Number);
+    const rl = raw.toLowerCase();
+    const startsConcentric = rl.includes('raise fast') || rl.includes('hold at top') || rl.includes('pause top') || rl.includes('slow return') || (n.includes('lateral raise') && d1 <= 1 && d3 >= 2) || (n.includes('calf') && d1 <= 1);
+
+    if (startsConcentric) {
+      return [
+        { sec: `${d1}s`, col: 'var(--green)', title: '1. Lift / Drive Up (Concentric)', detail: `Lift smoothly for ${secW(d1)} to reach full peak contraction without swinging.` },
+        { sec: `${d2}s`, col: 'var(--orange)', title: '2. Peak Contraction Hold', detail: d2 > 0 ? `Hold & squeeze hard for ${secW(d2)} at the top position.` : 'Reach peak cleanly and smoothly start lowering.' },
+        { sec: `${d3}s`, col: 'var(--blue)', title: '3. Slow Lower / Return (Eccentric)', detail: `Take a full ${secW(d3)} fighting gravity back down on ${ex.name} for maximum stretch tension.` },
+        { sec: `${d4}s`, col: 'var(--purple)', title: '4. Bottom Stretch Pause', detail: d4 > 0 ? `Pause ${secW(d4)} in the full stretch at bottom before next rep.` : 'Start the next rep right before momentum dies.' }
+      ];
+    }
+
+    let ecc = `Lower smoothly under full control for ${secW(d1)}, deeply stretching the muscle.`;
+    let bot = d2 > 0 ? `Pause motionless for ${secW(d2)} at the bottom stretch (zero bounce).` : 'Touch full depth cleanly without bouncing.';
+    let con = `Drive/pull powerfully for ${secW(d3)} without jerking.`;
+    let top = d4 > 0 ? `Squeeze target muscle hard for ${secW(d4)} at top contraction.` : 'Reverse smoothly right back into slow lowering.';
+
+    if (n.includes('squat') || n.includes('leg press')) {
+      ecc = `Lower slowly for ${secW(d1)} sitting between your hips with knees tracking toes.`;
+      bot = d2 > 0 ? `Hold ${secW(d2)} in the bottom hole with tight core brace.` : 'Hit full depth cleanly and drive straight up.';
+      con = `Push evenly through mid-foot & heels for ${secW(d3)}.`;
+    } else if (n.includes('romanian deadlift')) {
+      ecc = `Hinge hips back slowly for ${secW(d1)} keeping bar close to shins until deep hamstring stretch.`;
+      con = `Drive hips forward cleanly for ${secW(d3)} squeezing glutes at lockout.`;
+    } else if (n.includes('pull') || n.includes('row') || n.includes('chin') || n.includes('reverse fly') || n.includes('pec deck') || n.includes('face pull')) {
+      ecc = `Let the resistance stretch your back/rear delts slowly for ${secW(d1)}.`;
+      con = `Pull elbows toward ribs/side cleanly for ${secW(d3)} without shrugging traps.`;
+    } else if (n.includes('curl')) {
+      ecc = `Lower the weight down slowly for ${secW(d1)} to near full arm extension.`;
+      con = `Curl up strongly for ${secW(d3)} keeping elbows pinned by your sides.`;
+    }
+
+    return [
+      { sec: `${d1}s`, col: 'var(--blue)', title: '1. Lower / Stretch (Eccentric)', detail: ecc },
+      { sec: `${d2}s`, col: 'var(--purple)', title: '2. Bottom / Stretch Pause', detail: bot },
+      { sec: `${d3}s`, col: 'var(--green)', title: '3. Lift / Drive (Concentric)', detail: con },
+      { sec: `${d4}s`, col: 'var(--orange)', title: '4. Top / Peak Contraction', detail: top }
+    ];
+  }
+
+  function openTempoModal(ex) {
+    const modal = document.getElementById('tempo-modal');
+    if (!modal) return;
+    document.getElementById('tempo-modal-title').textContent = `Tempo Guide • ${ex.tempo}`;
+    document.getElementById('tempo-modal-sub').textContent = ex.name;
+    const phases = buildExerciseTempoPhases(ex);
+    document.getElementById('tempo-modal-phases').innerHTML = phases.map(p => `
+      <div style="background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;">
+        <span style="width:36px;height:36px;border-radius:99px;background:color-mix(in srgb,${p.col} 18%,transparent);color:${p.col};display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0;">${escHtml(p.sec)}</span>
+        <div>
+          <strong style="font-size:13px;display:block;margin-bottom:2px;">${escHtml(p.title)}</strong>
+          <span style="font-size:12px;color:var(--label-dim);">${escHtml(p.detail)}</span>
+        </div>
+      </div>`).join('');
+    modal.style.display = 'flex';
+  }
+
+  function openCustomFoodModal() {
+    const modal = document.getElementById('custom-food-modal');
+    if (!modal) return;
+    document.getElementById('cf-name').value = '';
+    document.getElementById('cf-serving').value = '';
+    document.getElementById('cf-grams').value = '';
+    modal.style.display = 'flex';
+  }
+
   function escHtml(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -2279,6 +2624,32 @@
     document.getElementById('btn-close-weight-step').onclick = () => { document.getElementById('weight-step-modal').style.display = 'none'; };
     document.getElementById('sound-picker-backdrop').onclick = () => { document.getElementById('sound-picker-modal').style.display = 'none'; };
     document.getElementById('btn-close-sound-picker').onclick = () => { document.getElementById('sound-picker-modal').style.display = 'none'; };
+    const tModal = document.getElementById('tempo-modal');
+    if (tModal) {
+      document.getElementById('tempo-modal-backdrop').onclick = () => { tModal.style.display = 'none'; };
+      document.getElementById('btn-close-tempo-modal').onclick = () => { tModal.style.display = 'none'; };
+      document.getElementById('btn-tempo-done').onclick = () => { tModal.style.display = 'none'; };
+    }
+    const cfModal = document.getElementById('custom-food-modal');
+    if (cfModal) {
+      document.getElementById('custom-food-backdrop').onclick = () => { cfModal.style.display = 'none'; };
+      document.getElementById('btn-close-custom-food').onclick = () => { cfModal.style.display = 'none'; };
+      const saveCustomFood = (logNow) => {
+        const food = (document.getElementById('cf-name').value || '').trim();
+        const serving = (document.getElementById('cf-serving').value || '').trim() || '1 serving';
+        const grams = parseInt(document.getElementById('cf-grams').value, 10) || 0;
+        if (!food || grams <= 0) { showToast('Enter food name and protein grams.'); return; }
+        state.customProteinSources = [...(state.customProteinSources || []), { id: 'cp_' + Date.now(), food, serving, grams }];
+        const dStr = state.selectedDate || localDateISO();
+        if (logNow) state.proteinByDate[dStr] = (state.proteinByDate[dStr] || 0) + grams;
+        saveState();
+        cfModal.style.display = 'none';
+        showToast(logNow ? `Saved & logged +${grams}g (${food})!` : `Saved custom food: ${food}`);
+        renderHubView();
+      };
+      document.getElementById('cf-save-only').onclick = () => saveCustomFood(false);
+      document.getElementById('cf-save-log').onclick = () => saveCustomFood(true);
+    }
 
     renderHeader();
     renderHomeView();
