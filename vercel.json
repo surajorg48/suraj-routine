@@ -21,11 +21,11 @@
       ]
     },
     {
-      "source": "/(styles.css|routineData.js|app.js|manifest.json)",
+      "source": "/(|index.html|sw.js|styles.css|routineData.js|body_paths.js|app.js|manifest.json)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=3600, must-revalidate"
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     }
