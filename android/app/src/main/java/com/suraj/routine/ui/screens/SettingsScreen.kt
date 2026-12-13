@@ -1,0 +1,1162 @@
+package com.suraj.routine.ui.screens
+
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Park
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.suraj.routine.data.RoutineRepository
+import com.suraj.routine.service.RestToneEngine
+import com.suraj.routine.service.TimerManager
+import com.suraj.routine.ui.theme.LimeOnAccent
+import com.suraj.routine.ui.theme.LocalAccentColor
+import com.suraj.routine.ui.theme.OgBgBlack
+import com.suraj.routine.ui.theme.OgBlue
+import com.suraj.routine.ui.theme.OgGreen
+import com.suraj.routine.ui.theme.OgLabel
+import com.suraj.routine.ui.theme.OgLabelDim32
+import com.suraj.routine.ui.theme.OgLabelDim60
+import com.suraj.routine.ui.theme.OgLime
+import com.suraj.routine.ui.theme.OgOrange
+import com.suraj.routine.ui.theme.OgPurple
+import com.suraj.routine.ui.theme.OgRaisedLine
+import com.suraj.routine.ui.theme.OgRed
+import com.suraj.routine.ui.theme.OgSurface
+import com.suraj.routine.ui.theme.OgSurface2
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen(
+    repository: RoutineRepository,
+    onClose: () -> Unit
+) {
+    val context = LocalContext.current
+    val settings by repository.appSettings.collectAsState()
+    val customSounds by repository.customSounds.collectAsState()
+    val timerState by TimerManager.timerState.collectAsState()
+    val accent = LocalAccentColor.current
+    var showSoundPickerSheet by remember { mutableStateOf(false) }
+    var editingTimeField by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var showSchedulePreview by remember { mutableStateOf(false) }
+    val deloadStatus = remember(settings.forceDeloadMode) { repository.getDeloadState(LocalDate.now()) }
+    var customIconFile by remember { mutableStateOf(com.suraj.routine.service.AppIconManager.getSavedCustomIconFile(context)) }
+
+    val customPhotoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val saved = com.suraj.routine.service.AppIconManager.saveCustomIconPhoto(context, uri)
+            if (saved != null) {
+                customIconFile = saved
+                repository.updateSettings { it.copy(useCustomPhotoBadge = true) }
+                Toast.makeText(context, "Custom photo icon saved! Tap Pin Shortcut to put it on Home Screen.", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Could not load selected image.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val linkDriveFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            if (repository.linkCloudDriveUri(uri) && repository.syncToCloudDriveNow()) {
+                Toast.makeText(context, "Google Drive file linked & synced!", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Linked file could not be written.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val restoreDriveFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            repository.linkCloudDriveUri(uri)
+            if (repository.checkAndRestoreFromCloudDrive(uri)) {
+                Toast.makeText(context, "Cloud backup checked & auto-restored!", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Selected file is not a valid Suraj V6.2 backup.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val soundPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val fileName = resolveDisplayName(context, uri) ?: "Custom Tone"
+            val added = repository.importCustomSound(uri, fileName)
+            if (added != null) {
+                Toast.makeText(context, "Added & selected: ${added.name}", Toast.LENGTH_SHORT).show()
+                TimerManager.testSound(context, repository, added.id)
+            } else {
+                Toast.makeText(context, "Could not read audio file (max 8 MB).", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                val json = repository.exportBackupJson()
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                }
+                Toast.makeText(context, "Backup exported successfully!", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(context, "Failed to save backup file.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                if (text != null && repository.importBackupJson(text)) {
+                    Toast.makeText(context, "Backup restored cleanly!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Invalid backup JSON file.", Toast.LENGTH_SHORT).show()
+                }
+            } catch (_: Exception) {
+                Toast.makeText(context, "Could not read backup file.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(OgBgBlack)
+    ) {
+        // Top Header with Back button
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onClose, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = accent)
+            }
+            Column {
+                Text(
+                    text = "Settings",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = OgLabel
+                )
+                Text(
+                    text = "Sounds, display, reminders & backups (V6.3 plan locked)",
+                    fontSize = 11.sp,
+                    color = OgLabelDim60
+                )
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 148.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // 1. REST TIMER & SOUNDS (openGym Sound + Suraj default + Custom Sound Add)
+            item {
+                SettingsGroup(title = "REST TIMER & SOUNDS") {
+                    SettingSwitchRow(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        iconTint = accent,
+                        title = "Rest End Sound",
+                        subtitle = if (!timerState.isMuted) "Play chime when rest ends" else "Muted cleanly",
+                        checked = !timerState.isMuted,
+                        onCheckedChange = { TimerManager.toggleMute(context) }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingActionRow(
+                        icon = Icons.Rounded.MusicNote,
+                        iconTint = OgRed,
+                        title = "End-of-Rest Tone",
+                        subtitle = "Default is Suraj Original • ${customSounds.size} custom added",
+                        value = repository.getSoundDisplayName(settings.restSoundId),
+                        onClick = { showSoundPickerSheet = true }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        iconTint = OgOrange,
+                        title = "3-4s Warning Countdown",
+                        subtitle = "Plays warning beep before rest finishes",
+                        checked = settings.warningCountdownEnabled,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(warningCountdownEnabled = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Vibration,
+                        iconTint = OgPurple,
+                        title = "Vibrate on Rest Complete",
+                        subtitle = "Pulse vibration pattern even when locked",
+                        checked = settings.vibrationEnabled,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(vibrationEnabled = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Timer,
+                        iconTint = OgBlue,
+                        title = "Auto-Start Rest Timer",
+                        subtitle = "Begins exercise rest countdown when ticking a set",
+                        checked = settings.autoStartRest,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(autoStartRest = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        iconTint = OgGreen,
+                        title = "Live Lockscreen Tracker",
+                        subtitle = "Shows current exercise & set progress bar on lockscreen",
+                        checked = settings.liveNotificationCard,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(liveNotificationCard = checked) }
+                            if (!checked) TimerManager.dismissWorkoutCardNotification(context)
+                        }
+                    )
+                }
+            }
+
+            // 2. WORKOUT DISPLAY & CONTROLS (Non-conflicting preferences only; RIR/Tempo/Rest stay V6.2 locked)
+            item {
+                SettingsGroup(
+                    title = "WORKOUT DISPLAY & CONTROLS",
+                    footer = "Your V6.3 exercises, sets, RIR, Tempo, and exercise rest timers stay locked as prescribed."
+                ) {
+                    // Weight Step Segmented Selector
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SettingIconTile(Icons.Rounded.FitnessCenter, accent)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Default Weight Stepper", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = OgLabel)
+                                Text("Applies to [−] and [+] plate buttons", fontSize = 11.sp, color = OgLabelDim60)
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                            listOf(1.25f to "1.25 kg", 2.5f to "2.5 kg", 5.0f to "5.0 kg").forEach { (step, lbl) ->
+                                val isSel = settings.defaultWeightStep == step
+                                Surface(
+                                    shape = RoundedCornerShape(9.dp),
+                                    color = if (isSel) accent else OgSurface2,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(9.dp))
+                                        .clickable { repository.updateSettings { it.copy(defaultWeightStep = step) } }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                                        Text(
+                                            lbl,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSel) LimeOnAccent else OgLabel
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.PhoneAndroid,
+                        iconTint = OgOrange,
+                        title = "Keep Screen Awake",
+                        subtitle = "Prevents screen timeout while app is open in gym",
+                        checked = settings.keepScreenAwake,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(keepScreenAwake = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.ViewList,
+                        iconTint = OgBlue,
+                        title = "Start in Full List View",
+                        subtitle = "Off = openGym Focus View (1 exercise + Next button)",
+                        checked = settings.defaultListView,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(defaultListView = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.SkipNext,
+                        iconTint = OgGreen,
+                        title = "Auto-Advance Next Exercise",
+                        subtitle = "Moves to next exercise when final set is checked in Focus view",
+                        checked = settings.autoAdvanceExercise,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(autoAdvanceExercise = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Check,
+                        iconTint = OgPurple,
+                        title = "Show Form Cues Expanded",
+                        subtitle = "Auto-expands Do This / Never Do cues on each card",
+                        checked = settings.expandCuesDefault,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(expandCuesDefault = checked) }
+                        }
+                    )
+                }
+            }
+
+            // 3. THEME, ACCENT COLOR & CHRISTMAS SNOWFALL
+            item {
+                SettingsGroup(title = "APPEARANCE & CHRISTMAS THEME") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SettingIconTile(Icons.Rounded.Palette, accent)
+                            Column {
+                                Text("Accent Color", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = OgLabel)
+                                Text("openGym Electric Lime or personal tint", fontSize = 11.sp, color = OgLabelDim60)
+                            }
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            val swatches = listOf(
+                                Triple("lime", "Lime", OgLime),
+                                Triple("orange", "Flame", OgOrange),
+                                Triple("blue", "Azure", OgBlue),
+                                Triple("green", "Emerald", OgGreen),
+                                Triple("red", "Crimson", OgRed)
+                            )
+                            swatches.forEach { (id, name, colorVal) ->
+                                val selected = settings.accentChoice == id
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable { repository.updateSettings { it.copy(accentChoice = id) } }
+                                        .padding(vertical = 4.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(CircleShape)
+                                            .background(colorVal)
+                                            .then(if (selected) Modifier.border(2.dp, Color.White, CircleShape) else Modifier),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (selected) {
+                                            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                    Text(name, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, color = if (selected) OgLabel else OgLabelDim60)
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Park,
+                        iconTint = OgGreen,
+                        title = "Christmas Home Theme",
+                        subtitle = "Shows festive December banner & frost card trim on Home",
+                        checked = settings.christmasTheme,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(christmasTheme = checked) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.AcUnit,
+                        iconTint = Color(0xFF93C5FD),
+                        title = "Home Snowfall Animation",
+                        subtitle = "Smooth 60fps canvas snow on Home (zero lag)",
+                        checked = settings.snowAnimation,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(snowAnimation = checked) }
+                        }
+                    )
+                }
+            }
+
+            // 4. DELOAD WEEK PROTOCOL (Every 6th Week Auto -40% starting Dec 14)
+            item {
+                SettingsGroup(
+                    title = "DELOAD PROTOCOL (-40% EVERY 6TH WEEK)",
+                    footer = "Scheduled next Deload Week: ${deloadStatus.nextDeloadRangeLabel} (${deloadStatus.daysUntilNextDeload} days away). During Deload, every working weight reduces 40% automatically and pre-workout is skipped."
+                ) {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        iconTint = if (deloadStatus.isDeloadActive) OgOrange else OgGreen,
+                        title = if (deloadStatus.isScheduledWeek) "Scheduled Deload Active (-40%)" else "Force / Preview Deload Week (-40%)",
+                        subtitle = if (deloadStatus.isScheduledWeek) "Active automatically for ${deloadStatus.activeRangeLabel}" else "Next auto deload starts ${deloadStatus.nextDeloadRangeLabel}",
+                        checked = deloadStatus.isDeloadActive,
+                        onCheckedChange = { checked ->
+                            repository.updateSettings { it.copy(forceDeloadMode = checked) }
+                        }
+                    )
+                }
+            }
+
+            // 4B. OFFLINE SCHEDULED REMINDERS (Section G: Max 6/day, Quiet Hours, Gym Time -35m)
+            item {
+                val shiftedMorningTime = repository.shiftTimeMinusMinutes(settings.notifGymTime, 35)
+                SettingsGroup(
+                    title = "DAILY REMINDERS (OFFLINE • MAX 6/DAY)",
+                    footer = "Uses offline Android AlarmManager. Quiet hours (${settings.notifQuietStart}–${settings.notifQuietEnd}) strictly respected. Changing Gym Time shifts your morning pre-workout alert 35 min earlier ($shiftedMorningTime)."
+                ) {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        iconTint = OgLime,
+                        title = "Enable Daily Schedule Reminders",
+                        subtitle = "No motivational quotes or nagging — action prompts only",
+                        checked = settings.notifEnabled,
+                        onCheckedChange = { checked -> repository.updateSettings { it.copy(notifEnabled = checked) } }
+                    )
+                    if (settings.notifEnabled) {
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingActionRow(
+                            icon = Icons.Rounded.FitnessCenter,
+                            iconTint = OgOrange,
+                            title = "Usual Gym Time (Morning shifts −35m)",
+                            subtitle = "Pre-workout/Morning fires at $shiftedMorningTime",
+                            value = settings.notifGymTime,
+                            onClick = { editingTimeField = "gymTime" to settings.notifGymTime }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingActionRow(
+                            icon = Icons.Rounded.Bedtime,
+                            iconTint = OgBlue,
+                            title = "Quiet Hours Window",
+                            subtitle = "Silent between start and end (tap to edit start)",
+                            value = "${settings.notifQuietStart}–${settings.notifQuietEnd}",
+                            onClick = { editingTimeField = "quietStart" to settings.notifQuietStart }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Schedule,
+                            iconTint = OgLime,
+                            title = "Morning / Pre-Workout ($shiftedMorningTime)",
+                            subtitle = "Wed stretch, Mon weigh-in, Sun rest, Deload −40% auto-adapted",
+                            checked = settings.notifPreWorkoutEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifPreWorkoutEnabled = v) } }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Restaurant,
+                            iconTint = OgGreen,
+                            title = "Post-Workout Meal (${settings.notifPostWorkoutTime})",
+                            subtitle = "Tap row below to edit time",
+                            checked = settings.notifPostWorkoutEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifPostWorkoutEnabled = v) } }
+                        )
+                        if (settings.notifPostWorkoutEnabled) {
+                            SettingActionRow(Icons.Rounded.Schedule, OgGreen, "Edit Post-Workout Time", "Protein 25–30 g within 90 min", settings.notifPostWorkoutTime) {
+                                editingTimeField = "postWorkout" to settings.notifPostWorkoutTime
+                            }
+                        }
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Restaurant,
+                            iconTint = OgBlue,
+                            title = "Lunch (${settings.notifLunchTime})",
+                            subtitle = "Lunch. Protein first.",
+                            checked = settings.notifLunchEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifLunchEnabled = v) } }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Restaurant,
+                            iconTint = OgOrange,
+                            title = "Dinner (${settings.notifDinnerTime})",
+                            subtitle = "1 roti, dal, soya, sabzi • Kitchen closes 9 PM",
+                            checked = settings.notifDinnerEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifDinnerEnabled = v) } }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.DirectionsWalk,
+                            iconTint = OgLime,
+                            title = "Night Walk (${settings.notifWalkTime})",
+                            subtitle = "Walk 25–30 min after dinner",
+                            checked = settings.notifWalkEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifWalkEnabled = v) } }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Bedtime,
+                            iconTint = OgBlue,
+                            title = "Wind Down Sleep (${settings.notifSleepTime})",
+                            subtitle = "Lights out around 22:15 for 7.5 h sleep",
+                            checked = settings.notifSleepEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifSleepEnabled = v) } }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Schedule,
+                            iconTint = OgOrange,
+                            title = "Sunday Review (${settings.notifSundayReviewTime}) & Check-In (${settings.notifCheckInTime})",
+                            subtitle = "Sunday weigh-in review & Jan 10 / Feb 14 photo reminders",
+                            checked = settings.notifSundayReviewEnabled && settings.notifCheckInEnabled,
+                            onCheckedChange = { v -> repository.updateSettings { it.copy(notifSundayReviewEnabled = v, notifCheckInEnabled = v) } }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        val todaySpecs = remember(settings) { repository.buildDailyNotificationsForDate(LocalDate.now()) }
+                        SettingActionRow(
+                            icon = Icons.Rounded.NotificationsActive,
+                            iconTint = OgLime,
+                            title = "Preview Today's Queue (${todaySpecs.size}/6)",
+                            subtitle = "Inspect exact offline messages queued for today",
+                            value = if (showSchedulePreview) "Hide" else "View",
+                            onClick = { showSchedulePreview = !showSchedulePreview }
+                        )
+                        if (showSchedulePreview) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                todaySpecs.forEach { sp ->
+                                    Text("${sp.timeHHmm} • ${sp.body}", fontSize = 11.sp, color = OgLabelDim60)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 5. CUSTOM APP ICON (Snapchat-Style Presets + Gallery Photo Shortcut)
+            item {
+                SettingsGroup(
+                    title = "APP ICON CUSTOMIZER",
+                    footer = "Color presets swap your launcher icon right away (launcher may blink 1-2s). Gallery photos customize your header badge and can be pinned as a custom photo Home Screen icon."
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text("Launcher Icon Colors", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OgLabel)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            com.suraj.routine.service.AppIconManager.PRESET_ICONS.forEach { variant ->
+                                val isSel = settings.appIconId == variant.id
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            if (com.suraj.routine.service.AppIconManager.switchLauncherIconPreset(context, variant.id)) {
+                                                repository.updateSettings { it.copy(appIconId = variant.id) }
+                                                Toast.makeText(context, "App icon switched to ${variant.title}!", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                        .padding(vertical = 4.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(Color(variant.previewBgHex))
+                                            .then(if (isSel) Modifier.border(2.dp, Color.White, RoundedCornerShape(10.dp)) else Modifier),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.FitnessCenter,
+                                            contentDescription = variant.title,
+                                            tint = Color(variant.previewFgHex),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = variant.id.replaceFirstChar { it.uppercase() }.take(5),
+                                        fontSize = 9.sp,
+                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSel) accent else OgLabelDim60
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingActionRow(
+                        icon = Icons.Rounded.Image,
+                        iconTint = accent,
+                        title = "Upload Custom Icon from Photos",
+                        subtitle = if (customIconFile != null) "Photo loaded • tap to change image" else "Pick any photo from your Gallery",
+                        value = "Gallery",
+                        onClick = { customPhotoPickerLauncher.launch("image/*") }
+                    )
+
+                    if (customIconFile != null) {
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.Check,
+                            iconTint = OgGreen,
+                            title = "Show Uploaded Photo in Header",
+                            subtitle = "Displays your custom photo inside the top-left badge",
+                            checked = settings.useCustomPhotoBadge,
+                            onCheckedChange = { checked ->
+                                repository.updateSettings { it.copy(useCustomPhotoBadge = checked) }
+                            }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingActionRow(
+                            icon = Icons.Rounded.Add,
+                            iconTint = OgBlue,
+                            title = "Pin Custom Photo Icon to Home Screen",
+                            subtitle = "Creates a Home Screen shortcut using your uploaded photo",
+                            value = "Pin Icon",
+                            onClick = {
+                                val ok = com.suraj.routine.service.AppIconManager.pinCustomPhotoHomeShortcut(context, customIconFile!!)
+                                Toast.makeText(
+                                    context,
+                                    if (ok) "Follow the Home Screen prompt to add your custom icon!" else "Launcher does not support pinning shortcuts.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        )
+                    }
+                }
+            }
+
+            // 6. GOOGLE DRIVE AUTO-SYNC & AUTO-RESTORE
+            item {
+                val isDriveConnected = !settings.cloudDriveUri.isNullOrEmpty()
+                SettingsGroup(
+                    title = "GOOGLE DRIVE AUTO-SYNC & RESTORE",
+                    footer = "Link a Google Drive file via Android Drive picker once. Every completed workout, weight, and protein update auto-exports to it—and linking an existing file checks & auto-restores immediately."
+                ) {
+                    SettingActionRow(
+                        icon = if (isDriveConnected) Icons.Rounded.CloudDone else Icons.Rounded.CloudSync,
+                        iconTint = if (isDriveConnected) OgGreen else OgBlue,
+                        title = if (isDriveConnected) "Google Drive Linked ✓" else "Connect Google Drive Auto-Backup",
+                        subtitle = if (settings.cloudLastSync.isNotEmpty()) settings.cloudLastSync else "Tap to choose Google Drive save location",
+                        value = if (isDriveConnected) "Relink" else "Connect",
+                        onClick = { linkDriveFileLauncher.launch("suraj-v62-drive-sync.json") }
+                    )
+
+                    if (isDriveConnected) {
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingSwitchRow(
+                            icon = Icons.Rounded.CloudSync,
+                            iconTint = accent,
+                            title = "Auto-Export on Changes",
+                            subtitle = "Automatically updates Drive file after workouts & logs",
+                            checked = settings.cloudAutoSync,
+                            onCheckedChange = { checked ->
+                                repository.updateSettings { it.copy(cloudAutoSync = checked) }
+                            }
+                        )
+                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                        SettingActionRow(
+                            icon = Icons.Rounded.Upload,
+                            iconTint = accent,
+                            title = "Sync to Drive Now",
+                            subtitle = "Force upload latest phone progress to linked Drive file",
+                            value = "Sync",
+                            onClick = {
+                                val ok = repository.syncToCloudDriveNow()
+                                Toast.makeText(context, if (ok) "Synced to Google Drive!" else "Sync failed—relink Drive file.", Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                    }
+
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.Download,
+                        iconTint = OgGreen,
+                        title = "Check & Auto-Restore from Drive",
+                        subtitle = if (isDriveConnected) "Reads linked Drive file & restores saved history" else "Pick existing Drive backup file to connect & auto-restore",
+                        value = "Restore",
+                        onClick = {
+                            if (isDriveConnected) {
+                                val ok = repository.checkAndRestoreFromCloudDrive()
+                                Toast.makeText(context, if (ok) "Data restored from Google Drive!" else "Could not read linked file—re-pick below.", Toast.LENGTH_SHORT).show()
+                                if (!ok) restoreDriveFileLauncher.launch(arrayOf("application/json", "*/*"))
+                            } else {
+                                restoreDriveFileLauncher.launch(arrayOf("application/json", "*/*"))
+                            }
+                        }
+                    )
+                }
+            }
+
+            // 7. MANUAL JSON BACKUP (Offline File)
+            item {
+                SettingsGroup(title = "MANUAL JSON BACKUP") {
+                    SettingActionRow(
+                        icon = Icons.Rounded.Upload,
+                        iconTint = OgBlue,
+                        title = "Export Backup (.json)",
+                        subtitle = "Save all weights, sets, calendar history & W1–W24 logs",
+                        value = "Export",
+                        onClick = {
+                            exportBackupLauncher.launch("suraj-v63-backup-${LocalDate.now()}.json")
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+
+                    SettingActionRow(
+                        icon = Icons.Rounded.Download,
+                        iconTint = OgGreen,
+                        title = "Restore Backup (.json)",
+                        subtitle = "Import a previously exported Suraj Routine backup",
+                        value = "Import",
+                        onClick = {
+                            importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    // openGym Rest Sound Picker Sheet (7 Built-in Tones + Add Custom Sound!)
+    if (editingTimeField != null) {
+        val (fieldKey, initialVal) = editingTimeField!!
+        var timeInput by remember(fieldKey, initialVal) { mutableStateOf(initialVal) }
+        AlertDialog(
+            onDismissRequest = { editingTimeField = null },
+            containerColor = OgSurface,
+            titleContentColor = OgLabel,
+            title = { Text("Edit Time (HH:mm)", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            text = {
+                OutlinedTextField(
+                    value = timeInput,
+                    onValueChange = { timeInput = it },
+                    label = { Text("24h Format e.g. 06:15", fontSize = 11.sp) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = OgLime,
+                        unfocusedBorderColor = OgRaisedLine,
+                        focusedTextColor = OgLabel,
+                        unfocusedTextColor = OgLabel
+                    )
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val valid = Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(timeInput.trim())
+                        if (!valid) {
+                            Toast.makeText(context, "Enter HH:mm (e.g. 06:15)", Toast.LENGTH_SHORT).show()
+                        } else {
+                            val padded = timeInput.trim().let { if (it.length == 4) "0$it" else it }
+                            repository.updateSettings {
+                                when (fieldKey) {
+                                    "gymTime" -> it.copy(notifGymTime = padded)
+                                    "quietStart" -> it.copy(notifQuietStart = padded)
+                                    "postWorkout" -> it.copy(notifPostWorkoutTime = padded)
+                                    else -> it
+                                }
+                            }
+                            editingTimeField = null
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = OgLime, contentColor = LimeOnAccent)
+                ) {
+                    Text("Save", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingTimeField = null }) { Text("Cancel", color = OgLabelDim60) }
+            }
+        )
+    }
+
+    if (showSoundPickerSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSoundPickerSheet = false },
+            containerColor = OgSurface,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("End-of-Rest Sounds", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = OgLabel)
+                        Text("Tap any tone to select and preview immediately", fontSize = 12.sp, color = OgLabelDim60)
+                    }
+                }
+
+                // Built-in sounds (Suraj Original + 6 openGym tones)
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = OgSurface2,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        RestToneEngine.BUILTIN_SOUNDS.forEachIndexed { idx, preset ->
+                            val selected = settings.restSoundId == preset.id
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        repository.updateSettings { it.copy(restSoundId = preset.id) }
+                                        TimerManager.testSound(context, repository, preset.id)
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (selected) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = if (selected) accent else OgLabelDim60,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = preset.title,
+                                        fontSize = 14.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) accent else OgLabel
+                                    )
+                                    Text(preset.subtitle, fontSize = 11.sp, color = OgLabelDim60)
+                                }
+                                if (selected) {
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                            if (idx < RestToneEngine.BUILTIN_SOUNDS.lastIndex) {
+                                HorizontalDivider(color = OgRaisedLine, thickness = 0.6.dp)
+                            }
+                        }
+                    }
+                }
+
+                // Your Own Sounds + "+ Add a custom sound" button (matching OwnSounds.jsx)
+                Text("YOUR OWN SOUNDS", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OgLabelDim60)
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = OgSurface2,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        customSounds.forEach { cs ->
+                            val selected = settings.restSoundId == cs.id
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        repository.updateSettings { it.copy(restSoundId = cs.id) }
+                                        TimerManager.testSound(context, repository, cs.id)
+                                    }
+                                    .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (selected) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = if (selected) accent else OgLabelDim60,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = cs.name,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (selected) accent else OgLabel,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (selected) {
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                                }
+                                IconButton(
+                                    onClick = { repository.deleteCustomSound(cs.id) },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Rounded.Delete, contentDescription = "Delete", tint = OgRed, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                            HorizontalDivider(color = OgRaisedLine, thickness = 0.6.dp)
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    soundPickerLauncher.launch(arrayOf("audio/*"))
+                                }
+                                .padding(horizontal = 14.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(26.dp)
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(accent.copy(alpha = 0.16f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Rounded.Add, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+                            }
+                            Text(
+                                text = "Add a custom sound (MP3, WAV, M4A, OGG)",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = accent
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsGroup(
+    title: String,
+    footer: String? = null,
+    content: @Composable () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = title,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = OgLabelDim60,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = OgSurface,
+            border = BorderStroke(1.dp, OgRaisedLine),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                content()
+            }
+        }
+        if (footer != null) {
+            Text(
+                text = footer,
+                fontSize = 11.sp,
+                color = OgLabelDim60,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingIconTile(icon: ImageVector, tint: Color) {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(tint.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
+    }
+}
+
+@Composable
+private fun SettingSwitchRow(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val accent = LocalAccentColor.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        SettingIconTile(icon, iconTint)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = OgLabel)
+            Text(subtitle, fontSize = 11.sp, color = OgLabelDim60)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.Black,
+                checkedTrackColor = accent,
+                uncheckedThumbColor = OgLabelDim60,
+                uncheckedTrackColor = OgSurface2
+            )
+        )
+    }
+}
+
+@Composable
+private fun SettingActionRow(
+    icon: ImageVector,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    value: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        SettingIconTile(icon, iconTint)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = OgLabel)
+            Text(subtitle, fontSize = 11.sp, color = OgLabelDim60)
+        }
+        Text(value, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = OgLabelDim60)
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = OgLabelDim32, modifier = Modifier.size(18.dp))
+    }
+}
+
+private fun resolveDisplayName(context: android.content.Context, uri: Uri): String? {
+    return try {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    } catch (_: Exception) {
+        uri.lastPathSegment
+    }
+}
+

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Suraj Routine</string>
+    <string name="timer_channel_id">suraj_rest_timer_channel</string>
+    <string name="timer_channel_name">Gym Rest Timer</string>
+    <string name="timer_channel_desc">Ongoing rest timer alerts and countdown in background</string>
+</resources>
+

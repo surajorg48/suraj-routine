@@ -1,7 +1,6 @@
 /**
- * SURAJ V6.2 — openGym Dark Transformation Web App Controller
- * Renders all V6.2 data from window.ROUTINE_DATA & anatomical SVGs from window.BODY_PATHS
- * without modifying any exercises, weights, RIR, tempo, rest, or weekly plan.
+ * SURAJ V6.3 — openGym Dark Transformation Web App Controller
+ * Effective Dec 14, 2026 • Offline Notifications • Mini-Cut Habits • Gate Rule • Progress Trajectory
  */
 (function () {
   'use strict';
@@ -39,8 +38,36 @@
     cloudGistToken: '',
     cloudGistId: '',
     cloudAutoSync: true,
-    cloudLastSync: ''
+    cloudLastSync: '',
+    notifEnabled: true,
+    notifGymTime: '06:15',
+    notifQuietStart: '22:30',
+    notifQuietEnd: '05:00',
+    notifPreWorkoutEnabled: true,
+    notifPostWorkoutEnabled: true,
+    notifPostWorkoutTime: '07:45',
+    notifLunchEnabled: true,
+    notifLunchTime: '13:00',
+    notifDinnerEnabled: true,
+    notifDinnerTime: '19:45',
+    notifWalkEnabled: true,
+    notifWalkTime: '20:30',
+    notifSleepEnabled: true,
+    notifSleepTime: '21:50',
+    notifSundayReviewEnabled: true,
+    notifSundayReviewTime: '20:00',
+    notifCheckInEnabled: true,
+    notifCheckInTime: '10:00'
   };
+
+  const SEEDED_WEIGH_INS = [
+    { date: '2026-12-13', weightKg: 66.0, waistCm: null, sleepHours: 7.5 }
+  ];
+
+  const SEEDED_CHECK_INS = [
+    { id: 'seed_nov15', date: '2026-11-15', overallPercent: 44, weightKg: 66.0, waistCm: null, notes: 'Program V6.2 audit baseline (+5% from Oct 27).', photos: [] },
+    { id: 'seed_dec13', date: '2026-12-13', overallPercent: 50, weightKg: 66.0, waistCm: null, notes: 'Day 175 (Week 25) halfway mark. Mini-cut V6.3 begins Mon Dec 14.', photos: [] }
+  ];
 
   const defaultState = {
     selectedDate: localDateISO(),
@@ -48,12 +75,16 @@
     selectedWeek: 1,
     checkedSets: {},          // legacy fallback + today's quick sync
     checkedSetsByDate: {},    // { "2026-12-09": { "monday_ex_1_1": true } }
-    customSetsByDate: {},     // { "2026-12-09": { "monday_ex_1_1": { weight, reps } } }
+    customSetsByDate: {},     // { "2026-12-09": { "monday_ex_1_1": { weight, reps, rir } } }
     customSetsData: {},       // legacy fallback
     gymSessions: {},          // { "2026-12-09": { inTime, outTime, inMs, durationMinutes, done } }
     weeklyLogs: {},           // { "1": { bodyweight, belly, sleep, notes, lifts } }
     proteinByDate: {},        // { "2026-12-09": 130 }
     mobilityByDate: {},       // { "2026-12-09": true }
+    cardioDoneByDate: {},     // { "2026-12-14": true }
+    dailyHabitsByDate: {},    // { "2026-12-14": { eggs5, soya38g, milk, proteinMet, water3to4L, nightWalk, noFoodAfter9Pm, sleepHours } }
+    weighIns: SEEDED_WEIGH_INS.slice(),
+    photoCheckIns: SEEDED_CHECK_INS.slice(),
     customSoundsMeta: [],     // [{ id, name }]
     customProteinSources: [], // [{ id, food, serving, grams }]
     settings: Object.assign({}, defaultSettings)
@@ -68,6 +99,10 @@
         const p = JSON.parse(raw);
         const merged = Object.assign({}, defaultState, p);
         merged.settings = Object.assign({}, defaultSettings, p.settings || {});
+        if (!Array.isArray(merged.weighIns) || !merged.weighIns.length) merged.weighIns = SEEDED_WEIGH_INS.slice();
+        if (!Array.isArray(merged.photoCheckIns) || !merged.photoCheckIns.length) merged.photoCheckIns = SEEDED_CHECK_INS.slice();
+        if (!merged.dailyHabitsByDate) merged.dailyHabitsByDate = {};
+        if (!merged.cardioDoneByDate) merged.cardioDoneByDate = {};
         // Migrate legacy flat checkedSets to today if present & date map empty
         const today = localDateISO();
         if (p.checkedSets && Object.keys(p.checkedSets).length && !merged.checkedSetsByDate[today]) {
@@ -694,7 +729,7 @@
   }
 
   // -------------------------------------------------------------
-  // DELOAD ENGINE (Every 6th Week from Monday Dec 14, 2026: -40%) & CLOUD SYNC
+  // DELOAD ENGINE (Every 6th Week from Jun 22 -> Wk 30 = Jan 11-17, 2027) & V6.3 RULES
   // -------------------------------------------------------------
   function parseLocalISO(str) {
     const [y, m, d] = (str || localDateISO()).split('-').map(Number);
@@ -706,25 +741,24 @@
     return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - dow);
   }
 
+  function getProgramWeekNumber(dateStr = state.selectedDate || localDateISO()) {
+    const startMon = new Date(2026, 5, 22); // Mon Jun 22, 2026 (Week 1)
+    const mon = mondayOf(parseLocalISO(dateStr));
+    const diffDays = Math.round((mon - startMon) / 86400000);
+    return Math.max(1, Math.floor(diffDays / 7) + 1);
+  }
+
   function getDeloadState(dateStr = state.selectedDate || localDateISO()) {
-    const anchor = new Date(2026, 11, 14); // Mon Dec 14, 2026
+    const startMon = new Date(2026, 5, 22); // Mon Jun 22, 2026
     const dt = parseLocalISO(dateStr);
     const mon = mondayOf(dt);
-    const diffDays = Math.round((mon - anchor) / 86400000);
-    const mod = ((diffDays % 42) + 42) % 42;
-    const isScheduled = mod === 0;
+    const wkNum = getProgramWeekNumber(dateStr);
+    const isScheduled = wkNum >= 1 && wkNum % 6 === 0;
     const isForced = !!state.settings.forceDeloadMode;
     const isDeloadActive = isScheduled || isForced;
 
-    let nextMon = new Date(anchor.getTime());
-    if (mon > anchor) {
-      const steps = Math.ceil(diffDays / 42);
-      nextMon = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + steps * 42);
-    } else {
-      while (new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() - 42) >= mon) {
-        nextMon = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() - 42);
-      }
-    }
+    const nextDeloadWk = isScheduled ? wkNum : (Math.floor(wkNum / 6) + 1) * 6;
+    const nextMon = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + (nextDeloadWk - 1) * 7);
     const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const activeMon = isScheduled ? mon : nextMon;
     const activeSun = new Date(activeMon.getFullYear(), activeMon.getMonth(), activeMon.getDate() + 6);
@@ -734,10 +768,207 @@
     return {
       isDeloadActive,
       isScheduled,
+      weekNumber: wkNum,
       activeRangeLabel: `${fmt(activeMon)} – ${fmt(activeSun)}`,
       nextDeloadRangeLabel: `${fmt(nextMon)} – ${fmt(nextSun)}`,
       daysUntilNextDeload: daysUntil
     };
+  }
+
+  function shiftTimeMinusMinutes(hhmm, minusMin) {
+    const parts = String(hhmm || '06:15').split(':');
+    const h = parseInt(parts[0], 10) || 6;
+    const m = parseInt(parts[1], 10) || 15;
+    const tot = ((h * 60 + m - minusMin) % 1440 + 1440) % 1440;
+    return `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
+  }
+
+  function toMinutesOfDay(hhmm) {
+    const parts = String(hhmm || '00:00').split(':');
+    return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  }
+
+  function isInQuietHours(hhmm, qStart, qEnd) {
+    const t = toMinutesOfDay(hhmm), qs = toMinutesOfDay(qStart), qe = toMinutesOfDay(qEnd);
+    return qs < qe ? (t >= qs && t < qe) : (t >= qs || t < qe);
+  }
+
+  function getPreWorkoutStatus(dateStr, workoutObj) {
+    const dk = dayKeyFromDate(dateStr);
+    if (!workoutObj || !workoutObj.preWorkout || dk === 'wednesday' || dk === 'sunday') {
+      return { shouldTake: false, label: 'NO PRE-WORKOUT TODAY', note: 'Wednesday & Sunday skip pre-workout to keep sleep & tolerance clean.' };
+    }
+    const deload = getDeloadState(dateStr);
+    if (deload.isDeloadActive) {
+      return { shouldTake: false, label: 'DELOAD: SKIP PRE-WORKOUT', note: `Deload week (${deload.activeRangeLabel}): weights −40%, zero pre-workout.` };
+    }
+    const wk = getProgramWeekNumber(dateStr);
+    if (wk % 4 === 0) {
+      return { shouldTake: false, label: '4TH WEEK RESET: SKIP PRE-WORKOUT', note: `Week ${wk} is every 4th week — skip Karnage all week to reset caffeine tolerance.` };
+    }
+    const preTime = shiftTimeMinusMinutes(state.settings.notifGymTime || '06:15', 35);
+    return {
+      shouldTake: true,
+      label: `YES — 1 SCOOP (100 MG) AT ${preTime}`,
+      note: `Take 20–30 min before gym (${state.settings.notifGymTime || '06:15'}). Never 2 scoops, never after 4 PM, skip every 4th week.`
+    };
+  }
+
+  function resolveDefaultWeight(dateStr, dayKey, ex, setIdx, rawDefaultWeight) {
+    const s = String(rawDefaultWeight || '').trim();
+    if (!s || /current/i.test(s)) {
+      const dates = Object.keys(state.checkedSetsByDate || {}).filter(d => d < dateStr).sort().reverse();
+      for (const d of dates) {
+        const cust = state.customSetsByDate?.[d]?.[`${dayKey}_${ex.id}_${setIdx}`]?.weight;
+        if (cust && !/^bw$/i.test(cust)) return cust;
+      }
+    }
+    return rawDefaultWeight;
+  }
+
+  function getProgressionSuggestion(dateStr, dayKey, ex) {
+    const deload = getDeloadState(dateStr);
+    if (deload.isDeloadActive) return { type: 'deload', msg: 'DELOAD (−40% weights): Same sets & reps, stop shy of failure.' };
+    const dates = Object.keys(state.checkedSetsByDate || {})
+      .filter(d => d <= dateStr && dayKeyFromDate(d) === dayKey)
+      .sort().reverse();
+    if (!dates.length) return null;
+
+    const repsPart = String(ex.setsReps || '').split('×')[1] || String(ex.setsReps || '');
+    const rangeM = repsPart.match(/(\d+)\s*[–-]\s*(\d+)/);
+    const singleM = repsPart.match(/(\d+)/);
+    const repMin = rangeM ? +rangeM[1] : (singleM ? +singleM[1] : 8);
+    const repMax = rangeM ? +rangeM[2] : repMin;
+    const rirNums = (String(ex.rir || '').match(/\d+/g) || []).map(Number);
+    const targetRirMax = rirNums.length ? Math.max(...rirNums) : 2;
+    const nSets = (ex.workingSets || []).length || 1;
+
+    const recentTwo = [];
+    for (const d of dates) {
+      const cmap = state.checkedSetsByDate?.[d] || {};
+      const allDone = ex.workingSets.every(ws => !!cmap[`${dayKey}_${ex.id}_${ws.set}`]);
+      const anyDone = ex.workingSets.some(ws => !!cmap[`${dayKey}_${ex.id}_${ws.set}`]);
+      if (!anyDone) continue;
+      const reps = ex.workingSets.map(ws => {
+        const val = state.customSetsByDate?.[d]?.[`${dayKey}_${ex.id}_${ws.set}`]?.reps || ws.defaultReps || '';
+        const m = String(val).match(/\d+/);
+        return m ? +m[0] : repMin;
+      });
+      const rirs = ex.workingSets.map(ws => {
+        const rv = state.customSetsByDate?.[d]?.[`${dayKey}_${ex.id}_${ws.set}`]?.rir;
+        return rv !== undefined && rv !== '' ? Number(rv) : null;
+      }).filter(v => v !== null);
+      recentTwo.push({ allDone, reps, rirs });
+      if (recentTwo.length >= 2) break;
+    }
+    if (!recentTwo.length) return null;
+
+    const latest = recentTwo[0];
+    const hitTop = latest.allDone && latest.reps.every(r => r >= repMax) && (!latest.rirs.length || latest.rirs.every(r => r <= targetRirMax));
+    if (hitTop && !/60\s*s|\bs\b/i.test(ex.setsReps || '')) {
+      const rule = ex.progressionRule || ex.progression || '';
+      if (rule) return { type: 'up', msg: `Move up next session (+1 step max): ${rule}` };
+    }
+    if (recentTwo.length >= 2) {
+      const missed2 = recentTwo.every(s => s.reps.some(r => r < repMin) || s.rirs.some(r => r > targetRirMax + 1));
+      if (missed2) return { type: 'back', msg: `Missed low end (${repMin} reps) 2 sessions in a row — step back 1 plate step.` };
+    }
+    return null;
+  }
+
+  function getWeeklyHabitPct(endDateStr = localDateISO()) {
+    const dt = parseLocalISO(endDateStr);
+    let ok = 0, total = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = localDateISO(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - i));
+      const h = state.dailyHabitsByDate?.[d] || {};
+      const sleepOk = parseFloat(h.sleepHours || '0') >= 7.5;
+      const flags = [!!h.eggs5, !!h.soya38g, !!h.milk, !!(h.proteinMet || (state.proteinByDate[d] || 0) >= 130), !!h.water3to4L, !!h.nightWalk, !!h.noFoodAfter9Pm, sleepOk];
+      ok += flags.filter(Boolean).length;
+      total += flags.length;
+    }
+    return total ? Math.round((ok / total) * 100) : 0;
+  }
+
+  function getGateRuleStatus() {
+    const entries = (state.weighIns || []).filter(e => e.weightKg != null || e.waistCm != null).slice().sort((a, b) => a.date.localeCompare(b.date));
+    const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+    const recentW = avg(entries.slice(-2).map(e => e.weightKg).filter(v => v != null));
+    const recentWaist = avg(entries.slice(-2).map(e => e.waistCm).filter(v => v != null));
+    if (entries.length < 2) {
+      return {
+        state: 'info', twoWkAvgW: recentW, twoWkAvgWaist: recentWaist,
+        title: 'Weekly Monday Check-In',
+        msg: 'Log body weight, waist at navel, and sleep each Monday AM toward 64–64.5 kg.'
+      };
+    }
+    const recentPair = entries.slice(-2);
+    const prevPair = entries.length >= 4 ? entries.slice(-4, -2) : [entries[0]];
+    const d1 = parseLocalISO(entries[0].date), d2 = parseLocalISO(entries[entries.length - 1].date);
+    const weeksSpan = Math.max(1, (d2 - d1) / (7 * 86400000));
+    const curW = avg(recentPair.map(e => e.weightKg).filter(v => v != null));
+    const oldW = avg(prevPair.map(e => e.weightKg).filter(v => v != null));
+    const curWa = avg(recentPair.map(e => e.waistCm).filter(v => v != null));
+    const oldWa = avg(prevPair.map(e => e.waistCm).filter(v => v != null));
+    const wDelta = (curW != null && oldW != null) ? (curW - oldW) : 0;
+    const waistDelta = (curWa != null && oldWa != null) ? (curWa - oldWa) : 0;
+    const dropRate = (curW != null && oldW != null) ? (oldW - curW) / weeksSpan : 0;
+
+    if (dropRate > 0.5) {
+      return {
+        state: 'fast', twoWkAvgW: recentW, twoWkAvgWaist: recentWaist,
+        title: 'Weight Dropping > 0.5 kg/wk',
+        msg: `Fast drop (${dropRate.toFixed(2)} kg/wk): Eat 1 extra roti at dinner for two weeks to protect muscle.`
+      };
+    }
+    if (wDelta > -0.2 && (curWa == null || waistDelta > -0.5) && ((d2 - d1) / 86400000) >= 7) {
+      return {
+        state: 'gate', twoWkAvgW: recentW, twoWkAvgWaist: recentWaist,
+        title: 'Section 6 Gate Rule Triggered',
+        msg: `2-wk avg flat (Weight ${wDelta >= 0 ? '+' : ''}${wDelta.toFixed(2)} kg, Waist ${waistDelta >= 0 ? '+' : ''}${waistDelta.toFixed(1)} cm). Pick ONE option only: (A) cut 150 kcal (lunch roti 2→1.5 or milk), OR (B) add two 20-min incline walks Tue/Fri after lifting.`
+      };
+    }
+    return {
+      state: 'ok', twoWkAvgW: recentW, twoWkAvgWaist: recentWaist,
+      title: 'Mini-Cut On Track (0.2–0.5 kg/wk)',
+      msg: `2-wk avg ${recentW != null ? recentW.toFixed(1) + ' kg' : '—'}. Keep dinner 1 roti + night walk unchanged.`
+    };
+  }
+
+  function buildDailyNotificationsForDate(dateStr = localDateISO()) {
+    const cfg = state.settings;
+    if (!cfg.notifEnabled) return [];
+    const dk = dayKeyFromDate(dateStr);
+    const workout = (DATA.days || []).find(d => d.id === dk);
+    const deload = getDeloadState(dateStr);
+    const sessionName = workout?.sessionName || workout?.title || dk;
+    const morningTime = shiftTimeMinusMinutes(cfg.notifGymTime || '06:15', 35);
+    const isSun = dk === 'sunday', isWed = dk === 'wednesday', isMon = dk === 'monday';
+    const isCheckIn = dateStr === '2027-01-10' || dateStr === '2027-02-14';
+    const list = [];
+
+    if (cfg.notifPreWorkoutEnabled) {
+      let body = `Pre-workout scoop now. 5 min mobility. Gym at ${cfg.notifGymTime || '06:15'}. Today: ${sessionName}.`;
+      if (deload.isDeloadActive) body = 'Deload week. Weights −40%. No pre-workout.';
+      else if (isSun) body = 'Rest day. 5 min mobility only.';
+      else if (isWed) body = 'No pre-workout today. Couch stretch 60 s per side, then abs first.';
+      else if (isMon) body += ' Weigh in and measure waist before food.';
+      list.push({ id: 'n101', time: morningTime, title: 'Morning Brief', body });
+    }
+    if (cfg.notifPostWorkoutEnabled) list.push({ id: 'n102', time: cfg.notifPostWorkoutTime || '07:45', title: 'Post-Workout Meal', body: 'Post-workout meal. Protein 25–30 g within 90 min.' });
+    if (isCheckIn && cfg.notifCheckInEnabled) list.push({ id: 'n107', time: cfg.notifCheckInTime || '10:00', title: 'Progress Check-In Day', body: 'Check-in day. Take relaxed front, side, back, stretched back and flexed biceps photos.' });
+    if (cfg.notifLunchEnabled) list.push({ id: 'n103', time: cfg.notifLunchTime || '13:00', title: 'Lunch', body: 'Lunch. Protein first.' });
+    if (isSun) {
+      if (cfg.notifSundayReviewEnabled) list.push({ id: 'n108', time: cfg.notifSundayReviewTime || '20:00', title: 'Weekly Review', body: 'Weekly review: log weight, waist, sleep.' });
+    } else {
+      if (cfg.notifDinnerEnabled) list.push({ id: 'n104', time: cfg.notifDinnerTime || '19:45', title: 'Dinner', body: 'Dinner now. 1 roti, dal, soya, sabzi. Kitchen closes 9:00 PM.' });
+      if (cfg.notifWalkEnabled) list.push({ id: 'n105', time: cfg.notifWalkTime || '20:30', title: 'Night Walk', body: 'Walk 25–30 min.' });
+      if (cfg.notifSleepEnabled) list.push({ id: 'n106', time: cfg.notifSleepTime || '21:50', title: 'Wind Down', body: 'Wind down. Lights out around 22:15 for 7.5 h sleep.' });
+    }
+    return list
+      .filter(n => !isInQuietHours(n.time, cfg.notifQuietStart || '22:30', cfg.notifQuietEnd || '05:00'))
+      .sort((a, b) => toMinutesOfDay(a.time) - toMinutesOfDay(b.time))
+      .slice(0, 6);
   }
 
   function effectiveDefaultWeight(dateStr, rawDefaultWeight) {
@@ -880,17 +1111,17 @@
 
   function getAggregateStats() {
     const todayStr = localDateISO();
-    const baseDate = new Date(2026, 10, 15); // Nov 15, 2026 V6.2 Day 146 baseline
+    const baseDate = new Date(2026, 11, 13); // Dec 13, 2026 V6.3 Day 175 (50%) baseline
     const nowParts = todayStr.split('-').map(Number);
     const todayObj = new Date(nowParts[0], nowParts[1] - 1, nowParts[2]);
     const daysElapsed = Math.max(0, Math.round((todayObj - baseDate) / 86400000));
 
     const p = DATA.progress || {};
-    const baseDay = p.dayNumber || 146;
-    const basePct = p.overallPercent || 44;
+    const baseDay = p.dayNumber || 175;
+    const basePct = p.overallPercent || 50;
     const totalGoal = p.totalDaysOriginal || 180;
     const tillDateDay = baseDay + daysElapsed;
-    const tillDatePct = Math.min(99, Math.max(basePct, basePct + Math.round((daysElapsed / 7) * 1.8)));
+    const tillDatePct = Math.min(99, Math.max(basePct, basePct + Math.round((daysElapsed / 7) * 1.5)));
 
     const ymPrefix = todayStr.slice(0, 7);
     let phoneWorkouts = 0, thisMonthWorkouts = 0, totalSets = 0, totalKg = 0, totalMin = 0;
@@ -913,8 +1144,8 @@
       }
     });
 
-    // Latest BW from W1..W24
-    let displayBw = parseW((DATA.athlete && DATA.athlete.weight) || '74') || 74;
+    // Latest BW from weighIns or W1..W24 (baseline ~66 kg)
+    let displayBw = (state.weighIns && state.weighIns.length ? state.weighIns[state.weighIns.length - 1].weightKg : null) || parseW((DATA.athlete && DATA.athlete.weight) || '66') || 66;
     let hasCustomBw = false;
     for (let w = 24; w >= 1; w--) {
       const log = state.weeklyLogs[String(w)];
@@ -1063,7 +1294,7 @@
     const tEl = document.getElementById('header-screen-title');
     const sEl = document.getElementById('header-screen-subtitle');
     if (tEl) tEl.textContent = titles[ui.activeView] || 'Suraj';
-    if (sEl) sEl.textContent = `Suraj V6.2 • Day ${agg.tillDateDay} (${agg.tillDatePct}%)`;
+    if (sEl) sEl.textContent = `Suraj V6.3 • Day ${agg.tillDateDay} (${agg.tillDatePct}%)`;
   }
 
   function renderActiveView() {
@@ -1258,14 +1489,54 @@
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="material-symbols-rounded" style="font-size:18px;color:var(--orange);">menu_book</span>
               <div>
-                <div style="font-size:14px;font-weight:600;">V6.2 Guide (RIR, Tempo &amp; Deload)</div>
-                <div style="font-size:12px;color:var(--label-dim);">Till-date Progress: ~${agg.tillDatePct}% • ${agg.daysRemaining}d to 180</div>
+                <div style="font-size:14px;font-weight:600;">V6.3 Guide (RIR, Tempo &amp; Deload)</div>
+                <div style="font-size:12px;color:var(--label-dim);">Effective Dec 14 • Day ${agg.tillDateDay} (~${agg.tillDatePct}%)</div>
               </div>
             </div>
             <span class="material-symbols-rounded" style="font-size:18px;color:var(--label-32);">chevron_right</span>
           </button>
         </div>
       </div>
+
+      ${(() => {
+        const h = state.dailyHabitsByDate?.[activeDate] || {};
+        const hPct = getWeeklyHabitPct(activeDate);
+        const rows = [
+          ['eggs5', '5 Whole Eggs'],
+          ['soya38g', '38g Soya Chunks'],
+          ['milk', 'Milk (250–500ml)'],
+          ['proteinMet', `Protein Target Met (${pGrams}g / 130g+)`],
+          ['water3to4L', 'Water 3–4L'],
+          ['nightWalk', 'Post-Dinner Walk (25–30 min)'],
+          ['noFoodAfter9Pm', 'No Food After 9:00 PM (1 roti dinner)']
+        ];
+        return `
+          <div>
+            <div class="section-header-row">
+              <h2 class="section-title">Daily Mini-Cut Habits</h2>
+              <span class="chip-pill" style="color:var(--acc);">7-Day: ${hPct}%</span>
+            </div>
+            <div class="og-card og-pad" style="display:flex;flex-direction:column;gap:8px;">
+              ${rows.map(([k, lbl]) => {
+                const on = k === 'proteinMet' ? (!!h[k] || pGrams >= 130) : !!h[k];
+                return `
+                  <button class="og-row" style="padding:5px 0;" data-habit-toggle="${k}">
+                    <span style="font-size:13px;color:${on ? 'var(--green)' : 'var(--label)'};font-weight:${on ? '600' : '400'};">${lbl}</span>
+                    <span class="set-check-btn ${on ? 'done' : ''}" style="width:24px;height:24px;">
+                      ${on ? '<span class="material-symbols-rounded" style="font-size:14px;">check</span>' : ''}
+                    </span>
+                  </button>`;
+              }).join('')}
+              <div class="og-divider"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;color:var(--label-dim);">Sleep Target (≥ 7.5 h)</span>
+                <div style="display:flex;gap:6px;">
+                  ${['6.5', '7.5', '8.0'].map(hrs => `<button class="chip-pill" data-habit-sleep="${hrs}" style="background:${h.sleepHours === hrs ? 'var(--acc)' : 'var(--surface-2)'};color:${h.sleepHours === hrs ? '#000' : 'var(--label)'};">${hrs}h</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      })()}
     `;
 
     root.querySelectorAll('[data-pick-date]').forEach(btn => {
@@ -1315,6 +1586,27 @@
     };
     document.getElementById('home-mobility-row').onclick = () => { ui.hubSubTab = 'mobility'; switchView('view-hub'); };
     document.getElementById('home-open-guide').onclick = () => { ui.hubSubTab = 'guide'; switchView('view-hub'); };
+    root.querySelectorAll('[data-habit-toggle]').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.habitToggle;
+        state.dailyHabitsByDate = state.dailyHabitsByDate || {};
+        const cur = state.dailyHabitsByDate[activeDate] || {};
+        cur[k] = !cur[k];
+        state.dailyHabitsByDate[activeDate] = cur;
+        saveState();
+        renderHomeView();
+      };
+    });
+    root.querySelectorAll('[data-habit-sleep]').forEach(b => {
+      b.onclick = () => {
+        state.dailyHabitsByDate = state.dailyHabitsByDate || {};
+        const cur = state.dailyHabitsByDate[activeDate] || {};
+        cur.sleepHours = b.dataset.habitSleep;
+        state.dailyHabitsByDate[activeDate] = cur;
+        saveState();
+        renderHomeView();
+      };
+    });
   }
 
   function renderPlanView() {
@@ -1327,7 +1619,7 @@
     root.innerHTML = `
       <div class="og-card og-pad">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:11px;font-weight:700;color:var(--acc);">6-DAY SPLIT • V6.2</span>
+          <span style="font-size:11px;font-weight:700;color:var(--acc);">6-DAY SPLIT • V6.3</span>
           <span style="font-size:11px;font-weight:600;color:var(--label-dim);">Planned: ${(plannedVol / 1000).toFixed(1)}t / wk</span>
         </div>
         <h2 style="margin:6px 0 4px;font-size:20px;">Weekly Training Plan</h2>
@@ -1405,6 +1697,8 @@
     const renderExCard = (ex, numIndex) => {
       const exDoneCount = ex.workingSets.filter(s => checkedMap[`${dayKey}_${ex.id}_${s.set}`]).length;
       const exAllDone = ex.workingSets.length > 0 && exDoneCount === ex.workingSets.length;
+      const sug = getProgressionSuggestion(dateStr, dayKey, ex);
+      const sugColor = sug?.type === 'up' ? 'var(--acc)' : (sug?.type === 'back' ? 'var(--orange)' : 'var(--blue)');
       return `
         <div class="og-card" style="border-color:${exAllDone ? 'rgba(48,209,88,0.45)' : 'var(--line)'};">
           <div class="og-pad">
@@ -1419,24 +1713,36 @@
               <span class="meta-tag">${escHtml(ex.setsReps)}</span>
               <span class="meta-tag blue">Rest ${escHtml(ex.rest)}</span>
               ${ex.rir ? `<span class="meta-tag orange">RIR ${escHtml(ex.rir)}</span>` : ''}
+              ${ex.dropSetNote ? `<span class="meta-tag orange">DROP SET</span>` : ''}
+              ${ex.restPauseNote ? `<span class="meta-tag orange">REST-PAUSE</span>` : ''}
               ${ex.tempo ? `<button type="button" class="meta-tag" style="border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);cursor:pointer;" data-open-tempo="${escHtml(ex.id)}">Tempo ${escHtml(ex.tempo)} ⓘ</button>` : ''}
             </div>
-            ${ex.warmupSets && ex.warmupSets.length ? `<div style="font-size:11px;color:var(--label-dim);margin-top:8px;">Warm-up: ${ex.warmupSets.map(escHtml).join(' | ')}</div>` : ''}
+            ${(ex.dropSetNote || ex.restPauseNote) ? `<div style="font-size:11px;font-weight:600;color:var(--orange);margin-top:6px;">${escHtml(ex.dropSetNote || ex.restPauseNote)}</div>` : ''}
+            ${sug ? `<div style="margin-top:6px;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:700;color:${sugColor};background:var(--surface-2);">${escHtml(sug.msg)}</div>` : ''}
+            ${ex.warmupTimers && ex.warmupTimers.length ? `
+              <div style="margin-top:8px;">
+                <div style="font-size:9px;font-weight:800;color:var(--label-dim);margin-bottom:4px;">WARM-UP SETS (TAP FOR WARM-UP REST TIMER)</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${ex.warmupTimers.map(wu => `<button class="chip-pill" data-quick-timer="${wu.restSeconds}" data-exname="${escHtml(ex.name + ' • ' + wu.label)}" style="font-size:10px;display:inline-flex;align-items:center;gap:4px;"><span class="material-symbols-rounded" style="font-size:12px;color:var(--blue);">timer</span>${escHtml(wu.label)} (${wu.restSeconds}s)</button>`).join('')}
+                </div>
+              </div>` : (ex.warmupSets && ex.warmupSets.length ? `<div style="font-size:11px;color:var(--label-dim);margin-top:8px;">Warm-up: ${ex.warmupSets.map(escHtml).join(' | ')}</div>` : '')}
           </div>
 
-          <div class="set-table-head">
-            <span>Set</span><span style="text-align:center;">Weight (kg)</span><span style="text-align:center;">Reps</span><span style="text-align:right;">Done</span>
+          <div class="set-table-head" style="grid-template-columns:28px 1.2fr 0.7fr 38px 40px;">
+            <span>Set</span><span style="text-align:center;">Weight (kg)</span><span style="text-align:center;">Reps</span><span style="text-align:center;">RIR</span><span style="text-align:right;">Done</span>
           </div>
 
           ${ex.workingSets.map(ws => {
             const k = `${dayKey}_${ex.id}_${ws.set}`;
             const isDone = !!checkedMap[k];
             const c = customMap[k] || {};
-            const effDef = effectiveDefaultWeight(dateStr, ws.defaultWeight);
+            const baseDef = resolveDefaultWeight(dateStr, dayKey, ex, ws.set, ws.defaultWeight);
+            const effDef = effectiveDefaultWeight(dateStr, baseDef);
             const wVal = c.weight || effDef || '';
             const rVal = c.reps || ws.defaultReps || ws.target || '';
+            const rirVal = c.rir !== undefined ? String(c.rir) : '';
             return `
-              <div class="set-row ${isDone ? 'done' : ''}">
+              <div class="set-row ${isDone ? 'done' : ''}" style="grid-template-columns:28px 1.2fr 0.7fr 38px 40px;">
                 <span class="set-idx">${ws.set}</span>
                 <div class="stepper-box">
                   <button class="stepper-btn" data-step-w="${k}" data-delta="-1" data-defw="${escHtml(effDef)}">-</button>
@@ -1446,6 +1752,7 @@
                 <div class="reps-box">
                   <input class="reps-input" data-edit-r="${k}" value="${escHtml(rVal)}">
                 </div>
+                <button class="chip-pill" data-cycle-rir="${k}" style="padding:7px 0;text-align:center;font-size:11px;font-weight:700;color:${rirVal !== '' ? 'var(--orange)' : 'var(--label-dim)'};">${rirVal !== '' ? rirVal : '—'}</button>
                 <button class="set-check-btn ${isDone ? 'done' : ''}" data-toggle-set="${k}" data-rest="${ex.restSeconds}" data-exname="${escHtml(ex.name)}" data-exid="${ex.id}">
                   <span class="material-symbols-rounded" style="font-size:18px;">check</span>
                 </button>
@@ -1512,6 +1819,16 @@
         <div class="og-track" style="height:3px;border-radius:0;"><div class="og-fill" style="width:${progPct}%;background:${progPct >= 100 ? 'var(--green)' : 'var(--acc)'};"></div></div>
       </div>
       ${deloadBannerHtml}
+      ${(() => {
+        if (dayKey === 'sunday' || !workout) return '';
+        const pre = getPreWorkoutStatus(dateStr, workout);
+        const pCol = pre.shouldTake ? 'var(--acc)' : 'var(--blue)';
+        return `
+          <div class="og-card og-pad" style="border-color:color-mix(in srgb,${pCol} 35%,transparent);padding:10px 14px;">
+            <div style="font-size:10px;font-weight:800;color:${pCol};">PRE-WORKOUT: ${escHtml(pre.label)}</div>
+            <div style="font-size:11px;color:var(--label-dim);margin-top:2px;">${escHtml(pre.note)}</div>
+          </div>`;
+      })()}
 
       ${dayKey === 'sunday' || !workout || !exercises.length ? `
         <div class="og-card og-pad" style="text-align:center;padding:28px 18px;">
@@ -1557,13 +1874,19 @@
             <div style="font-size:12px;color:var(--label-dim);">${escHtml(workout.finisher.note)}</div>
           </div>` : ''}
 
-        ${workout.cardio ? `
-          <div class="og-card og-pad">
-            <span style="font-size:10px;font-weight:700;color:var(--blue);">🏃 CONDITIONING</span>
-            <strong style="display:block;margin-top:4px;font-size:15px;">${escHtml(workout.cardio.name)}</strong>
-            <div style="font-size:12px;color:var(--acc);margin:2px 0;">${escHtml(workout.cardio.duration)} • ${escHtml(workout.cardio.intensity)}</div>
-            <div style="font-size:12px;color:var(--label-dim);">${escHtml(workout.cardio.note)}</div>
-          </div>` : ''}
+        ${workout.cardio ? (() => {
+          const cDone = !!(state.cardioDoneByDate && state.cardioDoneByDate[dateStr]);
+          return `
+            <div class="og-card og-pad" id="wk-cardio-check" style="cursor:pointer;display:flex;align-items:center;gap:12px;border-color:${cDone ? 'rgba(48,209,88,0.5)' : 'var(--line)'};">
+              <div style="flex:1;">
+                <span style="font-size:10px;font-weight:800;color:${cDone ? 'var(--green)' : 'var(--blue)'};">🏃 CARDIO CHECKLIST • ${escHtml((workout.cardio.duration || '').toUpperCase())}</span>
+                <strong style="display:block;margin-top:3px;font-size:15px;">${escHtml(workout.cardio.name)}</strong>
+                <div style="font-size:12px;color:var(--label-dim);margin-top:2px;">${escHtml(workout.cardio.timing || 'After lifting')} • ${escHtml(workout.cardio.intensity)}</div>
+                ${workout.cardio.note ? `<div style="font-size:11px;color:var(--label-dim);margin-top:2px;">${escHtml(workout.cardio.note)}</div>` : ''}
+              </div>
+              <span class="set-check-btn ${cDone ? 'done' : ''}"><span class="material-symbols-rounded" style="font-size:18px;">check</span></span>
+            </div>`;
+        })() : ''}
 
         <div class="og-card og-pad" style="border-color:${sess.done ? 'rgba(48,209,88,0.45)' : 'var(--line)'};">
           <strong style="font-size:14px;">${sess.done ? 'Session Clocked Out' : "Wrap Up Today's Session"}</strong>
@@ -1619,7 +1942,7 @@
         const cur = state.customSetsByDate[dateStr][k] || {};
         const base = parseW(cur.weight || b.dataset.defw);
         const nxt = Math.max(0, Math.round((base + delta) * 100) / 100);
-        state.customSetsByDate[dateStr][k] = { weight: String(nxt), reps: cur.reps || '' };
+        state.customSetsByDate[dateStr][k] = { ...cur, weight: String(nxt), reps: cur.reps || '' };
         saveState();
         renderWorkoutView();
       };
@@ -1629,7 +1952,7 @@
         const k = inp.dataset.editW;
         state.customSetsByDate[dateStr] = state.customSetsByDate[dateStr] || {};
         const cur = state.customSetsByDate[dateStr][k] || {};
-        state.customSetsByDate[dateStr][k] = { weight: inp.value, reps: cur.reps || '' };
+        state.customSetsByDate[dateStr][k] = { ...cur, weight: inp.value, reps: cur.reps || '' };
         saveState();
       };
     });
@@ -1638,10 +1961,29 @@
         const k = inp.dataset.editR;
         state.customSetsByDate[dateStr] = state.customSetsByDate[dateStr] || {};
         const cur = state.customSetsByDate[dateStr][k] || {};
-        state.customSetsByDate[dateStr][k] = { weight: cur.weight || '', reps: inp.value };
+        state.customSetsByDate[dateStr][k] = { ...cur, weight: cur.weight || '', reps: inp.value };
         saveState();
       };
     });
+    root.querySelectorAll('[data-cycle-rir]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.cycleRir;
+        state.customSetsByDate[dateStr] = state.customSetsByDate[dateStr] || {};
+        const cur = state.customSetsByDate[dateStr][k] || {};
+        const nextMap = { '': '2', '2': '1', '1': '0', '0': '3', '3': '' };
+        cur.rir = nextMap[String(cur.rir || '')] || '';
+        state.customSetsByDate[dateStr][k] = cur;
+        saveState();
+        renderWorkoutView();
+      };
+    });
+    const wkCardio = document.getElementById('wk-cardio-check');
+    if (wkCardio) wkCardio.onclick = () => {
+      state.cardioDoneByDate = state.cardioDoneByDate || {};
+      state.cardioDoneByDate[dateStr] = !state.cardioDoneByDate[dateStr];
+      saveState();
+      renderWorkoutView();
+    };
     root.querySelectorAll('[data-toggle-set]').forEach(btn => {
       btn.onclick = () => {
         const k = btn.dataset.toggleSet;
@@ -1740,11 +2082,11 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <div>
               <strong style="font-size:16px;">${escHtml(DATA.athlete?.name || 'Suraj Kumar')}</strong>
-              <div style="font-size:12px;color:var(--acc);font-weight:600;">V6.2 • Day ${agg.tillDateDay} of ${agg.totalGoal} (${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})</div>
+              <div style="font-size:12px;color:var(--acc);font-weight:600;">V6.3 • Day ${agg.tillDateDay} of ${agg.totalGoal} (${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})</div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:24px;font-weight:800;color:var(--acc);">${agg.tillDatePct}%</div>
-              <div style="font-size:10px;color:var(--label-dim);">was ${agg.basePct}% Nov 15</div>
+              <div style="font-size:10px;color:var(--label-dim);">was ${agg.basePct}% Dec 13</div>
             </div>
           </div>
           <div class="og-track"><div class="og-fill" style="width:${agg.tillDatePct}%;"></div></div>
@@ -1825,7 +2167,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <div>
               <strong style="font-size:16px;">Anatomical Muscle Map</strong>
-              <div style="font-size:11px;color:var(--label-dim);">Tap any muscle to view Suraj's V6.2 exercises</div>
+              <div style="font-size:11px;color:var(--label-dim);">Tap any muscle to view Suraj's V6.3 exercises</div>
             </div>
           </div>
           <div class="seg-control mb-3">
@@ -1907,7 +2249,122 @@
     } else {
       const p = DATA.progress || {};
       const wks = agg.daysElapsed / 7;
+      const gate = getGateRuleStatus();
+      const gateCol = gate.state === 'ok' ? 'var(--green)' : (gate.state === 'gate' ? 'var(--orange)' : (gate.state === 'fast' ? 'var(--red)' : 'var(--blue)'));
+      const basePts = p.overallHistory || [];
+      const ptMap = new Map();
+      basePts.forEach(x => ptMap.set(x.date, x.percent));
+      (state.photoCheckIns || []).forEach(c => ptMap.set(c.date, c.overallPercent));
+      const chartPts = Array.from(ptMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([date, percent]) => ({ date, percent }));
+      const svgW = 300, svgH = 110;
+      const polyPts = chartPts.map((pt, idx) => {
+        const x = chartPts.length <= 1 ? svgW / 2 : 12 + (idx / (chartPts.length - 1)) * (svgW - 24);
+        const y = svgH - 12 - (Math.min(75, Math.max(0, pt.percent)) / 75) * (svgH - 24);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const targetY = (svgH - 12 - (64.5 / 75) * (svgH - 24)).toFixed(1);
+
       tabBody = `
+        <div class="og-card og-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:15px;">Overall Progress Trajectory</strong>
+              <div style="font-size:11px;color:var(--label-dim);">Jun 22 (14%) → Dec 13 (50%) • Feb 14 Est: 63–66%</div>
+            </div>
+            <button class="btn-lime-pill" id="aud-toggle-chk" style="padding:5px 10px;font-size:11px;">+ Check-In</button>
+          </div>
+          <div style="background:var(--surface-2);border-radius:12px;padding:8px;">
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;height:120px;display:block;">
+              <line x1="12" y1="${targetY}" x2="${svgW - 12}" y2="${targetY}" stroke="rgba(48,209,88,0.5)" stroke-width="1.5" stroke-dasharray="5 4"></line>
+              ${chartPts.length > 1 ? `<polyline fill="none" stroke="var(--acc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}"></polyline>` : ''}
+              ${chartPts.map((pt, idx) => {
+                const x = chartPts.length <= 1 ? svgW / 2 : 12 + (idx / (chartPts.length - 1)) * (svgW - 24);
+                const y = svgH - 12 - (Math.min(75, Math.max(0, pt.percent)) / 75) * (svgH - 24);
+                return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--acc)"></circle>`;
+              }).join('')}
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--label-dim);margin-top:4px;">
+              ${chartPts.map(pt => `<div style="text-align:center;"><strong style="color:var(--acc);">${pt.percent}%</strong><div>${pt.date.slice(5)}</div></div>`).join('')}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <div style="background:rgba(10,132,255,0.12);border-radius:10px;padding:8px 10px;"><div style="font-size:10px;font-weight:700;color:var(--blue);">Next Check-In #1</div><strong style="font-size:12px;">Sun Jan 10, 2027</strong></div>
+            <div style="background:rgba(48,209,88,0.12);border-radius:10px;padding:8px 10px;"><div style="font-size:10px;font-weight:700;color:var(--green);">Mini-Cut Target #2</div><strong style="font-size:12px;">Sun Feb 14 (63–66%)</strong></div>
+          </div>
+
+          <div id="aud-chk-form" style="display:none;margin-top:12px;background:var(--surface-2);border-radius:12px;padding:12px;flex-direction:column;gap:8px;">
+            <strong style="font-size:13px;">Add Photo Check-In (±4 pts accuracy)</strong>
+            <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:6px;">
+              <input type="date" class="og-input" id="chk-date" value="${localDateISO()}">
+              <input type="number" class="og-input" id="chk-pct" placeholder="Overall %" value="${agg.tillDatePct}">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input type="number" step="0.1" class="og-input" id="chk-bw" placeholder="Weight (kg)">
+              <input type="number" step="0.1" class="og-input" id="chk-waist" placeholder="Waist (cm)">
+            </div>
+            <input class="og-input" id="chk-notes" placeholder="Notes (front, side, back, stretched, biceps)">
+            <label class="chip-pill" style="text-align:center;cursor:pointer;padding:8px;">Attach Check-In Photos (Multiple)<input type="file" id="chk-photos" accept="image/*" multiple hidden></label>
+            <button class="btn-lime-full" id="chk-save">Save Check-In</button>
+          </div>
+
+          ${(state.photoCheckIns || []).slice().reverse().slice(0, 4).map(c => `
+            <div style="background:var(--surface-2);border-radius:10px;padding:9px 10px;margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <strong style="color:var(--acc);">${escHtml(c.date)} • ${c.overallPercent}%</strong>
+                <span style="color:var(--blue);font-size:11px;">${[c.weightKg ? c.weightKg + 'kg' : '', c.waistCm ? c.waistCm + 'cm' : '', c.photos?.length ? c.photos.length + ' photo(s)' : ''].filter(Boolean).join(' • ')}</span>
+              </div>
+              ${c.notes ? `<div style="font-size:11px;color:var(--label-dim);margin-top:2px;">${escHtml(c.notes)}</div>` : ''}
+              ${c.photos?.length ? `<div style="display:flex;gap:6px;margin-top:6px;overflow-x:auto;">${c.photos.map(src => `<img src="${src}" style="width:44px;height:44px;border-radius:6px;object-fit:cover;">`).join('')}</div>` : ''}
+            </div>`).join('')}
+        </div>
+
+        <div class="og-card og-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:15px;">Monday Weigh-In &amp; Waist Trend</strong>
+              <div style="font-size:11px;color:var(--label-dim);">Target: 64–64.5 kg by Feb 14 • Baseline ~66 kg</div>
+            </div>
+            <button class="btn-lime-pill" id="aud-toggle-wi" style="padding:5px 10px;font-size:11px;">+ Log</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div style="background:var(--surface-2);border-radius:10px;padding:9px;"><div style="font-size:9px;font-weight:700;color:var(--label-dim);">2-WK AVG WEIGHT</div><strong style="font-size:16px;color:var(--acc);">${gate.twoWkAvgW != null ? gate.twoWkAvgW.toFixed(1) + ' kg' : '—'}</strong></div>
+            <div style="background:var(--surface-2);border-radius:10px;padding:9;"><div style="font-size:9px;font-weight:700;color:var(--label-dim);">2-WK AVG WAIST</div><strong style="font-size:16px;color:var(--blue);">${gate.twoWkAvgWaist != null ? gate.twoWkAvgWaist.toFixed(1) + ' cm' : '—'}</strong></div>
+          </div>
+          <div style="border-radius:10px;padding:10px;border:1px solid ${gateCol};margin-bottom:8px;">
+            <strong style="font-size:12px;color:${gateCol};">${escHtml(gate.title)}</strong>
+            <div style="font-size:11px;color:var(--label);margin-top:3px;">${escHtml(gate.msg)}</div>
+          </div>
+          <div id="aud-wi-form" style="display:none;background:var(--surface-2);border-radius:10px;padding:10px;margin-bottom:8px;flex-direction:column;gap:6px;">
+            <input type="date" class="og-input" id="wi-date" value="${localDateISO()}">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <input type="number" step="0.1" class="og-input" id="wi-w" placeholder="Weight kg" value="66.0">
+              <input type="number" step="0.1" class="og-input" id="wi-waist" placeholder="Waist cm" value="81.0">
+              <input type="number" step="0.1" class="og-input" id="wi-sleep" placeholder="Sleep h" value="7.5">
+            </div>
+            <button class="btn-lime-full" id="wi-save">Save Weigh-In</button>
+          </div>
+          ${(state.weighIns || []).slice().reverse().slice(0, 5).map(w => `
+            <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border-radius:8px;padding:7px 10px;margin-top:4px;font-size:11px;">
+              <span>${escHtml(w.date)}: ${w.weightKg != null ? w.weightKg + ' kg' : '—'} • Waist ${w.waistCm != null ? w.waistCm + ' cm' : '—'} • Sleep ${w.sleepHours != null ? w.sleepHours + 'h' : '—'}</span>
+              ${w.date !== '2026-12-13' ? `<button class="chip-pill" data-del-wi="${escHtml(w.date)}" style="color:var(--red);padding:2px 7px;">×</button>` : ''}
+            </div>`).join('')}
+        </div>
+
+        ${(p.muscleHistory || []).length ? `
+          <div class="og-card og-pad">
+            <strong style="font-size:15px;display:block;margin-bottom:8px;">Muscle Audit Table (Oct 27 → Dec 13)</strong>
+            <div style="display:grid;grid-template-columns:1.8fr 0.6fr 0.6fr 0.6fr;font-size:10px;font-weight:700;color:var(--label-dim);padding-bottom:4px;border-bottom:1px solid var(--line);">
+              <span>MUSCLE</span><span style="text-align:right;">OCT 27</span><span style="text-align:right;">NOV 15</span><span style="text-align:right;color:var(--acc);">DEC 13</span>
+            </div>
+            ${p.muscleHistory.map(r => `
+              <div style="display:grid;grid-template-columns:1.8fr 0.6fr 0.6fr 0.6fr;font-size:12px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+                <span>${escHtml(r.muscle)}</span>
+                <span style="text-align:right;color:var(--label-dim);">${r.oct27 != null ? r.oct27 + '%' : '—'}</span>
+                <span style="text-align:right;color:var(--label-dim);">${r.nov15 != null ? r.nov15 + '%' : '—'}</span>
+                <strong style="text-align:right;color:var(--acc);">${r.dec13}%</strong>
+              </div>`).join('')}
+          </div>` : ''}
+
         <div class="og-card og-pad">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <strong style="font-size:15px;">Till-Date Muscle Readiness</strong>
@@ -1915,7 +2372,7 @@
           </div>
           <p style="margin:0 0 12px;font-size:12px;color:var(--label-dim);">${escHtml(p.assessment || '')}</p>
           ${(p.muscles || []).map(m => {
-            const rate = m.percent < 45 ? 2.2 : 1.5;
+            const rate = m.percent < 45 ? 1.8 : 1.4;
             const nowPct = Math.min(96, Math.round(m.percent + wks * rate));
             const delta = nowPct - m.percent;
             const col = nowPct >= 60 ? 'var(--green)' : (nowPct >= 45 ? 'var(--acc)' : 'var(--orange)');
@@ -1923,7 +2380,7 @@
               <div style="margin-bottom:10px;">
                 <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
                   <strong>${escHtml(m.muscle)}</strong>
-                  <strong style="color:${col};">${nowPct}% (+${delta}% since Nov 15)</strong>
+                  <strong style="color:${col};">${nowPct}% (+${delta}% since Dec 13)</strong>
                 </div>
                 <div class="og-track"><div class="og-fill" style="width:${nowPct}%;background:${col};"></div></div>
                 <div style="font-size:11px;color:var(--label-dim);margin-top:3px;">${escHtml(m.note)}</div>
@@ -1934,7 +2391,7 @@
         ${p.absSummary ? `
           <div class="og-card og-pad">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong>V6.2 Ab &amp; Waist Priority</strong>
+              <strong>V6.3 Ab &amp; Waist Priority</strong>
               <span class="chip-pill">${p.absSummary.totalSetsPerWeek} sets/wk</span>
             </div>
             <p style="margin:0 0 8px;font-size:12px;color:var(--label-dim);">${escHtml(p.absSummary.sessionsWithAbsFirst)}</p>
@@ -1955,6 +2412,14 @@
                 <div style="font-size:11px;font-weight:700;color:var(--acc);">${escHtml(t.status)}</div>
               </div>`).join('')}
           </div>` : ''}
+
+        ${(DATA.archivedExercises || []).length ? `
+          <details class="og-card og-pad">
+            <summary style="font-size:13px;font-weight:700;color:var(--orange);cursor:pointer;">V6.3 Archived V6.2 Exercises (${DATA.archivedExercises.length}) ▾</summary>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              ${DATA.archivedExercises.map(a => `<div style="background:var(--surface-2);border-radius:8px;padding:8px;font-size:11px;"><strong style="color:var(--label);">${escHtml(a.name)} (${escHtml(a.day)})</strong><div style="color:var(--label-dim);">${escHtml(a.reason)}</div></div>`).join('')}
+            </div>
+          </details>` : ''}
       `;
     }
 
@@ -2015,6 +2480,64 @@
       showToast(`Week ${wkKey} log saved!`);
       renderStatsView();
     };
+
+    const tChk = document.getElementById('aud-toggle-chk');
+    if (tChk) tChk.onclick = () => {
+      const f = document.getElementById('aud-chk-form');
+      if (f) f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+    };
+    const sChk = document.getElementById('chk-save');
+    if (sChk) sChk.onclick = async () => {
+      const dt = document.getElementById('chk-date').value || localDateISO();
+      const pct = parseInt(document.getElementById('chk-pct').value, 10) || agg.tillDatePct;
+      const bw = parseFloat(document.getElementById('chk-bw').value);
+      const waist = parseFloat(document.getElementById('chk-waist').value);
+      const notes = (document.getElementById('chk-notes').value || '').trim();
+      const files = Array.from(document.getElementById('chk-photos')?.files || []).slice(0, 5);
+      const photos = await Promise.all(files.map(file => new Promise(res => {
+        const rd = new FileReader();
+        rd.onload = () => res(String(rd.result || ''));
+        rd.onerror = () => res('');
+        rd.readAsDataURL(file);
+      })));
+      state.photoCheckIns = state.photoCheckIns || [];
+      state.photoCheckIns.push({
+        id: 'chk_' + Date.now(), date: dt, overallPercent: pct,
+        weightKg: isNaN(bw) ? null : bw, waistCm: isNaN(waist) ? null : waist,
+        notes, photos: photos.filter(Boolean)
+      });
+      saveState();
+      showToast('Check-in saved!');
+      renderStatsView();
+    };
+    const tWi = document.getElementById('aud-toggle-wi');
+    if (tWi) tWi.onclick = () => {
+      const f = document.getElementById('aud-wi-form');
+      if (f) f.style.display = f.style.display === 'none' ? 'flex' : 'none';
+    };
+    const sWi = document.getElementById('wi-save');
+    if (sWi) sWi.onclick = () => {
+      const dt = document.getElementById('wi-date').value || localDateISO();
+      const w = parseFloat(document.getElementById('wi-w').value);
+      const waist = parseFloat(document.getElementById('wi-waist').value);
+      const sl = parseFloat(document.getElementById('wi-sleep').value);
+      state.weighIns = (state.weighIns || []).filter(x => x.date !== dt);
+      state.weighIns.push({
+        date: dt, weightKg: isNaN(w) ? null : w,
+        waistCm: isNaN(waist) ? null : waist, sleepHours: isNaN(sl) ? null : sl
+      });
+      state.weighIns.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      showToast('Monday weigh-in saved!');
+      renderStatsView();
+    };
+    root.querySelectorAll('[data-del-wi]').forEach(b => {
+      b.onclick = () => {
+        state.weighIns = (state.weighIns || []).filter(x => x.date !== b.dataset.delWi);
+        saveState();
+        renderStatsView();
+      };
+    });
   }
 
   function renderHubView() {
@@ -2190,7 +2713,7 @@
     root.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;">
         <button class="icon-clean-btn" id="set-back-btn" style="color:var(--acc);"><span class="material-symbols-rounded">arrow_back</span></button>
-        <div><strong style="font-size:18px;">Settings</strong><div style="font-size:11px;color:var(--label-dim);">Sounds, display &amp; backups (V6.2 plan stays locked)</div></div>
+        <div><strong style="font-size:18px;">Settings</strong><div style="font-size:11px;color:var(--label-dim);">Sounds, display, reminders &amp; backups (V6.3 plan locked)</div></div>
       </div>
 
       <p class="section-cap">REST TIMER &amp; SOUNDS</p>
@@ -2248,9 +2771,47 @@
         <div class="og-row"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(48,209,88,0.16);color:var(--green);"><span class="material-symbols-rounded">battery_charging_full</span></span><div><strong>${getDeloadState().isScheduled ? 'Scheduled Deload Active (-40%)' : 'Force / Preview Deload Week (-40%)'}</strong><div style="font-size:11px;color:var(--label-dim);">Next auto deload: ${getDeloadState().nextDeloadRangeLabel} (${getDeloadState().daysUntilNextDeload}d away)</div></div></span>${sw('st-deload', getDeloadState().isDeloadActive)}</div>
       </div>
 
+      ${(() => {
+        const shiftedPre = shiftTimeMinusMinutes(st.notifGymTime || '06:15', 35);
+        const todayQueue = buildDailyNotificationsForDate(localDateISO());
+        const permState = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
+        return `
+          <p class="section-cap">DAILY REMINDERS (MAX 6/DAY • WEB + IN-APP FALLBACK)</p>
+          <div class="og-card">
+            <div class="og-row"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">notifications_active</span></span><div><strong>Enable Daily Schedule Alerts</strong><div style="font-size:11px;color:var(--label-dim);">Quiet hours ${escHtml(st.notifQuietStart || '22:30')}–${escHtml(st.notifQuietEnd || '05:00')} • Morning shifts −35m (${shiftedPre})</div></div></span>${sw('st-notif-all', st.notifEnabled)}</div>
+            ${st.notifEnabled ? `
+              <div class="og-divider"></div>
+              <div class="og-row"><span><strong>Usual Gym Time</strong><div style="font-size:11px;color:var(--label-dim);">Morning/Pre-workout fires at ${shiftedPre}</div></span><input type="time" id="st-gym-time" class="og-input" style="width:110px;" value="${escHtml(st.notifGymTime || '06:15')}"></div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span><strong>Quiet Hours</strong><div style="font-size:11px;color:var(--label-dim);">No notifications in window</div></span><div style="display:flex;gap:4px;"><input type="time" id="st-qstart" class="og-input" style="width:94px;" value="${escHtml(st.notifQuietStart || '22:30')}"><input type="time" id="st-qend" class="og-input" style="width:94px;" value="${escHtml(st.notifQuietEnd || '05:00')}"></div></div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span>Morning / Pre-Workout (${shiftedPre})</span>${sw('st-n-pre', st.notifPreWorkoutEnabled)}</div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span>Post-Workout (${escHtml(st.notifPostWorkoutTime || '07:45')})</span>${sw('st-n-post', st.notifPostWorkoutEnabled)}</div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span>Lunch (${escHtml(st.notifLunchTime || '13:00')})</span>${sw('st-n-lunch', st.notifLunchEnabled)}</div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span>Dinner (${escHtml(st.notifDinnerTime || '19:45')})</span>${sw('st-n-dinner', st.notifDinnerEnabled)}</div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span>Night Walk (${escHtml(st.notifWalkTime || '20:30')})</span>${sw('st-n-walk', st.notifWalkEnabled)}</div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span>Wind Down (${escHtml(st.notifSleepTime || '21:50')})</span>${sw('st-n-sleep', st.notifSleepEnabled)}</div>
+              <div class="og-divider"></div>
+              <div class="og-pad" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;gap:8px;">
+                  <button class="btn-lime-pill" id="st-notif-perm" style="flex:1;justify-content:center;">${permState === 'granted' ? 'Browser Alerts Active ✓' : 'Allow Web Notifications'}</button>
+                  <button class="chip-pill" id="st-notif-test">Test Queue (${todayQueue.length}/6)</button>
+                </div>
+                <div style="font-size:11px;color:var(--label-dim);line-height:1.4;">
+                  ${todayQueue.map(q => `<div><strong>${q.time}</strong> • ${escHtml(q.body)}</div>`).join('')}
+                </div>
+              </div>` : ''}
+          </div>`;
+      })()}
+
       <p class="section-cap">ANDROID NATIVE APP (BROWSER ONLY)</p>
       <div class="og-card">
-        <a href="SurajRoutine-v6.2.apk" download="SurajRoutine-v6.2.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">Updated V6.2 native app with background rest timer, icons &amp; Drive sync</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
+        <a href="SurajRoutine-v6.3.apk" download="SurajRoutine-v6.3.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">Updated V6.3 native app with AlarmManager offline reminders, Check-Ins &amp; Drive sync</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
       </div>
 
       <p class="section-cap">CROSS-DEVICE CLOUD AUTO-SYNC</p>
@@ -2298,6 +2859,33 @@
     bindToggle('st-snow', 'snowAnimation', updateSnowLoopState);
     bindToggle('st-deload', 'forceDeloadMode');
     bindToggle('st-cloud-auto', 'cloudAutoSync');
+    bindToggle('st-notif-all', 'notifEnabled');
+    bindToggle('st-n-pre', 'notifPreWorkoutEnabled');
+    bindToggle('st-n-post', 'notifPostWorkoutEnabled');
+    bindToggle('st-n-lunch', 'notifLunchEnabled');
+    bindToggle('st-n-dinner', 'notifDinnerEnabled');
+    bindToggle('st-n-walk', 'notifWalkEnabled');
+    bindToggle('st-n-sleep', 'notifSleepEnabled');
+
+    const gtInp = document.getElementById('st-gym-time');
+    if (gtInp) gtInp.onchange = () => { state.settings.notifGymTime = gtInp.value || '06:15'; saveState(); renderSettingsView(); };
+    const qsInp = document.getElementById('st-qstart');
+    if (qsInp) qsInp.onchange = () => { state.settings.notifQuietStart = qsInp.value || '22:30'; saveState(); renderSettingsView(); };
+    const qeInp = document.getElementById('st-qend');
+    if (qeInp) qeInp.onchange = () => { state.settings.notifQuietEnd = qeInp.value || '05:00'; saveState(); renderSettingsView(); };
+    const nPerm = document.getElementById('st-notif-perm');
+    if (nPerm) nPerm.onclick = async () => {
+      if (typeof Notification === 'undefined') { showToast('Browser notifications unsupported; using in-app alerts.'); return; }
+      const p = await Notification.requestPermission();
+      showToast(p === 'granted' ? 'Browser notifications enabled!' : 'Permission denied; using in-app reminder banner.');
+      renderSettingsView();
+    };
+    const nTest = document.getElementById('st-notif-test');
+    if (nTest) nTest.onclick = () => {
+      const q = buildDailyNotificationsForDate(localDateISO());
+      if (q.length) dispatchWebNotification(q[0].title, q[0].body);
+      else showToast('No active notifications (check quiet hours).');
+    };
 
     const ctInp = document.getElementById('st-cloud-token');
     if (ctInp) ctInp.onchange = () => { state.settings.cloudGistToken = ctInp.value.trim(); saveState(false); };
@@ -2322,10 +2910,10 @@
     });
 
     document.getElementById('st-export').onclick = () => {
-      const blob = new Blob([JSON.stringify({ app: 'SurajRoutineV62', exportedAt: localDateISO(), state }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'SurajRoutineV63', exportedAt: localDateISO(), state }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `suraj-v62-backup-${localDateISO()}.json`;
+      a.download = `suraj-v63-backup-${localDateISO()}.json`;
       a.click();
       showToast('Backup JSON downloaded!');
     };
@@ -2392,7 +2980,7 @@
         const k = `${dayKey}_${ex.id}_${ws.set}`;
         const cur = state.customSetsByDate[dateStr][k] || {};
         const nxt = Math.max(0, Math.round((parseW(cur.weight || effectiveDefaultWeight(dateStr, ws.defaultWeight)) + delta) * 100) / 100);
-        state.customSetsByDate[dateStr][k] = { weight: String(nxt), reps: cur.reps || '' };
+        state.customSetsByDate[dateStr][k] = { ...cur, weight: String(nxt), reps: cur.reps || '' };
       }));
       saveState();
       modal.style.display = 'none';
@@ -2655,6 +3243,39 @@
     renderHomeView();
     renderTimerUI();
     updateSnowLoopState();
+    setTimeout(checkDueWebNotifications, 1500);
+    setInterval(checkDueWebNotifications, 30000);
+  }
+
+  function dispatchWebNotification(title, body) {
+    showToast(`${title}: ${body}`);
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      if (navigator.serviceWorker?.ready) {
+        navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, tag: title })).catch(() => {});
+      } else {
+        try { new Notification(title, { body }); } catch (_) {}
+      }
+    }
+  }
+
+  function checkDueWebNotifications() {
+    if (!state.settings.notifEnabled) return;
+    const todayStr = localDateISO();
+    const key = 'suraj_notif_fired_' + todayStr;
+    let fired = {};
+    try { fired = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) {}
+    const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+    const due = buildDailyNotificationsForDate(todayStr).filter(n => {
+      const m = toMinutesOfDay(n.time);
+      return !fired[n.id] && nowMin >= m && nowMin <= m + 15;
+    });
+    if (due.length) {
+      due.forEach(n => {
+        fired[n.id] = true;
+        dispatchWebNotification(n.title, n.body);
+      });
+      try { localStorage.setItem(key, JSON.stringify(fired)); } catch (_) {}
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

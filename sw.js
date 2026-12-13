@@ -1,5 +1,5 @@
-// Service Worker for Offline Gym Support — Network-First Auto-Updating V6.2
-const CACHE_NAME = 'suraj-routine-cache-v17';
+// Service Worker for Offline Gym Support — Network-First Auto-Updating V6.3
+const CACHE_NAME = 'suraj-routine-cache-v18';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
