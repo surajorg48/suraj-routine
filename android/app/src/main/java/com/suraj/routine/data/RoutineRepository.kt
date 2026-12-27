@@ -402,13 +402,20 @@ class RoutineRepository(private val context: Context) {
     }
 
     // -------------------------------------------------------------
-    // GYM IN & OUT SESSION TIMING
+    // GYM IN & OUT SESSION TIMING (Morning window only: 05:00 AM – 10:00 AM)
     // -------------------------------------------------------------
+    private fun isMorningGymWindow(time: java.time.LocalTime = java.time.LocalTime.now()): Boolean {
+        val minuteOfDay = time.hour * 60 + time.minute
+        return minuteOfDay in (5 * 60)..(10 * 60)
+    }
+
     fun recordGymInTimeIfEmpty(date: LocalDate): Boolean {
+        val now = java.time.LocalTime.now()
+        if (!isMorningGymWindow(now)) return false
         val dateStr = date.toString()
         val existing = prefs.getString("gym_in_$dateStr", null)
         if (existing.isNullOrEmpty()) {
-            val nowTime = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"))
+            val nowTime = now.format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"))
             val nowMillis = System.currentTimeMillis()
             prefs.edit()
                 .putString("gym_in_$dateStr", nowTime)
@@ -422,7 +429,29 @@ class RoutineRepository(private val context: Context) {
 
     fun recordGymOutTime(date: LocalDate): GymSessionTime {
         val dateStr = date.toString()
-        val outTime = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"))
+        val now = java.time.LocalTime.now()
+        val inTimeStr = prefs.getString("gym_in_$dateStr", null)
+
+        // Only capture OUT time automatically inside the morning 05:00–10:00 gym window.
+        // Outside 05:00–10:00, preserve any existing morning IN/OUT times and just save completion.
+        if (!isMorningGymWindow(now)) {
+            val existingOut = prefs.getString("gym_out_$dateStr", null)
+            val existingMins = if (prefs.contains("gym_duration_min_$dateStr")) prefs.getInt("gym_duration_min_$dateStr", 0) else null
+            prefs.edit().putBoolean("gym_session_done_$dateStr", true).apply()
+            val updated = GymSessionTime(
+                inTime = inTimeStr,
+                outTime = existingOut,
+                totalMinutes = existingMins,
+                isCompleted = true
+            )
+            if (date == _selectedDate.value) {
+                _gymSessionTime.value = updated
+            }
+            autoSyncIfConnected()
+            return updated
+        }
+
+        val outTime = now.format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"))
         val outMillis = System.currentTimeMillis()
         val inMillis = prefs.getLong("gym_in_millis_$dateStr", outMillis)
         val minutes = ((outMillis - inMillis) / (1000 * 60)).toInt().coerceAtLeast(1)
@@ -433,9 +462,8 @@ class RoutineRepository(private val context: Context) {
             .putBoolean("gym_session_done_$dateStr", true)
             .apply()
 
-        val inTimeStr = prefs.getString("gym_in_$dateStr", outTime)
         val updated = GymSessionTime(
-            inTime = inTimeStr,
+            inTime = inTimeStr ?: outTime,
             outTime = outTime,
             totalMinutes = minutes,
             isCompleted = true

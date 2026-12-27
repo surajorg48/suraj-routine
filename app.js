@@ -1815,7 +1815,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
           <div>
             <div style="font-size:10px;font-weight:700;color:${sess.inTime ? 'var(--acc)' : 'var(--label-dim)'};">${sess.inTime ? 'IN ' + sess.inTime : 'READY'}</div>
-            <div style="font-size:12px;font-weight:600;">${sess.done && sess.durationMinutes ? sess.durationMinutes + 'm spent' : (sess.inTime ? 'Session active' : 'Tick 1st set to clock in')}</div>
+            <div style="font-size:12px;font-weight:600;">${sess.done && sess.durationMinutes ? sess.durationMinutes + 'm spent' : (sess.done ? 'Saved (5–10 AM window)' : (sess.inTime ? 'Session active' : 'Clock-in: 5–10 AM only'))}</div>
           </div>
           <div style="display:flex;gap:14px;">
             <div style="text-align:right;"><div style="font-size:9px;color:var(--label-dim);font-weight:700;">VOLUME</div><strong>${Math.round(volKg)} kg</strong></div>
@@ -1897,7 +1897,7 @@
         <div class="og-card og-pad" style="border-color:${sess.done ? 'rgba(48,209,88,0.45)' : 'var(--line)'};">
           <strong style="font-size:14px;">${sess.done ? 'Session Clocked Out' : "Wrap Up Today's Session"}</strong>
           <p style="margin:4px 0 10px;font-size:12px;color:${sess.done ? 'var(--green)' : 'var(--label-dim)'};">
-            ${sess.done ? `In ${sess.inTime} -> Out ${sess.outTime} (${sess.durationMinutes}m total)` : (sess.inTime ? `Clocked in at ${sess.inTime} • Tap below to save Out-Time` : 'Saves all weights, ticked sets & gym Out-Time locally')}
+            ${sess.done ? (sess.inTime && sess.outTime ? `In ${sess.inTime} -> Out ${sess.outTime} (${sess.durationMinutes}m total)` : (sess.inTime ? `Clocked in at ${sess.inTime} • Workout saved` : 'Workout saved (in/out times only captured 5–10 AM)')) : (sess.inTime ? `Clocked in at ${sess.inTime} • Tap below to save Out-Time` : 'Saves all weights & ticked sets (in/out times: 5–10 AM only)')}
           </p>
           <button class="btn-lime-full" id="wk-exit-bottom">${sess.done ? 'Update Out-Time' : 'Exit Gym & Save Out-Time'}</button>
         </div>`
@@ -1912,9 +1912,19 @@
     const os = document.getElementById('wk-open-step');
     if (os) os.onclick = () => openWeightStepModal();
     const finishAction = () => {
-      const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      const nowMs = Date.now();
+      const nowObj = new Date();
+      const nowMin = nowObj.getHours() * 60 + nowObj.getMinutes();
+      const isMorning = nowMin >= 5 * 60 && nowMin <= 10 * 60;
       const s = state.gymSessions[dateStr] || {};
+      if (!isMorning) {
+        state.gymSessions[dateStr] = { ...s, done: true };
+        saveState();
+        showToast('Workout saved! (In/out times only captured 5:00 AM–10:00 AM)');
+        renderWorkoutView();
+        return;
+      }
+      const nowTime = nowObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      const nowMs = Date.now();
       const inMs = s.inMs || nowMs;
       const mins = Math.max(1, Math.round((nowMs - inMs) / 60000));
       state.gymSessions[dateStr] = { inTime: s.inTime || nowTime, outTime: nowTime, inMs, durationMinutes: mins, done: true };
@@ -1999,9 +2009,12 @@
           delete state.checkedSetsByDate[dateStr][k];
         } else {
           state.checkedSetsByDate[dateStr][k] = true;
-          if (!state.gymSessions[dateStr]?.inTime) {
+          const nowObj = new Date();
+          const nowMin = nowObj.getHours() * 60 + nowObj.getMinutes();
+          const isMorning = nowMin >= 5 * 60 && nowMin <= 10 * 60;
+          if (isMorning && !state.gymSessions[dateStr]?.inTime) {
             state.gymSessions[dateStr] = {
-              inTime: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+              inTime: nowObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
               inMs: Date.now(),
               done: false
             };
