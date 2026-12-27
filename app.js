@@ -889,7 +889,7 @@
       const d = localDateISO(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - i));
       const h = state.dailyHabitsByDate?.[d] || {};
       const sleepOk = parseFloat(h.sleepHours || '0') >= 7.5;
-      const flags = [!!h.eggs5, !!h.soya38g, !!h.milk, !!(h.proteinMet || (state.proteinByDate[d] || 0) >= 130), !!h.water3to4L, !!h.nightWalk, !!h.noFoodAfter9Pm, sleepOk];
+      const flags = [!!h.eggs5, !!h.soya38g, !!h.milk, !!(h.proteinMet || (state.proteinByDate[d] || 0) >= 140), !!h.water3to4L, !!h.nightWalk, !!h.noFoodAfter9Pm, sleepOk];
       ok += flags.filter(Boolean).length;
       total += flags.length;
     }

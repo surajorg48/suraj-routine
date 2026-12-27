@@ -91,6 +91,7 @@ fun ChecklistWaterScreen(
 
     var showAddItemDialog by remember { mutableStateOf(false) }
     var showEarlyStopDialog by remember { mutableStateOf(false) }
+    var editingItem by remember { mutableStateOf<com.suraj.routine.data.ChecklistItemDef?>(null) }
 
     LazyColumn(
         modifier = Modifier
@@ -297,6 +298,14 @@ fun ChecklistWaterScreen(
                                     }
                                 }
                             }
+                            if (item.isCustom) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("↑", fontSize = 13.sp, color = OgLabelDim60, modifier = Modifier.clickable { repository.moveCustomChecklistItem(item.id, -1) }.padding(4.dp))
+                                    Text("↓", fontSize = 13.sp, color = OgLabelDim60, modifier = Modifier.clickable { repository.moveCustomChecklistItem(item.id, 1) }.padding(4.dp))
+                                    Text("✎", fontSize = 12.sp, color = OgBlue, modifier = Modifier.clickable { editingItem = item }.padding(4.dp))
+                                    Text("×", fontSize = 14.sp, color = OgRed, modifier = Modifier.clickable { repository.hideCustomChecklistItem(item.id) }.padding(4.dp))
+                                }
+                            }
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
@@ -335,6 +344,27 @@ fun ChecklistWaterScreen(
                 ) { Text("Add") }
             },
             dismissButton = { TextButton(onClick = { showAddItemDialog = false }) { Text("Cancel", color = OgLabelDim60) } }
+        )
+    }
+
+    if (editingItem != null) {
+        val target = editingItem!!
+        var renameVal by remember(target.id) { mutableStateOf(target.title) }
+        AlertDialog(
+            onDismissRequest = { editingItem = null },
+            containerColor = OgSurface,
+            title = { Text("Rename Checklist Item", color = OgLabel, fontWeight = FontWeight.Bold) },
+            text = { OutlinedTextField(value = renameVal, onValueChange = { renameVal = it }, label = { Text("New name") }, singleLine = true) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        repository.renameCustomChecklistItem(target.id, renameVal)
+                        editingItem = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = OgLime, contentColor = LimeOnAccent)
+                ) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { editingItem = null }) { Text("Cancel", color = OgLabelDim60) } }
         )
     }
 

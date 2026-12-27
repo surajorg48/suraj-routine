@@ -1919,6 +1919,45 @@ class RoutineRepository(private val context: Context) {
         _checklistTickVersion.value++
     }
 
+    fun renameCustomChecklistItem(id: String, newTitle: String) {
+        val clean = newTitle.trim()
+        if (clean.isEmpty()) return
+        val raw = prefs.getString("custom_checklist_items_json", "[]") ?: "[]"
+        val arr = runCatching { org.json.JSONArray(raw) }.getOrDefault(org.json.JSONArray())
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            if (o.optString("id") == id) o.put("title", clean)
+        }
+        prefs.edit().putString("custom_checklist_items_json", arr.toString()).apply()
+        _checklistTickVersion.value++
+    }
+
+    fun hideCustomChecklistItem(id: String) {
+        val raw = prefs.getString("custom_checklist_items_json", "[]") ?: "[]"
+        val arr = runCatching { org.json.JSONArray(raw) }.getOrDefault(org.json.JSONArray())
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            if (o.optString("id") == id) o.put("visible", false)
+        }
+        prefs.edit().putString("custom_checklist_items_json", arr.toString()).apply()
+        _checklistTickVersion.value++
+    }
+
+    fun moveCustomChecklistItem(id: String, delta: Int) {
+        val raw = prefs.getString("custom_checklist_items_json", "[]") ?: "[]"
+        val arr = runCatching { org.json.JSONArray(raw) }.getOrDefault(org.json.JSONArray())
+        val list = (0 until arr.length()).map { arr.getJSONObject(it) }.toMutableList()
+        val idx = list.indexOfFirst { it.optString("id") == id }
+        val target = idx + delta
+        if (idx >= 0 && target in list.indices) {
+            val tmp = list[idx]; list[idx] = list[target]; list[target] = tmp
+            val next = org.json.JSONArray()
+            list.forEach { next.put(it) }
+            prefs.edit().putString("custom_checklist_items_json", next.toString()).apply()
+            _checklistTickVersion.value++
+        }
+    }
+
     fun isChecklistItemDone(date: LocalDate, itemId: String): Boolean {
         if (itemId == "water_target" && getWaterTotalForDate(date) >= _appSettings.value.waterTargetMl) return true
         if (itemId == "protein_target" && prefs.getInt("protein_$date", 0) >= AppVersion.DEFAULT_PROTEIN_TARGET_G) return true

@@ -535,18 +535,33 @@ fun ProgressScreen(
                                                     WorkoutDayStatusType.REST_DAY -> OgBlue
                                                     WorkoutDayStatusType.FUTURE -> OgLabelDim32
                                                 }
-                                                Box(
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .aspectRatio(1f)
-                                                        .clip(RoundedCornerShape(10.dp))
-                                                        .background(bgColor)
-                                                        .then(if (isSelected) Modifier.border(1.5.dp, OgLime, RoundedCornerShape(10.dp)) else Modifier)
-                                                        .clickable { selectedCalendarDate = dayStatus.date },
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Text("$dayNum", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = txtColor)
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .aspectRatio(1f)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(bgColor)
+                                                .then(if (isSelected) Modifier.border(1.5.dp, OgLime, RoundedCornerShape(10.dp)) else Modifier)
+                                                .clickable { selectedCalendarDate = dayStatus.date },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (dayStatus.status == WorkoutDayStatusType.UNLOGGED) {
+                                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                                    val step = 10f
+                                                    var x = -size.height
+                                                    while (x < size.width + size.height) {
+                                                        drawLine(
+                                                            color = Color.White.copy(alpha = 0.14f),
+                                                            start = Offset(x, size.height),
+                                                            end = Offset(x + size.height, 0f),
+                                                            strokeWidth = 1.5f
+                                                        )
+                                                        x += step
+                                                    }
                                                 }
+                                            }
+                                            Text("$dayNum", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = txtColor)
+                                        }
                                             } else {
                                                 Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
                                             }
@@ -1161,6 +1176,49 @@ fun ProgressScreen(
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text("RECOMP: ${recomp.title}", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = recompCol)
                                     Text(recomp.advice, fontSize = 11.sp, color = OgLabel)
+                                }
+                            }
+
+                            // Weight Chart with 7-day moving average + Waist Chart (Section 5.1)
+                            val wPts = weighIns.mapNotNull { it.weightKg?.let { kg -> it.date to kg } }
+                            if (wPts.size >= 2) {
+                                Text("WEIGHT TREND (solid) & MOVING AVG (dashed)", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = OgLabelDim60)
+                                Canvas(
+                                    modifier = Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(10.dp)).background(OgSurface2).padding(10.dp)
+                                ) {
+                                    val minV = (wPts.minOf { it.second } - 0.5).toFloat()
+                                    val maxV = (wPts.maxOf { it.second } + 0.5).toFloat()
+                                    val span = (maxV - minV).coerceAtLeast(1f)
+                                    val path = Path()
+                                    val maPath = Path()
+                                    wPts.forEachIndexed { i, (_, kg) ->
+                                        val x = (i.toFloat() / (wPts.size - 1)) * size.width
+                                        val y = size.height * (1f - ((kg.toFloat() - minV) / span))
+                                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                                        val window = wPts.subList((i - 6).coerceAtLeast(0), i + 1).map { it.second }.average()
+                                        val my = size.height * (1f - ((window.toFloat() - minV) / span))
+                                        if (i == 0) maPath.moveTo(x, my) else maPath.lineTo(x, my)
+                                    }
+                                    drawPath(path, OgLime, style = Stroke(width = 4f))
+                                    drawPath(maPath, OgBlue, style = Stroke(width = 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)))
+                                }
+                            }
+                            val waistPts = weighIns.mapNotNull { it.waistCm?.let { cm -> it.date to cm } }
+                            if (waistPts.size >= 2) {
+                                Text("WAIST TREND (CM)", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = OgLabelDim60)
+                                Canvas(
+                                    modifier = Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(10.dp)).background(OgSurface2).padding(10.dp)
+                                ) {
+                                    val minV = (waistPts.minOf { it.second } - 0.5).toFloat()
+                                    val maxV = (waistPts.maxOf { it.second } + 0.5).toFloat()
+                                    val span = (maxV - minV).coerceAtLeast(1f)
+                                    val path = Path()
+                                    waistPts.forEachIndexed { i, (_, cm) ->
+                                        val x = (i.toFloat() / (waistPts.size - 1)) * size.width
+                                        val y = size.height * (1f - ((cm.toFloat() - minV) / span))
+                                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                                    }
+                                    drawPath(path, OgOrange, style = Stroke(width = 4f))
                                 }
                             }
 

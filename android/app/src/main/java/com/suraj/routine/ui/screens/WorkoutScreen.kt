@@ -183,7 +183,55 @@ fun WorkoutScreen(
         repository.getDayVolumeKg(selectedDate)
     }
 
-    val exercises = workout?.exercises ?: emptyList()
+    // Auto-pop WorkoutCompleteDialog if this session was auto-ended due to inactivity while closed (Section 8.1)
+    LaunchedEffect(selectedDate) {
+        val autoEnded = repository.checkAndAutoEndIfInactive(selectedDate)
+        if (autoEnded != null) {
+            lastExitSummary = autoEnded
+            showExitSummaryDialog = true
+        }
+    }
+
+    // Apply V6.4 Saturday Leg Add-on (user toggle OR auto-enabled by leg make-up), Heavy Phase overrides (Dec 28–Jan 31),
+    // Deload isolation -1 set (Section 6.2), and Short-on-Time P1+P2 filter (Section 9.1 #3).
+    val makeupSatLeg = remember(selectedDate, completedSets, appSettings.allowSundayMakeup) {
+        selectedDay == "saturday" && repository.getMakeupProposal(selectedDate).enableSaturdayLegAddon
+    }
+    val exercises = remember(workout, selectedDay, appSettings.saturdayLegAddonEnabled, makeupSatLeg, shortOnTimeOnly, phaseHere, deloadState.isDeloadActive) {
+        val raw = workout?.exercises ?: emptyList()
+        val withAddon = if (selectedDay == "saturday" && (appSettings.saturdayLegAddonEnabled || makeupSatLeg)) {
+            raw + (repository.database.saturdayLegAddon?.exercises ?: emptyList())
+        } else raw
+        val filtered = if (shortOnTimeOnly) withAddon.filter { !it.priority.equals("P3", true) } else withAddon
+        filtered.map { ex ->
+            when {
+                !deloadState.isDeloadActive && phaseHere == com.suraj.routine.data.PlanEngine.TrainingPhase.HEAVY && ex.heavyPhase != null -> {
+                    val hp = ex.heavyPhase
+                    ex.copy(
+                        setsReps = hp.setsReps.ifBlank { ex.setsReps },
+                        rir = hp.rir.ifBlank { ex.rir },
+                        rest = hp.rest.ifBlank { ex.rest },
+                        restSeconds = if (hp.restSeconds > 0) hp.restSeconds else ex.restSeconds,
+                        workingSets = ex.workingSets.map { ws ->
+                            ws.copy(
+                                defaultWeight = hp.defaultWeight.ifBlank { ws.defaultWeight },
+                                defaultReps = hp.defaultReps.ifBlank { ws.defaultReps },
+                                target = hp.defaultReps.ifBlank { ws.target }
+                            )
+                        }
+                    )
+                }
+                deloadState.isDeloadActive && com.suraj.routine.data.PlanEngine.isIsolationExercise(ex) && ex.workingSets.size >= 3 -> {
+                    ex.copy(
+                        workingSets = ex.workingSets.dropLast(1),
+                        rir = "4+"
+                    )
+                }
+                deloadState.isDeloadActive -> ex.copy(rir = "4+")
+                else -> ex
+            }
+        }
+    }
     val safeFocusIdx = focusedExerciseIndex.coerceIn(0, (exercises.size - 1).coerceAtLeast(0))
     val activeExercise = exercises.getOrNull(safeFocusIdx)
 
@@ -508,32 +556,51 @@ fun WorkoutScreen(
                             )
                         }
 
-                        // Focus vs List mode pill
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = OgSurface,
-                            border = BorderStroke(1.dp, OgRaisedLine),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable { showAllExercises = !showAllExercises }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        // Short-on-Time (P1+P2) toggle + Focus/All switcher
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (shortOnTimeOnly) OgOrange.copy(alpha = 0.22f) else OgSurface,
+                                border = BorderStroke(1.dp, if (shortOnTimeOnly) OgOrange else OgRaisedLine),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { shortOnTimeOnly = !shortOnTimeOnly }
                             ) {
-                                Icon(
-                                    imageVector = if (showAllExercises) Icons.Rounded.ViewStream else Icons.Rounded.ViewList,
-                                    contentDescription = null,
-                                    tint = OgLime,
-                                    modifier = Modifier.size(15.dp)
-                                )
                                 Text(
-                                    text = if (showAllExercises) "Focus" else "All (${exercises.size})",
+                                    text = if (shortOnTimeOnly) "P1+P2" else "Short",
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = OgLabel
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (shortOnTimeOnly) OgOrange else OgLabelDim60,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
                                 )
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = OgSurface,
+                                border = BorderStroke(1.dp, OgRaisedLine),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { showAllExercises = !showAllExercises }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (showAllExercises) Icons.Rounded.ViewStream else Icons.Rounded.ViewList,
+                                        contentDescription = null,
+                                        tint = OgLime,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Text(
+                                        text = if (showAllExercises) "Focus" else "All (${exercises.size})",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = OgLabel
+                                    )
+                                }
                             }
                         }
                     }
@@ -1132,6 +1199,12 @@ fun OpenGymExerciseCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     MetaTagChip(exercise.setsReps, OgLime)
+                    val pColor = when (exercise.priority.uppercase()) {
+                        "P1" -> OgLime
+                        "P2" -> OgBlue
+                        else -> OgLabelDim60
+                    }
+                    MetaTagChip(exercise.priority.uppercase(), pColor)
                     MetaTagChip("Rest ${exercise.rest}", OgBlue)
                     if (exercise.rir.isNotEmpty()) MetaTagChip("RIR ${exercise.rir}", OgOrange)
                     if (exercise.dropSetNote.isNotBlank()) MetaTagChip("DROP SET", OgOrange)
@@ -1502,6 +1575,12 @@ fun OpenGymExerciseCard(
                                         System.currentTimeMillis() + appSettings.autoEndThresholdMin.coerceIn(15, 180) * 60_000L
                                     )
                                     if (!wasDone) {
+                                        if (appSettings.soundSetDoneEnabled) {
+                                            runCatching {
+                                                val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 55)
+                                                tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 70)
+                                            }
+                                        }
                                         if (appSettings.autoStartRest) {
                                             onStartRestTimer()
                                         }
