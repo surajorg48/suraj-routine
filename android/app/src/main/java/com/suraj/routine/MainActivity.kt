@@ -96,53 +96,34 @@ data class NavItem(
 class MainActivity : ComponentActivity() {
 
     private lateinit var repository: RoutineRepository
+    private val pendingDeepLink = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         repository = RoutineRepository(applicationContext)
+        // Reconcile any workout that timed out while closed (Section 8.1)
+        repository.checkAndAutoEndIfInactive(LocalDate.now())
+        pendingDeepLink.value = intent?.getStringExtra("deep_link")
 
         setContent {
             val appSettings by repository.appSettings.collectAsState()
+            val notifRecords by repository.notificationRecords.collectAsState()
 
-            LaunchedEffect(
-                appSettings.notifEnabled,
-                appSettings.notifGymTime,
-                appSettings.notifQuietStart,
-                appSettings.notifQuietEnd,
-                appSettings.notifPreWorkoutEnabled,
-                appSettings.notifPostWorkoutEnabled,
-                appSettings.notifPostWorkoutTime,
-                appSettings.notifLunchEnabled,
-                appSettings.notifLunchTime,
-                appSettings.notifDinnerEnabled,
-                appSettings.notifDinnerTime,
-                appSettings.notifWalkEnabled,
-                appSettings.notifWalkTime,
-                appSettings.notifSleepEnabled,
-                appSettings.notifSleepTime,
-                appSettings.notifSundayReviewEnabled,
-                appSettings.notifSundayReviewTime,
-                appSettings.notifCheckInEnabled,
-                appSettings.notifCheckInTime
-            ) {
+            LaunchedEffect(appSettings.notifEnabled, appSettings.notifGymTime, appSettings.notifQuietStart, appSettings.notifQuietEnd, notifRecords) {
                 ReminderScheduler.scheduleAll(applicationContext, repository)
-            }
-
-            // Apply Keep Screen Awake preference live cleanly
-            DisposableEffect(appSettings.keepScreenAwake) {
-                if (appSettings.keepScreenAwake) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                }
-                onDispose {}
             }
 
             SurajRoutineTheme(accentChoice = appSettings.accentChoice) {
                 MainScreen()
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingDeepLink.value = intent.getStringExtra("deep_link")
     }
 
     @Composable
@@ -168,6 +149,63 @@ class MainActivity : ComponentActivity() {
         var warmupInitialKey by remember { mutableStateOf("push") }
         var showRestTimerModal by remember { mutableStateOf(false) }
         var showSettings by remember { mutableStateOf(false) }
+        var showChecklistWater by remember { mutableStateOf(false) }
+        var focusWalkInChecklist by remember { mutableStateOf(false) }
+        var showMakeupQueue by remember { mutableStateOf(false) }
+        val appSettings by repository.appSettings.collectAsState()
+        val deepLink by pendingDeepLink
+
+        // Fix List #11: Keep Screen Awake ON ONLY while workout screen is active, release otherwise!
+        DisposableEffect(appSettings.keepScreenAwake, currentTab) {
+            if (appSettings.keepScreenAwake && currentTab == 2) {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } else {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            onDispose {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+
+        // Section 2.3 Cold & Warm Start Deep Link Router
+        LaunchedEffect(deepLink) {
+            val route = deepLink ?: return@LaunchedEffect
+            val target = com.suraj.routine.service.NotificationDefaults.parseDeepLink(route)
+            when (target.screen) {
+                "workout" -> {
+                    val d = runCatching { LocalDate.parse(target.param) }.getOrDefault(LocalDate.now())
+                    repository.setSelectedDate(d)
+                    selectedDay = repository.getDayKeyForDate(d)
+                    currentTab = 2
+                }
+                "mobility" -> {
+                    hubSubTab = "mobility"
+                    currentTab = 4
+                }
+                "diet" -> {
+                    hubSubTab = "diet"
+                    currentTab = 4
+                }
+                "water", "checklist" -> {
+                    focusWalkInChecklist = false
+                    showChecklistWater = true
+                }
+                "checklist_walk" -> {
+                    focusWalkInChecklist = true
+                    showChecklistWater = true
+                }
+                "stats_weight", "review_week", "checkin" -> {
+                    currentTab = 3
+                }
+                "makeup" -> {
+                    showMakeupQueue = true
+                }
+                "settings_notifications" -> {
+                    showSettings = true
+                }
+            }
+            pendingDeepLink.value = null
+        }
 
         // openGym back.js exact exit-window & root-tab back navigation logic
         var exitArmedAt by remember { mutableLongStateOf(0L) }
@@ -196,6 +234,8 @@ class MainActivity : ComponentActivity() {
             when {
                 showRestTimerModal -> showRestTimerModal = false
                 showWarmupDialog -> showWarmupDialog = false
+                showChecklistWater -> showChecklistWater = false
+                showMakeupQueue -> showMakeupQueue = false
                 showSettings -> showSettings = false
                 currentTab == 2 -> {
                     // Return from Workout back to the root tab user came from
@@ -219,7 +259,6 @@ class MainActivity : ComponentActivity() {
 
         val timerState by TimerManager.timerState.collectAsState()
         val completedSets by repository.completedSets.collectAsState()
-        val appSettings by repository.appSettings.collectAsState()
         val aggStats = remember(completedSets) { repository.getAggregateStats() }
         val activeAccent = LocalAccentColor.current
 
@@ -403,6 +442,20 @@ class MainActivity : ComponentActivity() {
                             repository = repository,
                             onClose = { showSettings = false }
                         )
+                    } else if (showMakeupQueue) {
+                        com.suraj.routine.ui.screens.MakeupQueueScreen(
+                            repository = repository,
+                            onBack = { showMakeupQueue = false }
+                        )
+                    } else if (showChecklistWater) {
+                        com.suraj.routine.ui.screens.ChecklistWaterScreen(
+                            repository = repository,
+                            initialFocusWalk = focusWalkInChecklist,
+                            onOpenMakeup = {
+                                showChecklistWater = false
+                                showMakeupQueue = true
+                            }
+                        )
                     } else {
                         Crossfade(
                             targetState = currentTab,
@@ -426,7 +479,12 @@ class MainActivity : ComponentActivity() {
                                     onOpenWarmup = { key ->
                                         warmupInitialKey = key
                                         showWarmupDialog = true
-                                    }
+                                    },
+                                    onOpenChecklistWater = { focusWalk ->
+                                        focusWalkInChecklist = focusWalk
+                                        showChecklistWater = true
+                                    },
+                                    onOpenMakeup = { showMakeupQueue = true }
                                 )
                                 1 -> SplitScreen(
                                     repository = repository,

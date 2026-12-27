@@ -211,21 +211,23 @@ fun ProgressScreen(
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                         color = OgLabel
                                     )
+                                    val nearestMeasured = remember { repository.getNearestMeasuredProgress(LocalDate.now()) }
                                     Text(
-                                        text = "V6.3 • Day ${aggStats.tillDateDayNumber} of ${aggStats.totalDaysOriginal} (${aggStats.today.format(DateTimeFormatter.ofPattern("MMM d"))})",
+                                        text = "${com.suraj.routine.data.AppVersion.VERSION_LABEL} • Day ${aggStats.tillDateDayNumber} of ${aggStats.totalDaysOriginal} (${aggStats.today.format(DateTimeFormatter.ofPattern("MMM d"))})",
                                         fontSize = 12.sp,
                                         color = OgLime,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
+                                val nearestM = remember { repository.getNearestMeasuredProgress(LocalDate.now()) }
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
-                                        text = "${aggStats.tillDateOverallPercent}%",
-                                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                        text = "~${aggStats.tillDateOverallPercent}% est.",
+                                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                                         color = OgLime
                                     )
                                     Text(
-                                        text = "was ${aggStats.baselinePercent}% Nov 15",
+                                        text = "was ${nearestM.second}% on ${nearestM.first}",
                                         fontSize = 10.sp,
                                         color = OgLabelDim60
                                     )
@@ -417,8 +419,11 @@ fun ProgressScreen(
                                         weekDays.forEach { day ->
                                             val cellColor = when (day.status) {
                                                 WorkoutDayStatusType.COMPLETED -> OgLime
+                                                WorkoutDayStatusType.RESCHEDULED -> OgGreen
                                                 WorkoutDayStatusType.PARTIAL -> OgLime.copy(alpha = 0.45f)
                                                 WorkoutDayStatusType.REST_DAY -> OgSurface2
+                                                WorkoutDayStatusType.DELOAD -> OgBlue.copy(alpha = 0.35f)
+                                                WorkoutDayStatusType.UNLOGGED -> OgLabelDim32.copy(alpha = 0.35f)
                                                 WorkoutDayStatusType.MISSED -> OgRed.copy(alpha = 0.28f)
                                                 WorkoutDayStatusType.TODAY_PENDING -> OgOrange.copy(alpha = 0.55f)
                                                 WorkoutDayStatusType.FUTURE -> OgSurface2.copy(alpha = 0.35f)
@@ -510,7 +515,10 @@ fun ProgressScreen(
                                                 val isSelected = dayStatus.date == selectedCalendarDate
                                                 val bgColor = when (dayStatus.status) {
                                                     WorkoutDayStatusType.COMPLETED -> OgGreen.copy(alpha = 0.24f)
+                                                    WorkoutDayStatusType.RESCHEDULED -> OgGreen.copy(alpha = 0.20f)
                                                     WorkoutDayStatusType.PARTIAL -> OgOrange.copy(alpha = 0.24f)
+                                                    WorkoutDayStatusType.DELOAD -> OgBlue.copy(alpha = 0.22f)
+                                                    WorkoutDayStatusType.UNLOGGED -> OgLabelDim32.copy(alpha = 0.16f)
                                                     WorkoutDayStatusType.MISSED -> OgRed.copy(alpha = 0.22f)
                                                     WorkoutDayStatusType.TODAY_PENDING -> OgLime.copy(alpha = 0.22f)
                                                     WorkoutDayStatusType.REST_DAY -> OgBlue.copy(alpha = 0.14f)
@@ -518,7 +526,10 @@ fun ProgressScreen(
                                                 }
                                                 val txtColor = when (dayStatus.status) {
                                                     WorkoutDayStatusType.COMPLETED -> OgGreen
+                                                    WorkoutDayStatusType.RESCHEDULED -> OgGreen
                                                     WorkoutDayStatusType.PARTIAL -> OgOrange
+                                                    WorkoutDayStatusType.DELOAD -> OgBlue
+                                                    WorkoutDayStatusType.UNLOGGED -> OgLabelDim60
                                                     WorkoutDayStatusType.MISSED -> OgRed
                                                     WorkoutDayStatusType.TODAY_PENDING -> OgLime
                                                     WorkoutDayStatusType.REST_DAY -> OgBlue
@@ -567,7 +578,10 @@ fun ProgressScreen(
                                         Text(
                                             text = when (selectedDayStatus.status) {
                                                 WorkoutDayStatusType.COMPLETED -> "Completed (${selectedDayStatus.completedSetsCount}/${selectedDayStatus.totalSetsCount} sets)"
+                                                WorkoutDayStatusType.RESCHEDULED -> "Rescheduled & Completed"
                                                 WorkoutDayStatusType.PARTIAL -> "Partial (${selectedDayStatus.completedSetsCount}/${selectedDayStatus.totalSetsCount} sets)"
+                                                WorkoutDayStatusType.DELOAD -> "Deload Week (−40% weights, RIR 4+)"
+                                                WorkoutDayStatusType.UNLOGGED -> "Unlogged — needs status (Done / Missed / Backfill)"
                                                 WorkoutDayStatusType.MISSED -> "Missed (0/${selectedDayStatus.totalSetsCount} sets)"
                                                 WorkoutDayStatusType.REST_DAY -> "Rest & Mobility"
                                                 WorkoutDayStatusType.TODAY_PENDING -> "Scheduled today (0/${selectedDayStatus.totalSetsCount})"
@@ -626,7 +640,7 @@ fun ProgressScreen(
                             ) {
                                 Column {
                                     Text("Anatomical Muscle Map", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = OgLabel)
-                                    Text("Tap any muscle to view Suraj's V6.3 exercises", fontSize = 11.sp, color = OgLabelDim60)
+                                    Text("Tap any muscle to view Suraj's ${com.suraj.routine.data.AppVersion.VERSION_LABEL} exercises", fontSize = 11.sp, color = OgLabelDim60)
                                 }
                                 BodyMapLegend(accentColor = accent)
                             }
@@ -713,7 +727,7 @@ fun ProgressScreen(
                                 }
 
                                 if (hittingExercises.isEmpty()) {
-                                    Text("No direct V6.3 exercises target this secondary region.", fontSize = 12.sp, color = OgLabelDim60)
+                                    Text("No direct ${com.suraj.routine.data.AppVersion.VERSION_LABEL} exercises target this secondary region.", fontSize = 12.sp, color = OgLabelDim60)
                                 } else {
                                     hittingExercises.forEach { match ->
                                         val role = if (match.isPrimary) "Primary" else "Secondary"
@@ -1130,16 +1144,23 @@ fun ProgressScreen(
                                 }
                             }
 
-                            // Section 6 Gate-Rule Decision Banner
+                            // Section 6 & 9.6 Recomposition Decision Banner
+                            val recomp = remember(weighIns) { com.suraj.routine.data.PlanEngine.evaluateRecompDecision(weighIns) }
+                            val recompCol = when (recomp.status) {
+                                "trim" -> OgOrange
+                                "add_carbs" -> OgBlue
+                                "on_track" -> OgGreen
+                                else -> OgLime
+                            }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = gateColor.copy(alpha = 0.14f),
-                                border = BorderStroke(1.dp, gateColor.copy(alpha = 0.45f)),
+                                color = recompCol.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, recompCol.copy(alpha = 0.45f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(gateStatus.bannerTitle, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = gateColor)
-                                    Text(gateStatus.bannerMessage, fontSize = 11.sp, color = OgLabel)
+                                    Text("RECOMP: ${recomp.title}", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = recompCol)
+                                    Text(recomp.advice, fontSize = 11.sp, color = OgLabel)
                                 }
                             }
 
@@ -1270,7 +1291,7 @@ fun ProgressScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("V6.3 Ab & Waist Priority", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = OgLabel)
+                                    Text("${com.suraj.routine.data.AppVersion.VERSION_LABEL} Ab & Waist Priority", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = OgLabel)
                                     Surface(shape = CircleShape, color = OgLime.copy(alpha = 0.16f)) {
                                         Text("${progress.absSummary.totalSetsPerWeek} sets/wk", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OgLime, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                                     }
@@ -1342,7 +1363,7 @@ fun ProgressScreen(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Icon(Icons.Rounded.Archive, null, tint = OgOrange, modifier = Modifier.size(18.dp))
-                                        Text("V6.3 Change Log & Archived (${database.archivedExercises.size})", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = OgLabel)
+                                        Text("V6.4 Change Log & Archived (${database.archivedExercises.size})", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = OgLabel)
                                     }
                                     Text(if (showArchivedExercises) "Hide" else "Show", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OgLime)
                                 }

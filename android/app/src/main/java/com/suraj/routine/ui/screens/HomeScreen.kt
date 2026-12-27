@@ -76,7 +76,9 @@ fun HomeScreen(
     onOpenPlan: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenHub: (String) -> Unit,
-    onOpenWarmup: (String) -> Unit
+    onOpenWarmup: (String) -> Unit,
+    onOpenChecklistWater: (Boolean) -> Unit = {},
+    onOpenMakeup: () -> Unit = {}
 ) {
     val selectedDate by repository.selectedDate.collectAsState()
     val completedSets by repository.completedSets.collectAsState()
@@ -84,6 +86,10 @@ fun HomeScreen(
     val mobilityDone by repository.mobilityCompleted.collectAsState()
     val appSettings by repository.appSettings.collectAsState()
     val dailyHabits by repository.dailyHabits.collectAsState()
+    val waterEntries by repository.waterEntries.collectAsState()
+    val waterTotalMl = remember(waterEntries, selectedDate) { repository.getWaterTotalForDate(selectedDate) }
+    val unloggedDates = remember(completedSets) { repository.getRecentUnloggedDates(14) }
+    val nearestMeasured = remember { repository.getNearestMeasuredProgress(LocalDate.now()) }
 
     var snowSwirlCount by remember { mutableIntStateOf(0) }
     val today = remember { LocalDate.now() }
@@ -528,8 +534,8 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        // Protein 130g quick tracker
-                        val proteinPct = (proteinGrams.toFloat() / 130f).coerceIn(0f, 1f)
+                        // Protein 140g quick tracker (Fix List #10)
+                        val proteinPct = (proteinGrams.toFloat() / 140f).coerceIn(0f, 1f)
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -549,7 +555,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Restaurant,
                                         contentDescription = null,
-                                        tint = if (proteinGrams >= 130) OgGreen else OgLime,
+                                        tint = if (proteinGrams >= 140) OgGreen else OgLime,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
@@ -560,10 +566,10 @@ fun HomeScreen(
                                     )
                                 }
                                 Text(
-                                    text = "$proteinGrams / 130g",
+                                    text = "$proteinGrams / 140g",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (proteinGrams >= 130) OgGreen else OgLime
+                                    color = if (proteinGrams >= 140) OgGreen else OgLime
                                 )
                             }
 
@@ -579,7 +585,7 @@ fun HomeScreen(
                                         .fillMaxWidth(proteinPct)
                                         .height(6.dp)
                                         .clip(CircleShape)
-                                        .background(if (proteinGrams >= 130) OgGreen else OgLime)
+                                        .background(if (proteinGrams >= 140) OgGreen else OgLime)
                                 )
                             }
 
@@ -676,14 +682,14 @@ fun HomeScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = "V6.3 Guide (RIR, Tempo & Deload)",
+                                        text = "V6.4 Guide (RIR, Tempo & Deload)",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = OgLabel
                                     )
                                     Text(
-                                        text = "Effective Dec 14 • Day ${aggStats.tillDateDayNumber} (~${aggStats.tillDateOverallPercent}%)",
-                                        fontSize = 12.sp,
+                                        text = "Day ${aggStats.tillDateDayNumber} (~${aggStats.tillDateOverallPercent}% est. • was ${nearestMeasured.second}% on ${nearestMeasured.first})",
+                                        fontSize = 11.sp,
                                         color = OgLabelDim60
                                     )
                                 }
@@ -698,6 +704,67 @@ fun HomeScreen(
                     }
                 }
             }
+            }
+
+            // 5B. UNLOGGED DAYS BANNER + WATER QUICK CARD + CHECKLIST/MAKE-UP SHORTCUTS
+            if (unloggedDates.isNotEmpty()) {
+                item {
+                    val firstUnlogged = unloggedDates.first()
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = OgOrange.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, OgOrange.copy(alpha = 0.5f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                "${unloggedDates.size} past day(s) need a status (next: $firstUnlogged)",
+                                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = OgOrange
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(shape = CircleShape, color = OgGreen, modifier = Modifier.clip(CircleShape).clickable { repository.markDayManualStatus(firstUnlogged, "done") }) {
+                                    Text("Mark Done", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = LimeOnAccent, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                }
+                                Surface(shape = CircleShape, color = OgRed.copy(alpha = 0.25f), modifier = Modifier.clip(CircleShape).clickable { repository.markDayManualStatus(firstUnlogged, "missed"); onOpenMakeup() }) {
+                                    Text("Missed → Make-Up", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OgRed, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                }
+                                Surface(shape = CircleShape, color = OgSurface2, modifier = Modifier.clip(CircleShape).clickable { onStartWorkout(firstUnlogged, repository.getDayKeyForDate(firstUnlogged)) }) {
+                                    Text("Backfill", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OgLabel, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                val wPct = (waterTotalMl.toFloat() / appSettings.waterTargetMl.toFloat().coerceAtLeast(1f)).coerceIn(0f, 1f)
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = OgSurface,
+                    border = BorderStroke(1.dp, OgRaisedLine),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { onOpenChecklistWater(false) }
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Water • Checklist • Walk Timer", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = OgLabel)
+                            Text(
+                                "${"%.2f".format(waterTotalMl / 1000.0)} / ${"%.2f".format(appSettings.waterTargetMl / 1000.0)} L",
+                                fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                                color = if (waterTotalMl >= appSettings.waterTargetMl) OgGreen else OgBlue
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(OgSurface2)) {
+                            Box(modifier = Modifier.fillMaxWidth(wPct).height(6.dp).clip(CircleShape).background(if (waterTotalMl >= appSettings.waterTargetMl) OgGreen else OgBlue))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            QuickAddProteinChip("+250 ml") { repository.addWaterEntry(250, selectedDate) }
+                            QuickAddProteinChip("+500 ml") { repository.addWaterEntry(500, selectedDate) }
+                            QuickAddProteinChip("Undo") { repository.undoLastWater(selectedDate) }
+                            QuickAddProteinChip("Checklist >") { onOpenChecklistWater(false) }
+                        }
+                    }
+                }
             }
 
             // 6. E5 Daily Mini-Cut Habits Checklist (Compact 1-screen card + weekly %)
@@ -766,7 +833,7 @@ fun HomeScreen(
                             HabitRow("5 Whole Eggs", dailyHabits.eggs5) { repository.updateDailyHabits(selectedDate) { it.copy(eggs5 = !it.eggs5) } }
                             HabitRow("38g Soya Chunks", dailyHabits.soya38g) { repository.updateDailyHabits(selectedDate) { it.copy(soya38g = !it.soya38g) } }
                             HabitRow("Milk (250–500ml)", dailyHabits.milk) { repository.updateDailyHabits(selectedDate) { it.copy(milk = !it.milk) } }
-                            HabitRow("Protein Target Met ($proteinGrams g / 130g+)", dailyHabits.proteinMet || proteinGrams >= 130) {
+                            HabitRow("Protein Target Met ($proteinGrams g / 140g)", dailyHabits.proteinMet || proteinGrams >= 140) {
                                 repository.updateDailyHabits(selectedDate) { it.copy(proteinMet = !it.proteinMet, proteinLoggedG = proteinGrams) }
                             }
                             HabitRow("Water 3–4L", dailyHabits.water3to4L) { repository.updateDailyHabits(selectedDate) { it.copy(water3to4L = !it.water3to4L) } }

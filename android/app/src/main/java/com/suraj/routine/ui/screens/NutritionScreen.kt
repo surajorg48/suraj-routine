@@ -87,14 +87,14 @@ fun NutritionScreen(
         }
     }
 
-    val targetGrams = 130f
+    val targetGrams = com.suraj.routine.data.AppVersion.DEFAULT_PROTEIN_TARGET_G.toFloat()
     val progress = (currentProtein / targetGrams).coerceIn(0f, 1f)
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "proteinProgress"
     )
-    val hitTarget = currentProtein >= 130
+    val hitTarget = currentProtein >= com.suraj.routine.data.AppVersion.DEFAULT_PROTEIN_TARGET_G
 
     LazyColumn(
         modifier = Modifier
@@ -118,10 +118,10 @@ fun NutritionScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("DAILY PROTEIN • V6.3 MINI-CUT", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = accent)
+                            Text("DAILY PROTEIN • ${com.suraj.routine.data.AppVersion.VERSION_LABEL} RECOMP", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = accent)
                             Text("Today's Intake", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = OgLabel)
                             Text(
-                                text = if (hitTarget) "Daily target reached ✓" else "${(130 - currentProtein).coerceAtLeast(0)}g remaining to 130g",
+                                text = if (hitTarget) "Daily target reached ✓ (range 135–145 g)" else "${(140 - currentProtein).coerceAtLeast(0)}g remaining to 140g (135–145g)",
                                 fontSize = 12.sp,
                                 color = if (hitTarget) OgGreen else OgLabelDim60
                             )
@@ -134,7 +134,7 @@ fun NutritionScreen(
                                 color = if (hitTarget) OgGreen else accent
                             )
                             Text(
-                                text = " / 130g",
+                                text = " / 140g",
                                 fontSize = 13.sp,
                                 color = OgLabelDim60,
                                 modifier = Modifier.padding(bottom = 5.dp)
@@ -284,7 +284,7 @@ fun NutritionScreen(
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Daily Meal Plan (${nutrition?.mealPlanTotal ?: "130g Protein"})",
+                text = "Daily Meal Plan (${nutrition?.mealPlanTotal ?: "140g Protein (135–145g)"})",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = OgLabel
             )

@@ -86,23 +86,23 @@ object MuscleEngine {
         "tibialis" to "Shins"
     )
 
-    // Balanced target weekly working sets aligned with Suraj's V6.2 program
+    // Balanced target weekly working sets aligned with Suraj's V6.4 program
     val WEEKLY_TARGETS = mapOf(
         "chest" to (12f to 22f),
         "lats" to (12f to 20f),
         "upper-back" to (8f to 16f),
         "front-delts" to (6f to 14f),
-        "side-delts" to (10f to 16f),
-        "rear-delts" to (8f to 16f),
+        "side-delts" to (12f to 16f),
+        "rear-delts" to (10f to 14f),
         "biceps" to (10f to 16f),
         "triceps" to (10f to 16f),
         "forearm" to (4f to 10f),
-        "abs" to (18f to 33f),
+        "abs" to (20f to 33f),
         "obliques" to (6f to 12f),
         "quadriceps" to (8f to 14f),
         "hamstring" to (8f to 14f),
         "gluteal" to (6f to 12f),
-        "calves" to (6f to 12f),
+        "calves" to (5f to 12f),
         "trapezius" to (4f to 10f)
     )
 
@@ -198,6 +198,9 @@ object MuscleEngine {
             n.contains("shoulder press") -> {
                 add("front-delts", 1.0f); add("side-delts", 0.7f); add("triceps", 0.4f)
             }
+            n.contains("close grip bench") -> {
+                add("triceps", 1.0f); add("chest", 0.5f); add("front-delts", 0.4f)
+            }
             n.contains("skull crusher") || n.contains("tricep") -> {
                 add("triceps", 1.0f)
             }
@@ -220,7 +223,7 @@ object MuscleEngine {
                 add("trapezius", 1.0f); add("forearm", 0.3f)
             }
             n.contains("heel tap") -> {
-                add("obliques", 1.0f); add("abs", 0.4f)
+                add("abs", 1.0f); add("obliques", 1.0f)
             }
             n.contains("cable crunch") || n.contains("weighted crunch") -> {
                 add("abs", 1.0f)
@@ -277,16 +280,12 @@ object MuscleEngine {
                 ex.workingSets.count { s -> completedKeys.contains("${day.id}_${ex.id}_${s.set}") }
             }
             if (activeSets > 0) {
+                // V6.4 Fix List #9: count whole sets for primary muscles (factor >= 1.0) so planned vs done match exact integer counts
                 musclesForExercise(ex).forEach { (slug, factor) ->
-                    load[slug] = (load[slug] ?: 0f) + (activeSets * factor)
+                    if (factor >= 1.0f) {
+                        load[slug] = (load[slug] ?: 0f) + activeSets.toFloat()
+                    }
                 }
-            }
-        }
-        if (completedKeys == null && onlyExerciseId == null && day.finisher != null) {
-            // Finisher on Monday is Cable Face Pull 2 x 12
-            if (day.finisher.name.contains("Face Pull", ignoreCase = true)) {
-                load["rear-delts"] = (load["rear-delts"] ?: 0f) + 2f
-                load["upper-back"] = (load["upper-back"] ?: 0f) + 0.8f
             }
         }
         return load
@@ -323,7 +322,7 @@ object MuscleEngine {
     }
 
     /**
-     * Converts V6.2 physique audit percentages to heatmap levels (0..4) for each muscle slug.
+     * Converts V6.4 physique audit percentages to heatmap levels (0..4) for each muscle slug.
      */
     fun auditLoadMap(progress: ProgressData?): Map<String, Float> {
         val m = mutableMapOf<String, Float>()

@@ -100,7 +100,7 @@ object AppIconManager {
             }
             val shortcut = ShortcutInfoCompat.Builder(context, "suraj_custom_photo_icon_${System.currentTimeMillis()}")
                 .setShortLabel("Suraj Routine")
-                .setLongLabel("Suraj Routine V6.2")
+                .setLongLabel("Suraj Routine ${com.suraj.routine.data.AppVersion.VERSION_LABEL}")
                 .setIcon(IconCompat.createWithBitmap(rounded))
                 .setIntent(launchIntent)
                 .build()

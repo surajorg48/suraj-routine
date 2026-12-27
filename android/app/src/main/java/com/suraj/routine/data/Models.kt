@@ -4,8 +4,11 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class RoutineDatabase(
-    val programVersion: String = "6.3",
-    val effectiveDate: String = "2026-12-14",
+    val programVersion: String = AppVersion.VERSION_NAME,
+    val effectiveDate: String = AppVersion.EFFECTIVE_DATE,
+    val deloadAnchor: String = AppVersion.DEFAULT_DELOAD_ANCHOR,
+    val checkInDates: List<String> = emptyList(),
+    val saturdayLegAddon: SaturdayLegAddon? = null,
     val athlete: AthleteInfo? = null,
     val terminology: List<TerminologyItem> = emptyList(),
     val preWorkout: PreWorkoutInfo? = null,
@@ -19,6 +22,24 @@ data class RoutineDatabase(
     val mobility: MobilityInfo? = null,
     val archivedExercises: List<ArchivedExerciseItem> = emptyList(),
     val changeLog: List<ChangeLogGroup> = emptyList()
+)
+
+@Serializable
+data class SaturdayLegAddon(
+    val title: String = "Optional Saturday Leg Add-on",
+    val extraMinutes: Int = 14,
+    val note: String = "",
+    val exercises: List<WorkoutExercise> = emptyList()
+)
+
+@Serializable
+data class HeavyPhaseOverride(
+    val setsReps: String = "",
+    val defaultWeight: String = "",
+    val defaultReps: String = "",
+    val rir: String = "",
+    val restSeconds: Int = 180,
+    val rest: String = "3 min"
 )
 
 @Serializable
@@ -220,6 +241,11 @@ data class WorkoutExercise(
     val rest: String = "",
     val restSeconds: Int = 90,
     val rir: String = "",
+    val priority: String = "P2",
+    val muscleGroups: List<String> = emptyList(),
+    val compatibleSlots: List<String> = emptyList(),
+    val heavyPhase: HeavyPhaseOverride? = null,
+    val preWorkRestHint: String = "",
     val warmupSets: List<String> = emptyList(),
     val warmupTimers: List<WarmupTimerItem> = emptyList(),
     val workingSets: List<WorkingSet> = emptyList(),

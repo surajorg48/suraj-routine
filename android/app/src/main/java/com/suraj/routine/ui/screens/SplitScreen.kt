@@ -89,7 +89,7 @@ fun SplitScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "6-DAY SPLIT • V6.3",
+                            text = "6-DAY SPLIT • ${com.suraj.routine.data.AppVersion.VERSION_LABEL}",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = OgLime
@@ -169,7 +169,7 @@ fun SplitScreen(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = OgLabel,
-                                    maxLines = 1
+                                    maxLines = 2
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Row(

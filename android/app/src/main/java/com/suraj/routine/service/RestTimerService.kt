@@ -365,7 +365,7 @@ class RestTimerService : Service() {
         val notification = NotificationCompat.Builder(this, SurajRoutineApp.COMPLETION_CHANNEL_ID)
             .setContentTitle("Rest Complete — Time to Lift")
             .setContentText("Next set of $exerciseName is ready.")
-            .setSubText("SURAJ V6.3")
+            .setSubText("SURAJ ${com.suraj.routine.data.AppVersion.VERSION_LABEL}")
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setColor(0xFFA3E635.toInt())
             .setCategory(NotificationCompat.CATEGORY_ALARM)

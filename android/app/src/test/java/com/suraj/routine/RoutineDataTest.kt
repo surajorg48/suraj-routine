@@ -40,7 +40,9 @@ class RoutineDataTest {
         assertNotNull("Mobility baseBlock should not be null", db.mobility?.baseBlock)
         assertEquals(5, db.mobility?.baseBlock?.exercises?.size)
 
-        assertEquals("6.3", db.programVersion)
+        assertEquals("6.4", db.programVersion)
+        assertEquals("2026-12-21", db.deloadAnchor)
+        assertTrue("Saturday should have new Cable Lateral Raise (V6.4)", db.days.find { it.id == "saturday" }!!.exercises.any { it.id == "ex_sat_cable_lat" })
         assertTrue("Archived exercises should exist", db.archivedExercises.size >= 3)
         assertNotNull("Progress should not be null", db.progress)
         assertEquals(50, db.progress!!.overallPercent)

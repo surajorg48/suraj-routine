@@ -124,13 +124,35 @@ fun WorkoutScreen(
 
     var showWeightSettingsDialog by remember { mutableStateOf(false) }
     var showExitSummaryDialog by remember { mutableStateOf(false) }
+    var showShareCardDialog by remember { mutableStateOf(false) }
     var activeTempoExercise by remember { mutableStateOf<WorkoutExercise?>(null) }
     var lastExitSummary by remember { mutableStateOf<RoutineRepository.GymSessionTime?>(null) }
     var weightStepDelta by remember(appSettings.defaultWeightStep) { mutableFloatStateOf(appSettings.defaultWeightStep) }
     var focusedExerciseIndex by remember(selectedDay) { mutableIntStateOf(0) }
     var showAllExercises by remember(appSettings.defaultListView) { mutableStateOf(appSettings.defaultListView) }
+    var shortOnTimeOnly by remember(appSettings.shortOnTimeMode) { mutableStateOf(appSettings.shortOnTimeMode) }
     val coroutineScope = rememberCoroutineScope()
-    val deloadState = remember(selectedDate, appSettings.forceDeloadMode) { repository.getDeloadState(selectedDate) }
+
+    // Fix List #6: derive weekday-matched banner date so previewing Monday while today is Wednesday shows Monday's banner & deload!
+    val bannerDate = remember(selectedDate, selectedDay) {
+        val targetDow = when (selectedDay.lowercase()) {
+            "monday" -> java.time.DayOfWeek.MONDAY
+            "tuesday" -> java.time.DayOfWeek.TUESDAY
+            "wednesday" -> java.time.DayOfWeek.WEDNESDAY
+            "thursday" -> java.time.DayOfWeek.THURSDAY
+            "friday" -> java.time.DayOfWeek.FRIDAY
+            "saturday" -> java.time.DayOfWeek.SATURDAY
+            "sunday" -> java.time.DayOfWeek.SUNDAY
+            else -> selectedDate.dayOfWeek
+        }
+        selectedDate.with(targetDow)
+    }
+    val deloadState = remember(bannerDate, appSettings.forceDeloadMode, appSettings.deloadAnchor) {
+        repository.getDeloadState(bannerDate)
+    }
+    val phaseHere = remember(bannerDate, deloadState.isDeloadActive) {
+        com.suraj.routine.data.PlanEngine.getPhaseForDate(bannerDate, deloadState.isDeloadActive)
+    }
 
     val daysOrder = listOf(
         "monday" to "Mo",
@@ -396,7 +418,7 @@ fun WorkoutScreen(
                             color = OgOrange
                         )
                         Text(
-                            text = "Working weights auto-reduced 40% to let CNS & joints recover. Same sets & reps. Skip pre-workout.",
+                            text = "Weights −40%, warm-ups scaled, isolation ≥3 sets −1, RIR 4+, pull-ups reps −40%. Skip pre-workout.",
                             fontSize = 11.sp,
                             color = OgLabelDim60
                         )
@@ -405,11 +427,29 @@ fun WorkoutScreen(
             }
         }
 
-        // Pre-workout rule reminder pill (including skip every 4th week & Wednesday no-pre-workout)
+        // Phase 3 Heavy badge (Dec 28 - Jan 31)
+        if (!deloadState.isDeloadActive && phaseHere == com.suraj.routine.data.PlanEngine.TrainingPhase.HEAVY && selectedDay != "sunday") {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = OgLime.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, OgLime.copy(alpha = 0.4f)),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = "${com.suraj.routine.data.PlanEngine.getPhaseLabel(phaseHere)} • Main compounds 4×6 @ RIR 1–2, 3 min rest",
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OgLime,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                    )
+                }
+            }
+        }
+
+        // Pre-workout rule reminder pill strictly evaluated from bannerDate (Fix List #6)
         if (selectedDay != "sunday" && workout != null) {
             item {
-                val preStatus = remember(selectedDate, workout, appSettings.notifGymTime, appSettings.forceDeloadMode) {
-                    repository.getPreWorkoutStatus(selectedDate, workout)
+                val preStatus = remember(bannerDate, workout, appSettings.notifGymTime, appSettings.forceDeloadMode, appSettings.deloadAnchor) {
+                    repository.getPreWorkoutStatus(bannerDate, workout)
                 }
                 val bannerColor = if (preStatus.shouldTake) OgLime else OgBlue
                 Surface(
@@ -786,6 +826,8 @@ fun WorkoutScreen(
                         val result = repository.recordGymOutTime(selectedDate)
                         lastExitSummary = result
                         TimerManager.dismissWorkoutCardNotification(context)
+                        com.suraj.routine.service.ReminderScheduler.cancelAutoEndCheck(context)
+                        repository.createAutoLocalBackup("post-workout")
                         showExitSummaryDialog = true
                     }
                 )
@@ -805,12 +847,47 @@ fun WorkoutScreen(
     }
 
     if (showExitSummaryDialog && lastExitSummary != null) {
-        WorkoutExitSummaryDialog(
-            summary = lastExitSummary!!,
-            completedSets = doneSets,
-            totalSets = totalSets,
+        val prsHit = remember(selectedDate, doneSets) { repository.detectPrsForDate(selectedDate) }
+        val isAuto = remember(selectedDate) { repository.getSessionEndReason(selectedDate) == "auto_inactivity" }
+        com.suraj.routine.ui.components.WorkoutCompleteDialog(
+            repository = repository,
+            date = selectedDate,
+            workoutTitle = workout?.sessionName ?: workout?.title ?: selectedDay,
+            durationMin = lastExitSummary?.totalMinutes ?: 0,
             volumeKg = sessionVolumeKg,
+            setsDone = doneSets,
+            endTime = lastExitSummary?.outTime,
+            isAutoEnded = isAuto,
+            prsHit = prsHit,
+            onReopen = {
+                repository.reopenWorkoutSession(selectedDate)
+                showExitSummaryDialog = false
+            },
+            onShare = {
+                showExitSummaryDialog = false
+                showShareCardDialog = true
+            },
             onDismiss = { showExitSummaryDialog = false }
+        )
+    }
+
+    if (showShareCardDialog) {
+        val prsHit = remember(selectedDate, doneSets) { repository.detectPrsForDate(selectedDate) }
+        val liftLines = remember(workout, completedSets) {
+            workout?.exercises?.mapNotNull { ex ->
+                val doneWs = ex.workingSets.filter { completedSets.contains("${workout.id}_${ex.id}_${it.set}") }
+                if (doneWs.isEmpty()) null else "${ex.name.substringBefore(" (")}: ${doneWs.size}/${ex.workingSets.size} sets"
+            } ?: emptyList()
+        }
+        com.suraj.routine.ui.components.ShareWorkoutCardDialog(
+            workoutTitle = workout?.sessionName ?: workout?.title ?: selectedDay,
+            date = selectedDate,
+            durationMin = lastExitSummary?.totalMinutes ?: gymSessionTime.totalMinutes ?: 0,
+            volumeKg = sessionVolumeKg,
+            setsDone = doneSets,
+            prsHit = prsHit,
+            liftLines = liftLines,
+            onDismiss = { showShareCardDialog = false }
         )
     }
 
@@ -1115,53 +1192,93 @@ fun OpenGymExerciseCard(
                     }
                 }
 
-                // Section 11 Warm-Up Sets with dedicated Rest Timer buttons
-                if (exercise.warmupTimers.isNotEmpty()) {
+                // Section 6.2 Deload Pull-up / Chin-up advice
+                if (isDeloadActive && com.suraj.routine.data.PlanEngine.isPullupOrChinup(exercise)) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = OgOrange.copy(alpha = 0.14f),
+                        border = BorderStroke(0.8.dp, OgOrange.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = com.suraj.routine.data.PlanEngine.deloadPullupInstruction(appSettings.pullupDeloadMethod),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = OgOrange,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+
+                // Section 11 & 6.2 Clean Warm-Up Rows (one clean row per set, no duplicate "(90s) (90s)" — Fix List #7)
+                val effectiveBaseW = exercise.workingSets.firstOrNull()?.defaultWeight?.let {
+                    repository.getEffectiveDefaultWeight(selectedDate, it).filter { ch -> ch.isDigit() || ch == '.' }.toDoubleOrNull()
+                } ?: 0.0
+                val displayWarmups = remember(exercise.id, isDeloadActive, effectiveBaseW) {
+                    if (isDeloadActive && effectiveBaseW > 0.0) {
+                        com.suraj.routine.data.PlanEngine.scaleWarmupSets(
+                            workingWeightKg = effectiveBaseW,
+                            isBarbell = com.suraj.routine.data.PlanEngine.isBarbellExercise(exercise),
+                            isDumbbell = com.suraj.routine.data.PlanEngine.isDumbbellExercise(exercise),
+                            isCompound = !com.suraj.routine.data.PlanEngine.isIsolationExercise(exercise)
+                        )
+                    } else {
+                        exercise.warmupTimers
+                    }
+                }
+
+                if (displayWarmups.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "WARM-UP SETS (Tap to start warm-up rest timer)",
+                            text = if (isDeloadActive) "DELOAD WARM-UP SETS (scaled to ${com.suraj.routine.data.PlanEngine.formatWeight(effectiveBaseW)} kg)" else "WARM-UP SETS",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = OgLabelDim60
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            exercise.warmupTimers.forEach { wu ->
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = OgSurface2,
-                                    border = BorderStroke(0.8.dp, OgRaisedLine),
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .clickable {
-                                            onStartCustomTimer(wu.restSeconds, "${exercise.name} • ${wu.label}")
-                                        }
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(Icons.Rounded.Timer, null, tint = OgBlue, modifier = Modifier.size(12.dp))
-                                        Text(
-                                            text = "${wu.label} (${wu.restSeconds}s)",
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = OgLabel
-                                        )
+                        displayWarmups.forEachIndexed { wIdx, wu ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(OgSurface2)
+                                    .clickable {
+                                        onStartCustomTimer(wu.restSeconds, "${exercise.name} • W${wIdx + 1}")
                                     }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "W${wIdx + 1} · ${wu.label}",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = OgLabel
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(Icons.Rounded.Timer, null, tint = OgBlue, modifier = Modifier.size(12.dp))
+                                    Text("rest ${wu.restSeconds} s", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = OgBlue)
                                 }
                             }
                         }
+                        if (exercise.preWorkRestHint.isNotBlank()) {
+                            Text(exercise.preWorkRestHint, fontSize = 10.sp, color = OgLabelDim60)
+                        }
                     }
-                } else if (exercise.warmupSets.isNotEmpty()) {
-                    Text(
-                        text = "Warm-up: ${exercise.warmupSets.joinToString("  |  ")}",
-                        fontSize = 11.sp,
-                        color = OgLabelDim60
-                    )
+                }
+
+                // Barbell Plate Math helper (OpenGym port — Section 8.4)
+                if (com.suraj.routine.data.PlanEngine.isBarbellExercise(exercise) && effectiveBaseW > 20.0) {
+                    val platesList = remember(appSettings.barbellPlatesCsv) {
+                        appSettings.barbellPlatesCsv.split(",").mapNotNull { it.trim().toDoubleOrNull() }
+                    }
+                    val perSide = com.suraj.routine.data.PlanEngine.calculatePlatesPerSide(effectiveBaseW, 20.0, platesList)
+                    if (perSide.isNotEmpty()) {
+                        Text(
+                            text = "Plates/side (20 kg bar): ${perSide.joinToString(" + ") { com.suraj.routine.data.PlanEngine.formatWeight(it) }} kg",
+                            fontSize = 10.sp,
+                            color = OgBlue
+                        )
+                    }
                 }
             }
 
@@ -1379,6 +1496,11 @@ fun OpenGymExerciseCard(
                                     )
                                     val wasDone = repository.isSetCompleted(selectedDate, dayId, exercise.id, workingSet.set)
                                     repository.toggleSetCompletion(selectedDate, dayId, exercise.id, workingSet.set)
+                                    repository.recordWorkoutActivity(selectedDate, exercise.restSeconds)
+                                    com.suraj.routine.service.ReminderScheduler.scheduleAutoEndCheck(
+                                        context,
+                                        System.currentTimeMillis() + appSettings.autoEndThresholdMin.coerceIn(15, 180) * 60_000L
+                                    )
                                     if (!wasDone) {
                                         if (appSettings.autoStartRest) {
                                             onStartRestTimer()

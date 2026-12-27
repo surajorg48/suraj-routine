@@ -50,7 +50,7 @@ import com.suraj.routine.ui.theme.TextPrimary
 @Composable
 fun AppHeader(
     title: String = "Summary",
-    subtitle: String = "Suraj V6.3 • Effective Dec 14",
+    subtitle: String = "Suraj ${com.suraj.routine.data.AppVersion.VERSION_LABEL} • Recomp",
     useCustomPhotoBadge: Boolean = false,
     onOpenGuide: () -> Unit,
     onQuickToday: () -> Unit,
@@ -125,7 +125,7 @@ fun AppHeader(
                             color = SlateContainer
                         ) {
                             Text(
-                                text = "V6.3",
+                                text = com.suraj.routine.data.AppVersion.VERSION_LABEL,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = activeAccent,

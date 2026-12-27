@@ -102,9 +102,25 @@
             </intent-filter>
         </activity-alias>
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Foreground Service for Background Rest Timer -->
         <service
             android:name=".service.RestTimerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Foreground Service for 20-min Night Walk Countdown Timer (Section 4) -->
+        <service
+            android:name=".service.WalkTimerService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
@@ -126,6 +142,9 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="com.suraj.routine.DAILY_REMINDER_ALARM" />
+                <action android:name="com.suraj.routine.AUTO_END_WORKOUT_CHECK" />
+                <action android:name="com.suraj.routine.ACTION_LOG_WATER_250" />
+                <action android:name="com.suraj.routine.ACTION_LOG_WATER_500" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />

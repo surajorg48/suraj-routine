@@ -4,13 +4,13 @@
     "title": "6-Month Aesthetic Transformation Program",
     "age": 25,
     "height": "5'8\"",
-    "weight": "65-67 kg",
-    "status": "Natural Athlete • Mini-Cut Phase 1 (Dec 14 - Feb 14)",
+    "weight": "65.65 kg",
+    "status": "Natural Athlete • Recomposition V6.4 (Phase 3 Heavy Dec 28 – Jan 31)",
     "standard": "Men's Physique Standard",
     "split": "6 Days / Week (Push / Pull / Legs / Push / Pull / Arms)",
-    "duration": "Started Jun 22, 2026 • Milestone Feb 14, 2027 (63-66%) • Full Apr-May 2027",
-    "version": "Version 6.3 (Effective Dec 14, 2026)",
-    "date": "December 14, 2026",
+    "duration": "Started Jun 22, 2026 • Check-ins Jan 10 / Feb 14 (63–66%) / Mar 14 • Full Apr–May 2027",
+    "version": "Version 6.4 (Recomp + Heavy Phase)",
+    "date": "December 28, 2026",
     "theme": {
       "primary": "#F4510B",
       "secondary": "#263137",
@@ -227,24 +227,28 @@
     }
   },
   "deload": {
-    "title": "Deload Protocol (Every 6th Week)",
-    "description": "Deload weeks run every 6th week from Jun 22 (Weeks 6, 12, 18, 24, 30 [Jan 11–17, 2027], 36). All weights −40%, same sets & reps, NO pre-workout. Keep abs, diet, and night walk.",
+    "title": "Deload Protocol (5 Training Weeks + 1 Deload)",
+    "description": "Re-anchored to Mon Dec 21 – Sun Dec 27, 2026 (completed). Next deload weeks: Feb 1–7, 2027, Mar 15–21, 2027, Apr 26–May 2, 2027. Working weights −40% (rounded 2.5 kg), warm-ups scaled 50%/70%/85% of deloaded weight, isolation ≥3 sets minus 1 set, RIR 4+, pull-ups/chin-ups reps −40%.",
     "schedule": [
       {
-        "period": "Phase 1: Dec 14 – Jan 10 (Wks 26–29)",
-        "action": "Mini-cut starts (2→1 roti dinner, no peanuts, night walk). Photo check-in Sun Jan 10."
+        "period": "DELOAD (Completed): Dec 21–27, 2026",
+        "action": "Deload completed. Re-anchored schedule starts here."
       },
       {
-        "period": "Week 30 — DELOAD (Jan 11–17, 2027)",
-        "action": "All weights −40%. Same sets, same reps. Skip pre-workout. Keep abs & night walk."
+        "period": "Phase 3 (Heavy): Dec 28 – Jan 31, 2027",
+        "action": "Main compounds 4×6 @ RIR 1–2, 3 min rest (+5% vs 8-rep weight). Check-in Sun Jan 10."
       },
       {
-        "period": "Phase 2: Jan 18 – Feb 14 (Wks 31–34)",
-        "action": "Resume full overload. Apply Gate Rule if 2-wk avg weight & waist stall. Check-in Sun Feb 14."
+        "period": "DELOAD: Feb 1–7, 2027",
+        "action": "Weights −40%, warm-ups scaled from deload weight, RIR 4+, no pre-workout."
       },
       {
-        "period": "Week 36 — DELOAD (Feb 22–28, 2027)",
-        "action": "Repeat every 6th week −40% protocol."
+        "period": "Phase 4 (Volume): Feb 8 – Mar 14, 2027",
+        "action": "Compounds return to 4×8–10 with new strength base. Check-ins Sun Feb 14 & Sun Mar 14."
+      },
+      {
+        "period": "DELOAD: Mar 15–21, 2027",
+        "action": "Repeat 5-on / 1-deload protocol. Next: Apr 26 – May 2, 2027."
       }
     ],
     "earlyWarningSigns": [
@@ -255,8 +259,8 @@
     ]
   },
   "nutrition": {
-    "dailyTarget": "130–140g protein / day • 5 eggs, 38g soya chunks, milk, 3–4L water • Mini-cut 0.25–0.3 kg/wk",
-    "bellyFatPhilosophy": "Mini-cut (Dec 14 – Feb 14): 1 roti at dinner instead of 2, no non-protein evening snacks/peanuts, no food after 9 PM, 25–30 min post-dinner walk daily, weigh & measure waist Monday AM.",
+    "dailyTarget": "140g protein / day (range 135–145g) • 3.5L water • Recomposition",
+    "bellyFatPhilosophy": "Recomposition (roughly maintenance calories, not a bulk): hold ~65.5–67 kg while waist drops ~2–3 cm and lean tissue increases over ~12 weeks. Heavy days (Mon, Wed, Thu): 2 roti at dinner or +1 banana post-gym. Other training days (Tue, Fri, Sat): 1 roti + 1 banana. Sunday & deload: 1 roti, no extras.",
     "proteinSources": [
       {
         "food": "Soy Chunks / Nutrela",
@@ -345,29 +349,56 @@
         "protein": "8-10g"
       }
     ],
-    "mealPlanTotal": "130–140g protein / day • Kitchen closes 9:00 PM • Walk 25–30 min after dinner",
+    "mealPlanTotal": "~140g protein (135–145g) • 3.5L water • Kitchen closes 21:00 • Walk 20–30 min",
     "bellyFatRules": [
       {
-        "rule": "Dinner: 1 roti instead of 2 (keep dal, soya, sabzi)",
-        "reason": "Creates the mild deficit needed to reach 64–64.5 kg by Feb 14."
+        "rule": "Protein 140 g/day (135–145 g) + 3.5 L water",
+        "reason": "Preserves and builds lean tissue at maintenance calories."
       },
       {
-        "rule": "Zero non-protein snacks & peanuts + No food after 9 PM",
-        "reason": "Removes silent evening calories keeping belly fat locked on."
+        "rule": "Day-type carb cycling (no bulk surplus)",
+        "reason": "Extra roti/banana only on heavy/training days; Sunday & deload stay at 1 roti."
       },
       {
-        "rule": "Walk 25–30 min after dinner every night",
-        "reason": "Boosts daily expenditure & digestion cleanly without hurting recovery."
+        "rule": "No food after 21:00 + 20–30 min night walk",
+        "reason": "Controls waist & improves digestion and sleep quality."
       },
       {
-        "rule": "Never drop protein below 130g + Sleep 7.5h+",
-        "reason": "Protects hard-earned muscle during the mini-cut."
+        "rule": "Track waist + strength as primary metrics",
+        "reason": "Monday AM weight (0.05 kg) & waist; scale weight alone fluctuates."
       },
       {
-        "rule": "Gate Rule: Check 2-week avg weight & waist every Monday",
-        "reason": "If weight drop < 0.2 kg AND waist drop < 0.5 cm over 2 wks -> cut 150 kcal OR add 2×20m incline walks (Tue/Fri), never both."
+        "rule": "Recomp Decision Rules",
+        "reason": "Waist up ≥ 0.5 cm vs 2 wks ago → drop extra roti/banana for 2 wks. Weight down > 0.3 kg/wk & lift stalled → +1 roti on heavy days."
       }
-    ]
+    ],
+    "calorieCycling": {
+      "heavy": {
+        "days": [
+          "monday",
+          "wednesday",
+          "thursday"
+        ],
+        "label": "Heavy Day (Mon/Wed/Thu)",
+        "rule": "Dinner 2 roti OR add 1 banana post-gym."
+      },
+      "standard": {
+        "days": [
+          "tuesday",
+          "friday",
+          "saturday"
+        ],
+        "label": "Training Day (Tue/Fri/Sat)",
+        "rule": "Dinner 1 roti + 1 banana post-gym."
+      },
+      "restOrDeload": {
+        "days": [
+          "sunday"
+        ],
+        "label": "Sunday & Deload",
+        "rule": "Dinner 1 roti, no extras."
+      }
+    }
   },
   "monthlyProgression": [
     {
@@ -507,21 +538,38 @@
           "targetWeightKg": "37.5",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 20 kg × 12",
+              "label": "20 kg × 12",
               "restSeconds": 30
             },
             {
-              "label": "Warm-up 2: 27.5 kg × 6",
+              "label": "27.5 kg × 6",
               "restSeconds": 45
             },
             {
-              "label": "Warm-up 3: 32.5 kg × 3 (90s then 2m before work set)",
+              "label": "32.5 kg × 3",
               "restSeconds": 90
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 8 at RIR 2 → 40 kg"
+          "progressionRule": "All sets hit 8 at RIR 2 → 40 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "chest",
+            "upper-chest"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ],
+          "heavyPhase": {
+            "setsReps": "4 × 6",
+            "defaultWeight": "40",
+            "defaultReps": "6",
+            "rir": "1–2",
+            "restSeconds": 180,
+            "rest": "3 min"
+          },
+          "preWorkRestHint": "Then 2 min rest before first working set."
         },
         {
           "id": "ex_2",
@@ -583,7 +631,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → 22.5 kg"
+          "progressionRule": "All sets hit 10 → 22.5 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "chest",
+            "upper-chest"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         },
         {
           "id": "ex_mon_inc_fly",
@@ -643,7 +699,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +1 kg"
+          "progressionRule": "All sets clean → +1 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "chest",
+            "upper-chest"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         },
         {
           "id": "ex_mon_dec_press",
@@ -703,7 +767,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → +2 kg"
+          "progressionRule": "All sets hit 12 → +2 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "chest"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         },
         {
           "id": "ex_5",
@@ -767,13 +838,21 @@
           "targetWeightKg": "12.5",
           "warmupTimers": [
             {
-              "label": "Warm-up: 5 kg (40%) × 12 (30s then 60s before work set)",
+              "label": "5 kg × 12",
               "restSeconds": 30
             }
           ],
           "dropSetNote": "DROP SET on S4: Drop immediately to 8 kg × 8–10 reps",
           "restPauseNote": "",
-          "progressionRule": "All 4 × 15 clean → 14.5 kg"
+          "progressionRule": "All 4 × 15 clean → 14.5 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "side-delts"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ],
+          "preWorkRestHint": "Then 60 s rest before first working set."
         },
         {
           "id": "ex_4",
@@ -835,7 +914,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "rear-delts"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         },
         {
           "id": "ex_6",
@@ -896,7 +982,14 @@
           ],
           "dropSetNote": "DROP SET on S3: Drop 20% weight → 8 more reps",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → +2.5 kg"
+          "progressionRule": "All sets hit 12 → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "triceps"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         },
         {
           "id": "ex_mon_face_pull",
@@ -937,7 +1030,14 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P3",
+          "muscleGroups": [
+            "rear-delts"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         },
         {
           "id": "ex_mon_abs",
@@ -992,7 +1092,14 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "3 × 12 clean → straight-leg raise"
+          "progressionRule": "3 × 12 clean → straight-leg raise",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "thursday"
+          ]
         }
       ]
     },
@@ -1059,17 +1166,26 @@
           "targetWeightKg": "BW",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 5 scapular pulls",
+              "label": "5 scapular pulls",
               "restSeconds": 30
             },
             {
-              "label": "Warm-up 2: 3 easy reps",
+              "label": "3 easy reps",
               "restSeconds": 90
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "3 × 10 clean → add 2.5 kg belt"
+          "progressionRule": "3 × 10 clean → add 2.5 kg belt",
+          "priority": "P1",
+          "muscleGroups": [
+            "lats",
+            "upper-back"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ],
+          "preWorkRestHint": "Then begin first working set."
         },
         {
           "id": "ex_8",
@@ -1131,7 +1247,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "lats"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         },
         {
           "id": "ex_9",
@@ -1209,7 +1332,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → 45 kg"
+          "progressionRule": "All sets hit 10 → 45 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "lats"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         },
         {
           "id": "ex_10",
@@ -1282,7 +1412,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → 45 kg"
+          "progressionRule": "All sets hit 10 → 45 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "lats",
+            "upper-back"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         },
         {
           "id": "ex_11",
@@ -1338,7 +1476,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Both sides clean → 27.5 kg"
+          "progressionRule": "Both sides clean → 27.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "lats",
+            "upper-back"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         },
         {
           "id": "ex_12",
@@ -1394,7 +1540,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2 kg"
+          "progressionRule": "All sets clean → +2 kg",
+          "priority": "P3",
+          "muscleGroups": [
+            "lats"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         },
         {
           "id": "ex_13",
@@ -1462,7 +1615,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → 16.5 kg"
+          "progressionRule": "All sets hit 10 → 16.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "biceps"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         },
         {
           "id": "ex_14",
@@ -1523,7 +1683,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "REST-PAUSE on S3: Rest 15 s after failure → 3–4 more reps",
-          "progressionRule": "All sets hit 10 → +2.5 kg"
+          "progressionRule": "All sets hit 10 → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "biceps"
+          ],
+          "compatibleSlots": [
+            "friday"
+          ]
         }
       ]
     },
@@ -1595,13 +1762,22 @@
           "targetWeightKg": "22.5",
           "warmupTimers": [
             {
-              "label": "Warm-up: 10 kg × 12 (30s then 60s before work set)",
+              "label": "10 kg × 12",
               "restSeconds": 30
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Add 2.5 kg every 2 weeks"
+          "progressionRule": "Add 2.5 kg every 2 weeks",
+          "priority": "P2",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ],
+          "preWorkRestHint": "Then 60 s rest before first working set."
         },
         {
           "id": "ex_20",
@@ -1651,7 +1827,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Straight legs once bent-knee 3 × 12 is easy"
+          "progressionRule": "Straight legs once bent-knee 3 × 12 is easy",
+          "priority": "P2",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ]
         },
         {
           "id": "ex_wed_reverse_crunch",
@@ -1706,7 +1890,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Slow the lowering"
+          "progressionRule": "Slow the lowering",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ]
         },
         {
           "id": "ex_wed_ab_wheel",
@@ -1759,7 +1951,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Reach 10, then roll further out"
+          "progressionRule": "Reach 10, then roll further out",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ]
         },
         {
           "id": "ex_15",
@@ -1825,21 +2025,39 @@
           "targetWeightKg": "57.5",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 20 kg × 10",
+              "label": "20 kg × 10",
               "restSeconds": 45
             },
             {
-              "label": "Warm-up 2: 40 kg × 5",
+              "label": "40 kg × 5",
               "restSeconds": 60
             },
             {
-              "label": "Warm-up 3: 50 kg × 3 (90s then 2.5m before work set)",
+              "label": "50 kg × 3",
               "restSeconds": 90
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 8 → 60 kg"
+          "progressionRule": "All sets hit 8 → 60 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "quadriceps",
+            "gluteal"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ],
+          "heavyPhase": {
+            "setsReps": "4 × 6",
+            "defaultWeight": "60",
+            "defaultReps": "6",
+            "rir": "1–2",
+            "restSeconds": 180,
+            "rest": "3 min"
+          },
+          "preWorkRestHint": "Then 2.5 min rest before first working set."
         },
         {
           "id": "ex_16",
@@ -1895,13 +2113,23 @@
           "targetWeightKg": "47.5",
           "warmupTimers": [
             {
-              "label": "Warm-up: 30 kg × 8 (60s then 90s before work set)",
+              "label": "30 kg × 8",
               "restSeconds": 60
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → 50 kg"
+          "progressionRule": "All sets hit 10 → 50 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "hamstring",
+            "gluteal"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ],
+          "preWorkRestHint": "Then 90 s rest before first working set."
         },
         {
           "id": "ex_17",
@@ -1956,13 +2184,23 @@
           "targetWeightKg": "92.5",
           "warmupTimers": [
             {
-              "label": "Warm-up: 60 kg × 10 (45s then 90s before work set)",
+              "label": "60 kg × 10",
               "restSeconds": 45
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → 100 kg"
+          "progressionRule": "All sets hit 12 → 100 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "quadriceps",
+            "gluteal"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ],
+          "preWorkRestHint": "Then 90 s rest before first working set."
         },
         {
           "id": "ex_18",
@@ -2030,7 +2268,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → +2.5 kg"
+          "progressionRule": "All sets hit 12 → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "hamstring"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ]
         },
         {
           "id": "ex_19",
@@ -2103,7 +2349,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets full range → +2.5 kg"
+          "progressionRule": "All sets full range → +2.5 kg",
+          "priority": "P3",
+          "muscleGroups": [
+            "calves"
+          ],
+          "compatibleSlots": [
+            "saturday",
+            "wednesday"
+          ]
         }
       ]
     },
@@ -2189,21 +2443,37 @@
           "targetWeightKg": "45",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 20 kg × 12",
+              "label": "20 kg × 12",
               "restSeconds": 30
             },
             {
-              "label": "Warm-up 2: 30 kg × 6",
+              "label": "30 kg × 6",
               "restSeconds": 45
             },
             {
-              "label": "Warm-up 3: 37.5 kg × 3 (90s then 2m before work set)",
+              "label": "37.5 kg × 3",
               "restSeconds": 90
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 8 at RIR 2 → 47.5 kg"
+          "progressionRule": "All sets hit 8 at RIR 2 → 47.5 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "chest"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ],
+          "heavyPhase": {
+            "setsReps": "4 × 6",
+            "defaultWeight": "47.5",
+            "defaultReps": "6",
+            "rir": "1–2",
+            "restSeconds": 180,
+            "rest": "3 min"
+          },
+          "preWorkRestHint": "Then 2 min rest before first working set."
         },
         {
           "id": "ex_23",
@@ -2265,7 +2535,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → +2 kg"
+          "progressionRule": "All sets hit 10 → +2 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "chest"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ]
         },
         {
           "id": "ex_thu_inc_fly",
@@ -2323,7 +2600,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +1 kg"
+          "progressionRule": "All sets clean → +1 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "chest",
+            "upper-chest"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ]
         },
         {
           "id": "ex_24",
@@ -2377,7 +2662,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P3",
+          "muscleGroups": [
+            "chest"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ]
         },
         {
           "id": "ex_thu_cgbp",
@@ -2425,13 +2717,22 @@
           "youtubeUrl": "https://www.youtube.com/results?search_query=close+grip+bench+press+triceps+form",
           "warmupTimers": [
             {
-              "label": "Warm-up: 20 kg × 10 (45s then 90s before work set)",
+              "label": "20 kg × 10",
               "restSeconds": 45
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → +2.5 kg"
+          "progressionRule": "All sets hit 10 → +2.5 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "triceps",
+            "chest"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ],
+          "preWorkRestHint": "Then 90 s rest before first working set."
         },
         {
           "id": "ex_26",
@@ -2491,7 +2792,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → +2.5 kg"
+          "progressionRule": "All sets hit 12 → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "triceps"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ]
         },
         {
           "id": "ex_thu_leaning_lat",
@@ -2540,13 +2848,21 @@
           "youtubeUrl": "https://www.youtube.com/results?search_query=leaning+cable+lateral+raise+form",
           "warmupTimers": [
             {
-              "label": "Warm-up: 40% weight × 12 (30s then 60s before work set)",
+              "label": "40% weight × 12",
               "restSeconds": 30
             }
           ],
           "dropSetNote": "DROP SET on S3: Drop 1 plate → 8–10 more reps",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +1.25 kg"
+          "progressionRule": "All sets clean → +1.25 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "side-delts"
+          ],
+          "compatibleSlots": [
+            "monday"
+          ],
+          "preWorkRestHint": "Then 60 s rest before first working set."
         }
       ]
     },
@@ -2625,21 +2941,38 @@
           "targetWeightKg": "47.5",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 20 kg × 10",
+              "label": "20 kg × 10",
               "restSeconds": 30
             },
             {
-              "label": "Warm-up 2: 30 kg × 6",
+              "label": "30 kg × 6",
               "restSeconds": 45
             },
             {
-              "label": "Warm-up 3: 40 kg × 3 (90s then 2m before work set)",
+              "label": "40 kg × 3",
               "restSeconds": 90
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 8 → 50 kg"
+          "progressionRule": "All sets hit 8 → 50 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "lats",
+            "upper-back"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ],
+          "heavyPhase": {
+            "setsReps": "4 × 6",
+            "defaultWeight": "50",
+            "defaultReps": "6",
+            "rir": "1–2",
+            "restSeconds": 180,
+            "rest": "3 min"
+          },
+          "preWorkRestHint": "Then 2 min rest before first working set."
         },
         {
           "id": "ex_28",
@@ -2707,7 +3040,14 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "rear-delts"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_29_wide",
@@ -2754,7 +3094,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → +2.5 kg"
+          "progressionRule": "All sets hit 12 → +2.5 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "lats",
+            "upper-back"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_31",
@@ -2806,17 +3154,26 @@
           "targetWeightKg": "BW",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 5 scapular pulls",
+              "label": "5 scapular pulls",
               "restSeconds": 30
             },
             {
-              "label": "Warm-up 2: 3 easy reps",
+              "label": "3 easy reps",
               "restSeconds": 90
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "3 × 10 clean → add 2.5 kg belt"
+          "progressionRule": "3 × 10 clean → add 2.5 kg belt",
+          "priority": "P1",
+          "muscleGroups": [
+            "lats",
+            "biceps"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ],
+          "preWorkRestHint": "Then begin first working set."
         },
         {
           "id": "ex_36",
@@ -2866,7 +3223,14 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Slow the lowering"
+          "progressionRule": "Slow the lowering",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_fri_heel_tap",
@@ -2919,7 +3283,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Slow, controlled reach"
+          "progressionRule": "Slow, controlled reach",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs",
+            "obliques"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_37",
@@ -2969,7 +3341,14 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "+5 s per week"
+          "progressionRule": "+5 s per week",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_32",
@@ -3031,7 +3410,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 12 → 18.5 kg"
+          "progressionRule": "All sets hit 12 → 18.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "biceps",
+            "forearm"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_33",
@@ -3087,7 +3474,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P3",
+          "muscleGroups": [
+            "forearm",
+            "biceps"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         },
         {
           "id": "ex_35",
@@ -3141,7 +3536,14 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P3",
+          "muscleGroups": [
+            "trapezius"
+          ],
+          "compatibleSlots": [
+            "tuesday"
+          ]
         }
       ]
     },
@@ -3151,7 +3553,7 @@
       "title": "Abs First, Then Shoulders + Arms (Session 3 of 3)",
       "sessionName": "Abs First + Shoulders/Arms",
       "primaryFocus": "Abs First + Shoulder Caps + Arms (2nd Tricep Isolation Removed)",
-      "duration": "~80 min (77 min gym, no cardio)",
+      "duration": "~83 min (+14 min w/ leg add-on = 97 min)",
       "preWorkout": true,
       "preWorkoutTiming": "5:50 AM (1 scoop Karnage)",
       "warmupKey": "shoulders",
@@ -3206,7 +3608,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "Slow the lowering"
+          "progressionRule": "Slow the lowering",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         },
         {
           "id": "ex_48",
@@ -3256,7 +3666,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "10 kg plate when 3 × 15 is easy"
+          "progressionRule": "10 kg plate when 3 × 15 is easy",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         },
         {
           "id": "ex_sat_plank",
@@ -3311,7 +3729,15 @@
           "warmupTimers": [],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "+5 s per week"
+          "progressionRule": "+5 s per week",
+          "priority": "P3",
+          "muscleGroups": [
+            "abs"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         },
         {
           "id": "ex_38",
@@ -3374,17 +3800,27 @@
           "targetWeightKg": "16",
           "warmupTimers": [
             {
-              "label": "Warm-up 1: 8 kg × 10",
+              "label": "8 kg × 10",
               "restSeconds": 30
             },
             {
-              "label": "Warm-up 2: 12 kg × 5 (60s then 90s before work set)",
+              "label": "12 kg × 5",
               "restSeconds": 60
             }
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All 4 × 10 clean → +2 kg"
+          "progressionRule": "All 4 × 10 clean → +2 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "front-delts",
+            "side-delts"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ],
+          "preWorkRestHint": "Then 90 s rest before first working set."
         },
         {
           "id": "ex_41",
@@ -3444,13 +3880,83 @@
           "targetWeightKg": "7.5",
           "warmupTimers": [
             {
-              "label": "Warm-up: 40% weight × 12 (30s then 60s before work set)",
+              "label": "40% weight × 12",
               "restSeconds": 30
             }
           ],
           "dropSetNote": "DROP SET on S4: Drop 1 plate → max clean reps",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +1.25 kg"
+          "progressionRule": "All sets clean → +1.25 kg",
+          "priority": "P1",
+          "muscleGroups": [
+            "side-delts"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ],
+          "preWorkRestHint": "Then 60 s rest before first working set."
+        },
+        {
+          "id": "ex_sat_cable_lat",
+          "name": "Cable Lateral Raise (standard, single arm, lowest pulley)",
+          "rawName": "Cable Lateral Raise (standard, single arm)",
+          "muscleGroup": "Side Delts",
+          "target": "Side delts (medial head, peak width)",
+          "equipment": "Cable (lowest pulley, single handle)",
+          "tempo": "3-0-1-1",
+          "setsReps": "3 × 20 each side",
+          "rest": "40 s",
+          "restSeconds": 40,
+          "rir": "1",
+          "priority": "P2",
+          "warmupSets": [],
+          "warmupTimers": [],
+          "workingSets": [
+            {
+              "set": 1,
+              "target": "20",
+              "defaultWeight": "7.5",
+              "defaultReps": "20"
+            },
+            {
+              "set": 2,
+              "target": "20",
+              "defaultWeight": "7.5",
+              "defaultReps": "20"
+            },
+            {
+              "set": 3,
+              "target": "20",
+              "defaultWeight": "7.5",
+              "defaultReps": "20"
+            }
+          ],
+          "progression": "All 3×20 clean at RIR 1 → +1.25 kg",
+          "progressionRule": "All 3×20 clean at RIR 1 → +1.25 kg",
+          "dropSetNote": "DROP SET on S3: Drop −25% weight → max clean reps",
+          "restPauseNote": "",
+          "targetWeightKg": "7.5",
+          "notes": "Added V6.4: adjust to RIR 1 by set 2. Moves weekly lateral delt sets 11 → 14.",
+          "doThis": [
+            "Set cable at lowest pulley, slight forward torso lean",
+            "Lead with elbow out to 30° scapular plane, hold 1 s at top",
+            "Control the 3-second lowering phase smoothly"
+          ],
+          "neverDo": [
+            "Swinging torso to heave the handle up",
+            "Shrugging traps above shoulders at the top"
+          ],
+          "youtubeQuery": "single arm cable lateral raise lowest pulley form",
+          "youtubeUrl": "https://www.youtube.com/results?search_query=single+arm+cable+lateral+raise+lowest+pulley+form",
+          "originalYoutubeUrl": "",
+          "muscleGroups": [
+            "side-delts"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         },
         {
           "id": "ex_40",
@@ -3521,7 +4027,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets hit 10 → +2.5 kg"
+          "progressionRule": "All sets hit 10 → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "biceps"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         },
         {
           "id": "ex_42",
@@ -3589,7 +4103,16 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All 4 × 12 clean → add 5 kg belt"
+          "progressionRule": "All 4 × 12 clean → add 5 kg belt",
+          "priority": "P1",
+          "muscleGroups": [
+            "chest",
+            "triceps"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         },
         {
           "id": "ex_46",
@@ -3651,7 +4174,15 @@
           ],
           "dropSetNote": "",
           "restPauseNote": "",
-          "progressionRule": "All sets clean → +2.5 kg"
+          "progressionRule": "All sets clean → +2.5 kg",
+          "priority": "P2",
+          "muscleGroups": [
+            "rear-delts"
+          ],
+          "compatibleSlots": [
+            "monday",
+            "thursday"
+          ]
         }
       ]
     },
@@ -3674,9 +4205,9 @@
     "lastUpdated": "December 13, 2026",
     "dayNumber": 175,
     "totalDaysOriginal": 180,
-    "extendedDeadline": "April–May 2027 (Milestone: Feb 14, 2027 at 63–66%)",
+    "extendedDeadline": "April–May 2027 (Feb 14 target: 63–66%)",
     "overallPercent": 50,
-    "assessment": "Program started Jun 22, 2026. Today is Dec 13 (Day 175, Week 25): 50% overall (up from 14% Jun 22 -> 44% Nov 15). Mini-cut Dec 14 – Feb 14 targets 64–64.5 kg and 63–66% progress. Check-in photos: Sun Jan 10 & Sun Feb 14.",
+    "assessment": "Measured check-in history from Jun 22 (14%) to Dec 13 (50%). V6.4 recomp phase begins Dec 28 (Heavy 4×6 compounds Dec 28–Jan 31, Deload Feb 1–7, Volume Feb 8–Mar 14).",
     "overallHistory": [
       {
         "date": "2026-06-22",
@@ -3834,22 +4365,28 @@
     ],
     "timeline": [
       {
-        "goal": "Phase 1 Photo Check-In (2-4 wk mini-cut)",
+        "goal": "Photo Check-In #1",
         "original": "Jan 10, 2027",
         "realistic": "Sun Jan 10, 2027",
-        "status": "Next Milestone"
+        "status": "Next Check-In"
       },
       {
-        "goal": "Deload Week 30 (−40% weights, no pre-W)",
-        "original": "Jan 11–17, 2027",
-        "realistic": "Jan 11–17, 2027",
-        "status": "Scheduled Auto-Deload"
+        "goal": "Deload Week (re-anchored)",
+        "original": "Feb 1–7, 2027",
+        "realistic": "Mon Feb 1 – Sun Feb 7, 2027",
+        "status": "Auto Deload"
       },
       {
-        "goal": "Mini-Cut Target (64–64.5 kg • 63–66%)",
+        "goal": "Photo Check-In #2 (63–66%)",
         "original": "Feb 14, 2027",
         "realistic": "Sun Feb 14, 2027",
-        "status": "Photo Check-In #2"
+        "status": "Milestone"
+      },
+      {
+        "goal": "Photo Check-In #3 (Final)",
+        "original": "Mar 14, 2027",
+        "realistic": "Sun Mar 14, 2027",
+        "status": "Phase 4 Close"
       },
       {
         "goal": "Full Aesthetic Men's Physique",
@@ -3889,33 +4426,44 @@
       {
         "date": "2027-01-10",
         "label": "Photo Check-In #1",
-        "targetText": "Phase 1 checkpoint (2–4 wk mini-cut)"
+        "targetText": "Front, side, back + waist & weight"
       },
       {
-        "date": "2027-01-11",
-        "label": "Deload Week 30 Start",
-        "targetText": "Jan 11–17 • Weights −40%, No pre-workout"
+        "date": "2027-02-01",
+        "label": "Deload Week (Feb 1–7)",
+        "targetText": "5 weeks on / 1 deload • −40% weights"
       },
       {
         "date": "2027-02-14",
-        "label": "Photo Check-In #2 (Target)",
-        "targetText": "63–66% progress • 64–64.5 kg"
+        "label": "Photo Check-In #2",
+        "targetText": "Realistic target: 63–66%"
+      },
+      {
+        "date": "2027-03-14",
+        "label": "Photo Check-In #3 (Final)",
+        "targetText": "End of Phase 4 volume cycle"
+      },
+      {
+        "date": "2027-03-15",
+        "label": "Deload Week (Mar 15–21)",
+        "targetText": "Scheduled deload"
       }
     ],
     "profileFacts": {
       "startDate": "2026-06-22",
-      "bodyWeightKg": 66,
-      "weightRangeKg": "65–67 kg",
-      "targetWeightKg": "64–64.5 kg",
+      "bodyWeightKg": 65.65,
+      "weightRangeKg": "65.5–67 kg (recomp)",
+      "targetWeightKg": "65.5–67 kg (waist −2 to −3 cm)",
       "photoAccuracyNote": "Check-in estimates are from photos (±4 points accuracy)",
       "nextCheckIn1": "2027-01-10",
-      "nextCheckIn2": "2027-02-14"
+      "nextCheckIn2": "2027-02-14",
+      "nextCheckIn3": "2027-03-14"
     }
   },
   "mobility": {
     "title": "Weekly Mobility Flow",
     "subtitle": "For all-day energy + joint health & injury prevention",
-    "version": "V6.3 — Effective December 14, 2026",
+    "version": "V6.4 — Effective December 28, 2026",
     "duration": "8–10 minutes total",
     "howToUse": "Morning, before breakfast or gym. Non-negotiable on rest days — especially not on rest days. Do this flow BEFORE your existing warm-up on training days, separately on rest days.",
     "goals": [
@@ -4171,8 +4719,8 @@
       }
     ]
   },
-  "programVersion": "6.3",
-  "effectiveDate": "2026-12-14",
+  "programVersion": "6.4",
+  "effectiveDate": "2026-12-28",
   "archivedExercises": [
     {
       "id": "ex_25",
@@ -4232,6 +4780,158 @@
         "Wednesday: Cable Crunch 20 -> 22.5 kg; updated leg targets & warmup rests.",
         "Diet: Mini-cut Dec 14 - Feb 14 (Dinner 2->1 roti, no non-protein snacks, no food after 9 PM, 25-30m walk)."
       ]
+    },
+    {
+      "date": "2026-12-27",
+      "version": "6.4",
+      "entries": [
+        "Added Saturday Cable Lateral Raise (standard, single arm, lowest pulley) 3×20/side @ 7.5 kg, 40 s rest, RIR 1, S3 drop −25% (P2). Laterals 11 → 14 sets/wk.",
+        "Re-anchored deload to Mon Dec 21–27, 2026 (next Feb 1–7, Mar 15–21, 2027).",
+        "Heavy phase (Dec 28–Jan 31): main compounds 4×6 @ RIR 1–2, 3 min rest.",
+        "Added P1/P2/P3 priority tags and optional Saturday Leg Add-on (default OFF).",
+        "Nutrition switched to recomposition: 140 g protein (135–145 g), 3.5 L water, day-type carb cycling.",
+        "Check-in dates set to Sun Jan 10, Feb 14, Mar 14, 2027."
+      ]
     }
-  ]
+  ],
+  "deloadAnchor": "2026-12-21",
+  "phases": {
+    "heavy": {
+      "name": "Phase 3 — Heavy Compounds",
+      "start": "2026-12-28",
+      "end": "2027-01-31"
+    },
+    "deloadFeb": {
+      "name": "Deload Week (Feb)",
+      "start": "2027-02-01",
+      "end": "2027-02-07"
+    },
+    "volume": {
+      "name": "Phase 4 — Volume",
+      "start": "2027-02-08",
+      "end": "2027-03-14"
+    },
+    "deloadMar": {
+      "name": "Deload Week (Mar)",
+      "start": "2027-03-15",
+      "end": "2027-03-21"
+    }
+  },
+  "checkInDates": [
+    "2027-01-10",
+    "2027-02-14",
+    "2027-03-14"
+  ],
+  "saturdayLegAddon": {
+    "title": "Optional Saturday Leg Add-on",
+    "extraMinutes": 14,
+    "note": "Default OFF. Turn on after Jan 10 check-in if recovery is good; enabled automatically when a Wednesday leg make-up exists.",
+    "exercises": [
+      {
+        "id": "ex_sat_addon_leg_press",
+        "name": "Leg Press (Saturday Add-on)",
+        "rawName": "Leg Press",
+        "muscleGroup": "Quads & Glutes",
+        "target": "Quads, glutes (extra weekly leg frequency)",
+        "equipment": "Leg press machine",
+        "tempo": "3-1-1-0",
+        "setsReps": "3 × 12",
+        "rest": "120 s",
+        "restSeconds": 120,
+        "rir": "2",
+        "priority": "P2",
+        "warmupSets": [
+          "60 kg × 10"
+        ],
+        "warmupTimers": [
+          {
+            "label": "60 kg × 10",
+            "restSeconds": 45
+          }
+        ],
+        "workingSets": [
+          {
+            "set": 1,
+            "target": "12",
+            "defaultWeight": "92.5",
+            "defaultReps": "12"
+          },
+          {
+            "set": 2,
+            "target": "12",
+            "defaultWeight": "92.5",
+            "defaultReps": "12"
+          },
+          {
+            "set": 3,
+            "target": "12",
+            "defaultWeight": "92.5",
+            "defaultReps": "12"
+          }
+        ],
+        "progression": "All 3×12 clean → +5 kg",
+        "progressionRule": "All 3×12 clean → +5 kg",
+        "dropSetNote": "",
+        "restPauseNote": "",
+        "doThis": [
+          "Full controlled depth without tailbone tucking"
+        ],
+        "neverDo": [
+          "Locking knees hard at the top"
+        ],
+        "youtubeQuery": "leg press form",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=leg+press+form",
+        "originalYoutubeUrl": ""
+      },
+      {
+        "id": "ex_sat_addon_leg_curl",
+        "name": "Lying Leg Curl (Saturday Add-on)",
+        "rawName": "Lying Leg Curl",
+        "muscleGroup": "Hamstrings",
+        "target": "Hamstrings",
+        "equipment": "Lying leg curl machine",
+        "tempo": "3-0-1-1",
+        "setsReps": "3 × 12",
+        "rest": "90 s",
+        "restSeconds": 90,
+        "rir": "1–2",
+        "priority": "P2",
+        "warmupSets": [],
+        "warmupTimers": [],
+        "workingSets": [
+          {
+            "set": 1,
+            "target": "12",
+            "defaultWeight": "30",
+            "defaultReps": "12"
+          },
+          {
+            "set": 2,
+            "target": "12",
+            "defaultWeight": "30",
+            "defaultReps": "12"
+          },
+          {
+            "set": 3,
+            "target": "12",
+            "defaultWeight": "30",
+            "defaultReps": "12"
+          }
+        ],
+        "progression": "All 3×12 clean → +2.5 kg",
+        "progressionRule": "All 3×12 clean → +2.5 kg",
+        "dropSetNote": "",
+        "restPauseNote": "",
+        "doThis": [
+          "Keep hips pressed down on pad throughout"
+        ],
+        "neverDo": [
+          "Bouncing hips off pad to swing the weight"
+        ],
+        "youtubeQuery": "lying leg curl form",
+        "youtubeUrl": "https://www.youtube.com/results?search_query=lying+leg+curl+form",
+        "originalYoutubeUrl": ""
+      }
+    ]
+  }
 }

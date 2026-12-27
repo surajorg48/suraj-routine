@@ -156,7 +156,7 @@ fun SettingsScreen(
             if (repository.checkAndRestoreFromCloudDrive(uri)) {
                 Toast.makeText(context, "Cloud backup checked & auto-restored!", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "Selected file is not a valid Suraj V6.2 backup.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Selected file is not a valid Suraj ${com.suraj.routine.data.AppVersion.VERSION_LABEL} backup.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -232,7 +232,7 @@ fun SettingsScreen(
                     color = OgLabel
                 )
                 Text(
-                    text = "Sounds, display, reminders & backups (V6.3 plan locked)",
+                    text = "Sounds, reminders, backups & V6.4 controls (plan locked)",
                     fontSize = 11.sp,
                     color = OgLabelDim60
                 )
@@ -321,7 +321,7 @@ fun SettingsScreen(
             item {
                 SettingsGroup(
                     title = "WORKOUT DISPLAY & CONTROLS",
-                    footer = "Your V6.3 exercises, sets, RIR, Tempo, and exercise rest timers stay locked as prescribed."
+                    footer = "Your V6.4 exercises, sets, RIR, Tempo, and exercise rest timers stay locked as prescribed."
                 ) {
                     // Weight Step Segmented Selector
                     Column(
@@ -499,31 +499,200 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. DELOAD WEEK PROTOCOL (Every 6th Week Auto -40% starting Dec 14)
+            // 4. DELOAD WEEK PROTOCOL (Re-anchored 5-on / 1-deload from Mon Dec 21, 2026)
             item {
+                val anchorDate = remember(settings.deloadAnchor) { runCatching { LocalDate.parse(settings.deloadAnchor) }.getOrDefault(com.suraj.routine.data.PlanEngine.DEFAULT_ANCHOR) }
+                val eval = remember(settings.deloadAnchor, settings.forceDeloadMode) {
+                    com.suraj.routine.data.PlanEngine.evaluateDeload(LocalDate.now(), anchorDate, repository.readDeloadOverrides(), settings.forceDeloadMode)
+                }
+                val fmtShort = java.time.format.DateTimeFormatter.ofPattern("MMM d")
+                val next4Text = eval.upcomingDeloadWeeks.joinToString(" • ") { "${it.first.format(fmtShort)}–${it.second.format(fmtShort)}" }
                 SettingsGroup(
-                    title = "DELOAD PROTOCOL (-40% EVERY 6TH WEEK)",
-                    footer = "Scheduled next Deload Week: ${deloadStatus.nextDeloadRangeLabel} (${deloadStatus.daysUntilNextDeload} days away). During Deload, every working weight reduces 40% automatically and pre-workout is skipped."
+                    title = "DELOAD PROTOCOL (ANCHOR ${settings.deloadAnchor})",
+                    footer = "5 training weeks + 1 deload. Upcoming: $next4Text. Weights −40%, warm-ups scaled, isolation ≥3 sets −1, RIR 4+."
                 ) {
                     SettingSwitchRow(
                         icon = Icons.Rounded.BatteryChargingFull,
                         iconTint = if (deloadStatus.isDeloadActive) OgOrange else OgGreen,
                         title = if (deloadStatus.isScheduledWeek) "Scheduled Deload Active (-40%)" else "Force / Preview Deload Week (-40%)",
-                        subtitle = if (deloadStatus.isScheduledWeek) "Active automatically for ${deloadStatus.activeRangeLabel}" else "Next auto deload starts ${deloadStatus.nextDeloadRangeLabel}",
+                        subtitle = if (deloadStatus.isScheduledWeek) "Active for ${deloadStatus.activeRangeLabel}" else "Next auto deload: ${deloadStatus.nextDeloadRangeLabel}",
                         checked = deloadStatus.isDeloadActive,
                         onCheckedChange = { checked ->
                             repository.updateSettings { it.copy(forceDeloadMode = checked) }
                         }
                     )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.FitnessCenter,
+                        iconTint = OgLime,
+                        title = "Pull-Up / Chin-Up Deload Method",
+                        subtitle = com.suraj.routine.data.PlanEngine.deloadPullupInstruction(settings.pullupDeloadMethod),
+                        value = settings.pullupDeloadMethod.replace("_", " "),
+                        onClick = {
+                            val nxt = when (settings.pullupDeloadMethod) {
+                                "reps_cut" -> "set_cut"
+                                "set_cut" -> "assistance"
+                                else -> "reps_cut"
+                            }
+                            repository.updateSettings { it.copy(pullupDeloadMethod = nxt) }
+                        }
+                    )
                 }
             }
 
-            // 4B. OFFLINE SCHEDULED REMINDERS (Section G: Max 6/day, Quiet Hours, Gym Time -35m)
+            // 4A. V6.4 RECOMP, WATER, WALK, AUTO-END & PLAN TOGGLES
             item {
+                SettingsGroup(
+                    title = "V6.4 TRAINING, WATER, WALK & AUTO-END",
+                    footer = "About → Credits: Behavioral references inspired by OpenGym (AGPL-3.0). No OpenGym media copied."
+                ) {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.FitnessCenter,
+                        iconTint = OgLime,
+                        title = "Optional Saturday Leg Add-on (+14 min)",
+                        subtitle = "Adds Leg Press 3×12 + Lying Leg Curl 3×12 on Sat",
+                        checked = settings.saturdayLegAddonEnabled,
+                        onCheckedChange = { v -> repository.updateSettings { it.copy(saturdayLegAddonEnabled = v) } }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.ViewList,
+                        iconTint = OgBlue,
+                        title = "Short on Time Mode (P1 + P2 only)",
+                        subtitle = "Hides P3 finishers (~20 min shorter)",
+                        checked = settings.shortOnTimeMode,
+                        onCheckedChange = { v -> repository.updateSettings { it.copy(shortOnTimeMode = v) } }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.Timer,
+                        iconTint = OgOrange,
+                        title = "Workout Auto-End Threshold",
+                        subtitle = "Auto-ends after inactivity & saves end = last set + rest",
+                        value = "${settings.autoEndThresholdMin} min",
+                        onClick = {
+                            val next = when (settings.autoEndThresholdMin) { 30 -> 45; 45 -> 60; 60 -> 90; else -> 30 }
+                            repository.updateSettings { it.copy(autoEndThresholdMin = next) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.Restaurant,
+                        iconTint = OgBlue,
+                        title = "Water Daily Target (Step 0.25 L)",
+                        subtitle = "Smart pace reminders between ${settings.waterWindowStart}–${settings.waterWindowEnd}",
+                        value = "${"%.2f".format(settings.waterTargetMl / 1000.0)} L",
+                        onClick = {
+                            val next = if (settings.waterTargetMl >= 5000) 2000 else settings.waterTargetMl + 250
+                            repository.updateSettings { it.copy(waterTargetMl = next) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        iconTint = OgBlue,
+                        title = "Smart Water Pace Mode",
+                        subtitle = "Off = fixed times; On = fires only when behind pace",
+                        checked = settings.waterSmartMode,
+                        onCheckedChange = { v -> repository.updateSettings { it.copy(waterSmartMode = v) } }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.DirectionsWalk,
+                        iconTint = OgGreen,
+                        title = "Night Walk Timer Length",
+                        subtitle = "Default 20 min (25–30 min common on weekends)",
+                        value = "${settings.walkDurationMin} min",
+                        onClick = {
+                            val next = when (settings.walkDurationMin) { 20 -> 25; 25 -> 30; else -> 20 }
+                            repository.updateSettings { it.copy(walkDurationMin = next) }
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Check,
+                        iconTint = OgGreen,
+                        title = "Show Creatine Checklist Item (3–5 g)",
+                        subtitle = "Optional — hidden unless enabled",
+                        checked = settings.creatineEnabled,
+                        onCheckedChange = { v -> repository.updateSettings { it.copy(creatineEnabled = v) } }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        iconTint = OgOrange,
+                        title = "Allow Sunday Make-Up (Capped ≤ 35 min)",
+                        subtitle = "Keep OFF to leave Sunday as complete rest",
+                        checked = settings.allowSundayMakeup,
+                        onCheckedChange = { v -> repository.updateSettings { it.copy(allowSundayMakeup = v) } }
+                    )
+                }
+            }
+
+            // 4B. SETTINGS-DRIVEN NOTIFICATION RECORDS (Section 2: Independent toggle + editable time + reset per row!)
+            item {
+                val records by repository.notificationRecords.collectAsState()
                 val shiftedMorningTime = repository.shiftTimeMinusMinutes(settings.notifGymTime, 35)
                 SettingsGroup(
-                    title = "DAILY REMINDERS (OFFLINE • MAX 6/DAY)",
-                    footer = "Uses offline Android AlarmManager. Quiet hours (${settings.notifQuietStart}–${settings.notifQuietEnd}) strictly respected. Changing Gym Time shifts your morning pre-workout alert 35 min earlier ($shiftedMorningTime)."
+                    title = "NOTIFICATIONS (ALL EDITABLE • QUIET ${settings.notifQuietStart}–${settings.notifQuietEnd})",
+                    footer = "Every reminder has its own toggle, time & reset. Water reminders include +250/+500 ml actions without opening the app. Quiet hours suppress everything except Wind Down."
+                ) {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.NotificationsActive,
+                        iconTint = OgLime,
+                        title = "Master Notifications Switch",
+                        subtitle = "Offline AlarmManager • Gym ${settings.notifGymTime} → Morning $shiftedMorningTime",
+                        checked = settings.notifEnabled,
+                        onCheckedChange = { v -> repository.updateSettings { it.copy(notifEnabled = v) } }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.Schedule,
+                        iconTint = OgOrange,
+                        title = "Reset All Reminders to Recommended",
+                        subtitle = "Restores all Section 2.2 times & toggles",
+                        value = "Reset All",
+                        onClick = {
+                            repository.resetAllNotificationsToRecommended()
+                            Toast.makeText(context, "All notifications reset to recommended.", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    if (settings.notifEnabled) {
+                        records.forEach { rec ->
+                            HorizontalDivider(color = OgRaisedLine, thickness = 0.6.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f).clickable { editingTimeField = "rec:${rec.id}" to rec.timeHHmm }) {
+                                    Text(rec.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OgLabel)
+                                    Text("Time: ${rec.timeHHmm} (rec ${rec.recommendedTime}) • Tap to edit", fontSize = 10.sp, color = OgLabelDim60)
+                                }
+                                Text(
+                                    "Reset",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = OgBlue,
+                                    modifier = Modifier.clickable { repository.resetNotificationRecord(rec.id) }.padding(horizontal = 4.dp)
+                                )
+                                Switch(
+                                    checked = rec.enabled,
+                                    onCheckedChange = { en -> repository.updateNotificationRecord(rec.id) { it.copy(enabled = en) } },
+                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = accent)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 4C. LEGACY PREVIEW STUB (hidden)
+            if (false) item {
+                val shiftedMorningTime = repository.shiftTimeMinusMinutes(settings.notifGymTime, 35)
+                SettingsGroup(
+                    title = "DAILY REMINDERS (LEGACY)",
+                    footer = "Shifted $shiftedMorningTime"
                 ) {
                     SettingSwitchRow(
                         icon = Icons.Rounded.NotificationsActive,
@@ -805,17 +974,54 @@ fun SettingsScreen(
                 }
             }
 
-            // 7. MANUAL JSON BACKUP (Offline File)
+            // 7. COMPLETE BACKUP (.ZIP + .JSON) & DRIVE STATUS (Section 5.3 & 5.4)
             item {
-                SettingsGroup(title = "MANUAL JSON BACKUP") {
+                val lastLocalLabel = remember(settings) { repository.getLastLocalBackupLabel() }
+                val driveStatus = remember { com.suraj.routine.service.DriveBackupManager.getStatus(context) }
+                SettingsGroup(
+                    title = "COMPLETE BACKUP (SCHEMA V2 + DRIVE APPDATA)",
+                    footer = "$lastLocalLabel • Drive scope: drive.appdata (hidden folder). Setup guide: docs/DRIVE_SETUP.md."
+                ) {
+                    SettingActionRow(
+                        icon = Icons.Rounded.CloudSync,
+                        iconTint = if (driveStatus.needsReconnect) OgOrange else if (driveStatus.connected) OgGreen else OgBlue,
+                        title = when {
+                            driveStatus.needsReconnect -> "Reconnect Google Drive (Token Expired)"
+                            driveStatus.connected -> "Drive Connected (${driveStatus.accountLabel})"
+                            else -> "Drive Backup (drive.appdata)"
+                        },
+                        subtitle = when {
+                            driveStatus.queuedOffline -> "Offline — backup queued to sync later"
+                            driveStatus.lastSuccess.isNotBlank() -> "Last Drive backup: ${driveStatus.lastSuccess}"
+                            driveStatus.lastError.isNotBlank() -> driveStatus.lastError
+                            else -> "Uses SAF Drive Files picker above or REST API OAuth (no hard-coded secrets)"
+                        },
+                        value = if (driveStatus.connected) "OK" else "Setup",
+                        onClick = {
+                            Toast.makeText(context, "See docs/DRIVE_SETUP.md for Cloud Console OAuth setup (or use SAF export above).", Toast.LENGTH_LONG).show()
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
+                    SettingActionRow(
+                        icon = Icons.Rounded.Upload,
+                        iconTint = OgLime,
+                        title = "Create Local Auto-Backup (.zip)",
+                        subtitle = "Saves data.json + manifest.json (SHA-256) + photos/ (keeps 14)",
+                        value = "Back up",
+                        onClick = {
+                            val f = repository.createAutoLocalBackup("manual")
+                            Toast.makeText(context, if (f != null) "Saved ${f.name} (${f.length() / 1024} KB)" else "Backup failed", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
                     SettingActionRow(
                         icon = Icons.Rounded.Upload,
                         iconTint = OgBlue,
                         title = "Export Backup (.json)",
-                        subtitle = "Save all weights, sets, calendar history & W1–W24 logs",
+                        subtitle = "Save all weights, sets, water, checklist & calendar history",
                         value = "Export",
                         onClick = {
-                            exportBackupLauncher.launch("suraj-v63-backup-${LocalDate.now()}.json")
+                            exportBackupLauncher.launch("suraj-v64-backup-${LocalDate.now()}.json")
                         }
                     )
                     HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
@@ -823,11 +1029,11 @@ fun SettingsScreen(
                     SettingActionRow(
                         icon = Icons.Rounded.Download,
                         iconTint = OgGreen,
-                        title = "Restore Backup (.json)",
-                        subtitle = "Import a previously exported Suraj Routine backup",
+                        title = "Restore Backup (.json / .zip)",
+                        subtitle = "Validates checksum & auto-backs up first",
                         value = "Import",
                         onClick = {
-                            importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                            importBackupLauncher.launch(arrayOf("application/json", "application/zip", "text/plain", "*/*"))
                         }
                     )
                 }
@@ -866,12 +1072,17 @@ fun SettingsScreen(
                             Toast.makeText(context, "Enter HH:mm (e.g. 06:15)", Toast.LENGTH_SHORT).show()
                         } else {
                             val padded = timeInput.trim().let { if (it.length == 4) "0$it" else it }
-                            repository.updateSettings {
-                                when (fieldKey) {
-                                    "gymTime" -> it.copy(notifGymTime = padded)
-                                    "quietStart" -> it.copy(notifQuietStart = padded)
-                                    "postWorkout" -> it.copy(notifPostWorkoutTime = padded)
-                                    else -> it
+                            if (fieldKey.startsWith("rec:")) {
+                                val recId = fieldKey.removePrefix("rec:")
+                                repository.updateNotificationRecord(recId) { it.copy(timeHHmm = padded) }
+                            } else {
+                                repository.updateSettings {
+                                    when (fieldKey) {
+                                        "gymTime" -> it.copy(notifGymTime = padded)
+                                        "quietStart" -> it.copy(notifQuietStart = padded)
+                                        "postWorkout" -> it.copy(notifPostWorkoutTime = padded)
+                                        else -> it
+                                    }
                                 }
                             }
                             editingTimeField = null

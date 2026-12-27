@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import com.suraj.routine.R
+import com.suraj.routine.service.NotificationDefaults
+import com.suraj.routine.service.NotificationRecord
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +30,9 @@ enum class WorkoutDayStatusType {
     COMPLETED,
     PARTIAL,
     MISSED,
+    RESCHEDULED,
+    DELOAD,
+    UNLOGGED,
     TODAY_PENDING,
     FUTURE
 }
@@ -114,6 +119,15 @@ class RoutineRepository(private val context: Context) {
     private val _photoCheckIns = MutableStateFlow<List<PhotoCheckIn>>(emptyList())
     val photoCheckIns: StateFlow<List<PhotoCheckIn>> = _photoCheckIns.asStateFlow()
 
+    private val _waterEntries = MutableStateFlow<List<WaterEntry>>(emptyList())
+    val waterEntries: StateFlow<List<WaterEntry>> = _waterEntries.asStateFlow()
+
+    private val _checklistTickVersion = MutableStateFlow(0)
+    val checklistTickVersion: StateFlow<Int> = _checklistTickVersion.asStateFlow()
+
+    private val _notificationRecords = MutableStateFlow<List<NotificationRecord>>(emptyList())
+    val notificationRecords: StateFlow<List<NotificationRecord>> = _notificationRecords.asStateFlow()
+
     private val syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     init {
@@ -123,6 +137,11 @@ class RoutineRepository(private val context: Context) {
         _customProteinSources.value = readCustomProteinSources()
         _weighIns.value = readWeighIns()
         _photoCheckIns.value = readPhotoCheckIns()
+        _waterEntries.value = readWaterEntries()
+        _notificationRecords.value = readNotificationRecords()
+        if (!prefs.contains("device_id")) {
+            prefs.edit().putString("device_id", "and-${java.util.UUID.randomUUID().toString().take(8)}").apply()
+        }
         refreshStateForDate(LocalDate.now())
     }
 
@@ -475,6 +494,8 @@ class RoutineRepository(private val context: Context) {
         val dateStr = date.toString()
         val completed = prefs.getStringSet("sets_$dateStr", emptySet()) ?: emptySet()
         val completedCount = completed.size
+        val manualStatus = prefs.getString("day_status_$dateStr", null)
+        val deloadHere = getDeloadState(date).isDeloadActive
 
         var totalSets = 0
         dayWorkout?.exercises?.forEach { ex ->
@@ -483,16 +504,23 @@ class RoutineRepository(private val context: Context) {
 
         val status = when {
             isSunday -> WorkoutDayStatusType.REST_DAY
+            manualStatus == "rescheduled" -> WorkoutDayStatusType.RESCHEDULED
+            manualStatus == "missed" -> WorkoutDayStatusType.MISSED
+            manualStatus == "done" -> WorkoutDayStatusType.COMPLETED
             date > today -> WorkoutDayStatusType.FUTURE
             date == today -> {
-                if (completedCount == 0) WorkoutDayStatusType.TODAY_PENDING
-                else if (completedCount >= totalSets && totalSets > 0) WorkoutDayStatusType.COMPLETED
+                if (completedCount == 0) {
+                    if (deloadHere) WorkoutDayStatusType.DELOAD else WorkoutDayStatusType.TODAY_PENDING
+                } else if (completedCount >= totalSets && totalSets > 0) WorkoutDayStatusType.COMPLETED
                 else WorkoutDayStatusType.PARTIAL
             }
             else -> { // Past date (date < today)
-                if (completedCount == 0) WorkoutDayStatusType.MISSED
-                else if (completedCount >= totalSets && totalSets > 0) WorkoutDayStatusType.COMPLETED
-                else WorkoutDayStatusType.PARTIAL
+                when {
+                    completedCount >= totalSets && totalSets > 0 -> WorkoutDayStatusType.COMPLETED
+                    completedCount > 0 -> WorkoutDayStatusType.PARTIAL
+                    deloadHere -> WorkoutDayStatusType.DELOAD
+                    else -> WorkoutDayStatusType.UNLOGGED // Fix List #4: never silently mark unlogged as missed!
+                }
             }
         }
 
@@ -516,45 +544,57 @@ class RoutineRepository(private val context: Context) {
         return list
     }
 
-    // Month summary metrics
+    // Month summary metrics (Single source of truth adherence & streak — Fix List #3, #4, #5)
     fun getMonthMetrics(yearMonth: YearMonth): MonthMetrics {
         val days = getMonthDaysStatus(yearMonth)
         val today = LocalDate.now()
         val pastOrToday = days.filter { it.date <= today && it.status != WorkoutDayStatusType.REST_DAY }
 
         val completed = pastOrToday.count { it.status == WorkoutDayStatusType.COMPLETED }
+        val rescheduled = pastOrToday.count { it.status == WorkoutDayStatusType.RESCHEDULED }
         val partial = pastOrToday.count { it.status == WorkoutDayStatusType.PARTIAL }
         val missed = pastOrToday.count { it.status == WorkoutDayStatusType.MISSED }
-        val totalExpected = pastOrToday.size
+        val unlogged = pastOrToday.count { it.status == WorkoutDayStatusType.UNLOGGED }
+        // Exclude unresolved UNLOGGED days from adherence denominator until user taps Done/Missed/Backfill
+        val resolvedScheduled = completed + rescheduled + partial + missed
 
-        val adherencePct = if (totalExpected > 0) {
-            ((completed + (partial * 0.5f)) / totalExpected * 100).toInt()
-        } else 100
+        val adherencePct = PlanEngine.computeAdherencePercent(
+            doneCount = completed,
+            partialCount = partial,
+            rescheduledDoneCount = rescheduled,
+            scheduledTrainingDays = resolvedScheduled
+        )
 
-        // Streak: consecutive past workout days completed
-        var streak = 0
-        var checkDate = today
-        while (true) {
-            val status = getDayCalendarStatus(checkDate)
-            if (status.status == WorkoutDayStatusType.COMPLETED || status.status == WorkoutDayStatusType.REST_DAY) {
-                if (status.status == WorkoutDayStatusType.COMPLETED) streak++
-                checkDate = checkDate.minusDays(1)
-            } else if (checkDate == today && status.status == WorkoutDayStatusType.TODAY_PENDING) {
-                checkDate = checkDate.minusDays(1)
-            } else {
-                break
-            }
-            if (streak > 365) break
-        }
+        val streak = PlanEngine.computeStreak(today) { d -> getDayCalendarStatus(d).status }
 
         return MonthMetrics(
-            completedWorkouts = completed,
+            completedWorkouts = completed + rescheduled,
             partialWorkouts = partial,
             missedWorkouts = missed,
-            totalWorkoutsExpected = totalExpected,
+            totalWorkoutsExpected = resolvedScheduled,
             adherencePercentage = adherencePct,
-            currentStreakDays = streak
+            currentStreakDays = streak,
+            unloggedWorkouts = unlogged
         )
+    }
+
+    fun markDayManualStatus(date: LocalDate, status: String) {
+        val dateStr = date.toString()
+        val ed = prefs.edit()
+        when (status) {
+            "clear" -> ed.remove("day_status_$dateStr")
+            else -> ed.putString("day_status_$dateStr", status)
+        }
+        ed.apply()
+        refreshStateForDate(_selectedDate.value)
+    }
+
+    fun getRecentUnloggedDates(daysBack: Int = 14): List<LocalDate> {
+        val today = LocalDate.now()
+        return (1L..daysBack.toLong())
+            .map { today.minusDays(it) }
+            .filter { getDayCalendarStatus(it).status == WorkoutDayStatusType.UNLOGGED }
+            .sorted()
     }
 
     // -------------------------------------------------------------
@@ -741,8 +781,8 @@ class RoutineRepository(private val context: Context) {
             }
         }
         val latestWeighIn = _weighIns.value.lastOrNull()?.weightKg
-        val baselineAthleteBw = parseNumericWeight(database.athlete?.weight ?: "66")
-        val displayWeightKg = latestWeighIn ?: latestBw ?: if (baselineAthleteBw > 25.0) baselineAthleteBw else 66.0
+        val baselineAthleteBw = parseNumericWeight(database.athlete?.weight ?: "65.65")
+        val displayWeightKg = latestWeighIn ?: latestBw ?: if (baselineAthleteBw > 25.0) baselineAthleteBw else 65.65
 
         // Baseline training sessions accrued prior to phone telemetry based on ~5.2 sessions/week across tillDateDayNumber
         val estimatedHistoricalSessions = ((tillDateDayNumber / 7.0) * 5.2).toInt()
@@ -873,7 +913,26 @@ class RoutineRepository(private val context: Context) {
             notifSundayReviewEnabled = prefs.getBoolean("set_notif_sun_enabled", true),
             notifSundayReviewTime = prefs.getString("set_notif_sun_time", "20:00") ?: "20:00",
             notifCheckInEnabled = prefs.getBoolean("set_notif_checkin_enabled", true),
-            notifCheckInTime = prefs.getString("set_notif_checkin_time", "10:00") ?: "10:00"
+            notifCheckInTime = prefs.getString("set_notif_checkin_time", "06:30") ?: "06:30",
+            deloadAnchor = prefs.getString("set_deload_anchor", AppVersion.DEFAULT_DELOAD_ANCHOR) ?: AppVersion.DEFAULT_DELOAD_ANCHOR,
+            pullupDeloadMethod = prefs.getString("set_pullup_deload_method", "reps_cut") ?: "reps_cut",
+            saturdayLegAddonEnabled = prefs.getBoolean("set_sat_leg_addon", false),
+            shortOnTimeMode = prefs.getBoolean("set_short_on_time", false),
+            allowSundayMakeup = prefs.getBoolean("set_allow_sun_makeup", false),
+            autoAcceptMakeup = prefs.getBoolean("set_auto_accept_makeup", false),
+            autoEndThresholdMin = prefs.getInt("set_auto_end_min", 60),
+            waterTargetMl = prefs.getInt("set_water_target_ml", AppVersion.DEFAULT_WATER_TARGET_ML),
+            waterWindowStart = prefs.getString("set_water_win_start", "07:00") ?: "07:00",
+            waterWindowEnd = prefs.getString("set_water_win_end", "20:30") ?: "20:30",
+            waterSmartMode = prefs.getBoolean("set_water_smart_mode", true),
+            walkDurationMin = prefs.getInt("set_walk_duration_min", AppVersion.DEFAULT_WALK_MINUTES),
+            creatineEnabled = prefs.getBoolean("set_creatine_enabled", false),
+            animationsEnabled = prefs.getBoolean("set_animations_enabled", true),
+            barbellPlatesCsv = prefs.getString("set_barbell_plates", "20,10,5,2.5,1.25") ?: "20,10,5,2.5,1.25",
+            soundSetDoneEnabled = prefs.getBoolean("set_sound_set_done", true),
+            soundPrEnabled = prefs.getBoolean("set_sound_pr", true),
+            soundCompleteEnabled = prefs.getBoolean("set_sound_complete", true),
+            playInSilentMode = prefs.getBoolean("set_play_in_silent", false)
         )
     }
 
@@ -918,6 +977,25 @@ class RoutineRepository(private val context: Context) {
             .putString("set_notif_sun_time", next.notifSundayReviewTime)
             .putBoolean("set_notif_checkin_enabled", next.notifCheckInEnabled)
             .putString("set_notif_checkin_time", next.notifCheckInTime)
+            .putString("set_deload_anchor", next.deloadAnchor)
+            .putString("set_pullup_deload_method", next.pullupDeloadMethod)
+            .putBoolean("set_sat_leg_addon", next.saturdayLegAddonEnabled)
+            .putBoolean("set_short_on_time", next.shortOnTimeMode)
+            .putBoolean("set_allow_sun_makeup", next.allowSundayMakeup)
+            .putBoolean("set_auto_accept_makeup", next.autoAcceptMakeup)
+            .putInt("set_auto_end_min", next.autoEndThresholdMin)
+            .putInt("set_water_target_ml", next.waterTargetMl)
+            .putString("set_water_win_start", next.waterWindowStart)
+            .putString("set_water_win_end", next.waterWindowEnd)
+            .putBoolean("set_water_smart_mode", next.waterSmartMode)
+            .putInt("set_walk_duration_min", next.walkDurationMin)
+            .putBoolean("set_creatine_enabled", next.creatineEnabled)
+            .putBoolean("set_animations_enabled", next.animationsEnabled)
+            .putString("set_barbell_plates", next.barbellPlatesCsv)
+            .putBoolean("set_sound_set_done", next.soundSetDoneEnabled)
+            .putBoolean("set_sound_pr", next.soundPrEnabled)
+            .putBoolean("set_sound_complete", next.soundCompleteEnabled)
+            .putBoolean("set_play_in_silent", next.playInSilentMode)
             .apply()
         _appSettings.value = next
     }
@@ -958,31 +1036,43 @@ class RoutineRepository(private val context: Context) {
     }
 
     fun getDeloadState(date: LocalDate = LocalDate.now()): DeloadStatus {
-        val programStartMonday = LocalDate.of(2026, 6, 22)
-        val weekMonday = date.with(DayOfWeek.MONDAY)
-        val wkNum = getProgramWeekNumber(date)
-        val isScheduledDeload = (wkNum >= 1 && wkNum % 6 == 0)
-        val isForced = _appSettings.value.forceDeloadMode
-        val isActive = isScheduledDeload || isForced
-
-        val nextDeloadWk = if (isScheduledDeload) wkNum else ((wkNum / 6) + 1) * 6
-        val nextMon = programStartMonday.plusWeeks((nextDeloadWk - 1).toLong())
-        val activeStart = if (isScheduledDeload) weekMonday else nextMon
-        val activeEnd = activeStart.plusDays(6)
-        val fmt = java.time.format.DateTimeFormatter.ofPattern("MMM d")
-        val nextRange = "${nextMon.format(fmt)} – ${nextMon.plusDays(6).format(fmt)}"
-        val daysUntil = java.time.temporal.ChronoUnit.DAYS.between(date, nextMon).toInt().coerceAtLeast(0)
-
-        return DeloadStatus(
-            isDeloadActive = isActive,
-            isScheduledWeek = isScheduledDeload,
-            isManualPreview = isForced && !isScheduledDeload,
-            reductionPercent = 40,
-            activeRangeLabel = "${activeStart.format(fmt)} – ${activeEnd.format(fmt)}",
-            nextDeloadStart = nextMon,
-            nextDeloadRangeLabel = nextRange,
-            daysUntilNextDeload = daysUntil
+        val anchor = runCatching { LocalDate.parse(_appSettings.value.deloadAnchor) }.getOrDefault(PlanEngine.DEFAULT_ANCHOR)
+        val overrides = readDeloadOverrides()
+        val eval = PlanEngine.evaluateDeload(
+            selectedDate = date,
+            anchorMonday = anchor,
+            weekOverrides = overrides,
+            forceDeloadMode = _appSettings.value.forceDeloadMode
         )
+        return DeloadStatus(
+            isDeloadActive = eval.isDeloadActive,
+            isScheduledWeek = eval.isScheduledWeek,
+            isManualPreview = eval.isManualOverride,
+            reductionPercent = 40,
+            activeRangeLabel = eval.activeRangeLabel,
+            nextDeloadStart = eval.nextDeloadStart,
+            nextDeloadRangeLabel = eval.nextDeloadRangeLabel,
+            daysUntilNextDeload = eval.daysUntilNextDeload
+        )
+    }
+
+    fun readDeloadOverrides(): Map<String, Boolean> {
+        val raw = prefs.getString("deload_week_overrides_json", null) ?: return emptyMap()
+        return runCatching {
+            val o = org.json.JSONObject(raw)
+            val m = mutableMapOf<String, Boolean>()
+            o.keys().forEach { k -> m[k] = o.getBoolean(k) }
+            m
+        }.getOrDefault(emptyMap())
+    }
+
+    fun setDeloadWeekOverride(mondayDate: LocalDate, isDeload: Boolean?) {
+        val map = readDeloadOverrides().toMutableMap()
+        val key = mondayDate.with(DayOfWeek.MONDAY).toString()
+        if (isDeload == null) map.remove(key) else map[key] = isDeload
+        val o = org.json.JSONObject()
+        map.forEach { (k, v) -> o.put(k, v) }
+        prefs.edit().putString("deload_week_overrides_json", o.toString()).apply()
     }
 
     fun getEffectiveDefaultWeight(date: LocalDate, rawDefaultWeight: String): String {
@@ -1217,7 +1307,9 @@ class RoutineRepository(private val context: Context) {
 
     fun exportBackupJson(): String {
         val root = org.json.JSONObject()
-        root.put("app", "SurajRoutineV62")
+        root.put("app", "SurajRoutineV64")
+        root.put("schemaVersion", AppVersion.SCHEMA_VERSION)
+        root.put("appVersion", AppVersion.VERSION_NAME)
         root.put("exportedAt", LocalDate.now().toString())
         val prefsObj = org.json.JSONObject()
         prefs.all.forEach { (k, v) ->
@@ -1327,16 +1419,16 @@ class RoutineRepository(private val context: Context) {
     private fun readWeighIns(): List<WeeklyCheckEntry> {
         val raw = prefs.getString("weekly_weighins_json", null)
         if (raw == null) {
-            // Seed baseline Dec 13, 2026 anchor so user starts with today's baseline (~66 kg)
             val seeded = listOf(
-                WeeklyCheckEntry(date = "2026-12-13", weightKg = 66.0, waistCm = null, sleepHours = 7.5)
+                WeeklyCheckEntry(date = "2026-12-13", weightKg = 66.0, waistCm = null, sleepHours = 7.5),
+                WeeklyCheckEntry(date = "2026-12-27", weightKg = 65.65, waistCm = null, sleepHours = null)
             )
             persistWeighIns(seeded)
             return seeded
         }
         return try {
             val arr = org.json.JSONArray(raw)
-            (0 until arr.length()).map { i ->
+            val list = (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
                 WeeklyCheckEntry(
                     date = o.optString("date"),
@@ -1344,7 +1436,13 @@ class RoutineRepository(private val context: Context) {
                     waistCm = if (o.has("waistCm") && !o.isNull("waistCm")) o.optDouble("waistCm") else null,
                     sleepHours = if (o.has("sleepHours") && !o.isNull("sleepHours")) o.optDouble("sleepHours") else null
                 )
-            }.sortedBy { it.date }
+            }.toMutableList()
+            if (list.none { it.date == "2026-12-27" } && !prefs.getBoolean("seed_20261227_done", false)) {
+                list.add(WeeklyCheckEntry(date = "2026-12-27", weightKg = 65.65, waistCm = null, sleepHours = null))
+                prefs.edit().putBoolean("seed_20261227_done", true).apply()
+                persistWeighIns(list)
+            }
+            list.sortedBy { it.date }
         } catch (_: Exception) {
             emptyList()
         }
@@ -1601,11 +1699,465 @@ class RoutineRepository(private val context: Context) {
             }
         }
 
-        // Strict Section G enforcement: filter quiet hours and hard-cap at 6 notifications/day
-        return list
-            .filterNot { isInQuietHours(it.timeHHmm, cfg.notifQuietStart, cfg.notifQuietEnd) }
-            .sortedBy { toMinutesOfDay(it.timeHHmm) }
-            .take(6)
+        // Strict Section 2.1: quiet hours suppress everything EXCEPT winddown itself.
+        // Driven by user-editable NotificationRecord list (water reminders + dynamic date text + deepLinks).
+        val records = getNotificationRecords()
+        val checkInDates = database.checkInDates.ifEmpty { listOf("2027-01-10", "2027-02-14", "2027-03-14") }
+        val isCheckIn = date.toString() in checkInDates
+        val dowIso = date.dayOfWeek.value // 1=Mon..7=Sun
+        val yesterdayMissed = getDayCalendarStatus(date.minusDays(1)).let {
+            it.status == WorkoutDayStatusType.MISSED
+        }
+        val waterMlToday = getWaterTotalForDate(date)
+        val outList = mutableListOf<ScheduledNotificationSpec>()
+
+        for ((idx, rec) in records.withIndex()) {
+            if (!rec.enabled) continue
+            // Deload overrides pre_workout & pre_workout_wed cleanly
+            if (rec.id == "deload_notice" && !deload.isDeloadActive) continue
+            if ((rec.id == "pre_workout" || rec.id == "pre_workout_wed") && deload.isDeloadActive) continue
+            if (rec.id == "checkin_photos" && !isCheckIn) continue
+            if (rec.id == "missed_day" && !yesterdayMissed) continue
+            if (rec.days.isNotEmpty() && dowIso !in rec.days) continue
+
+            val fireTime = if (rec.id == "pre_workout" || rec.id == "pre_workout_wed" || rec.id == "deload_notice") {
+                if (rec.timeHHmm != rec.recommendedTime) rec.timeHHmm else morningTime
+            } else rec.timeHHmm
+
+            if (rec.id != "winddown" && isInQuietHours(fireTime, cfg.notifQuietStart, cfg.notifQuietEnd)) continue
+
+            val body = when (rec.category) {
+                "water" -> {
+                    val parts = fireTime.split(":")
+                    val t = java.time.LocalTime.of(
+                        (parts.getOrNull(0)?.toIntOrNull() ?: 9).coerceIn(0, 23),
+                        (parts.getOrNull(1)?.toIntOrNull() ?: 0).coerceIn(0, 59)
+                    )
+                    NotificationDefaults.evaluateWaterSmartMessage(
+                        loggedMl = waterMlToday,
+                        targetMl = cfg.waterTargetMl,
+                        nowTime = t,
+                        windowStartHHmm = cfg.waterWindowStart,
+                        windowEndHHmm = cfg.waterWindowEnd,
+                        smartMode = cfg.waterSmartMode
+                    ) ?: continue
+                }
+                else -> rec.bodyTemplate
+                    .replace("{gymTime}", cfg.notifGymTime)
+                    .replace("{session}", sessionName)
+                    .replace("{missedDay}", date.minusDays(1).dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() })
+            }
+
+            outList.add(
+                ScheduledNotificationSpec(
+                    id = 200 + idx,
+                    recordId = rec.id,
+                    timeHHmm = fireTime,
+                    title = rec.title,
+                    body = body,
+                    deepLink = NotificationDefaults.resolveDeepLink(rec.deepLink, date),
+                    isWater = rec.category == "water",
+                    soundOn = rec.soundOn
+                )
+            )
+        }
+        return outList.sortedBy { toMinutesOfDay(it.timeHHmm) }
+    }
+
+    // -------------------------------------------------------------
+    // SETTINGS-DRIVEN NOTIFICATION RECORDS (Section 2)
+    // -------------------------------------------------------------
+    private fun readNotificationRecords(): List<NotificationRecord> {
+        val defaults = NotificationDefaults.recommendedRecords()
+        val raw = prefs.getString("notif_records_v64_json", null) ?: return defaults
+        return try {
+            val arr = org.json.JSONArray(raw)
+            val overrideMap = mutableMapOf<String, org.json.JSONObject>()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                overrideMap[o.optString("id")] = o
+            }
+            defaults.map { def ->
+                val ov = overrideMap[def.id]
+                if (ov == null) def else def.copy(
+                    enabled = ov.optBoolean("enabled", def.enabled),
+                    timeHHmm = ov.optString("timeHHmm", def.timeHHmm),
+                    soundOn = ov.optBoolean("soundOn", def.soundOn)
+                )
+            }
+        } catch (_: Exception) {
+            defaults
+        }
+    }
+
+    fun getNotificationRecords(): List<NotificationRecord> = _notificationRecords.value
+
+    private fun persistNotificationRecords(list: List<NotificationRecord>) {
+        val arr = org.json.JSONArray()
+        list.forEach { r ->
+            arr.put(org.json.JSONObject().apply {
+                put("id", r.id)
+                put("enabled", r.enabled)
+                put("timeHHmm", r.timeHHmm)
+                put("soundOn", r.soundOn)
+            })
+        }
+        prefs.edit().putString("notif_records_v64_json", arr.toString()).apply()
+        _notificationRecords.value = list
+    }
+
+    fun updateNotificationRecord(id: String, transform: (NotificationRecord) -> NotificationRecord) {
+        persistNotificationRecords(_notificationRecords.value.map { if (it.id == id) transform(it) else it })
+    }
+
+    fun resetNotificationRecord(id: String) {
+        val rec = NotificationDefaults.recommendedRecords().firstOrNull { it.id == id } ?: return
+        persistNotificationRecords(_notificationRecords.value.map { if (it.id == id) rec else it })
+    }
+
+    fun resetAllNotificationsToRecommended() {
+        persistNotificationRecords(NotificationDefaults.recommendedRecords())
+    }
+
+    // -------------------------------------------------------------
+    // WATER TRACKER (Section 3: 3.5L target, edit/delete, undo, 14-day history)
+    // -------------------------------------------------------------
+    private fun readWaterEntries(): List<WaterEntry> {
+        val raw = prefs.getString("water_entries_json", null) ?: return emptyList()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                WaterEntry(
+                    id = o.optString("id"),
+                    date = o.optString("date"),
+                    ml = o.optInt("ml", 250),
+                    timeHHmm = o.optString("timeHHmm", "09:00")
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun persistWaterEntries(list: List<WaterEntry>) {
+        val arr = org.json.JSONArray()
+        list.forEach { w ->
+            arr.put(org.json.JSONObject().apply {
+                put("id", w.id); put("date", w.date); put("ml", w.ml); put("timeHHmm", w.timeHHmm)
+            })
+        }
+        prefs.edit().putString("water_entries_json", arr.toString()).apply()
+        _waterEntries.value = list
+        // Sync water_target checklist item automatically
+        val today = LocalDate.now()
+        if (getWaterTotalForDate(today) >= _appSettings.value.waterTargetMl) {
+            setChecklistItemDone(today, "water_target", true)
+            updateDailyHabits(today) { it.copy(water3to4L = true) }
+        }
+    }
+
+    fun addWaterEntry(ml: Int, date: LocalDate = _selectedDate.value) {
+        val nowTime = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        val item = WaterEntry("w_${System.currentTimeMillis()}", date.toString(), ml.coerceIn(50, 2000), nowTime)
+        persistWaterEntries(_waterEntries.value + item)
+    }
+
+    fun deleteWaterEntry(id: String) {
+        persistWaterEntries(_waterEntries.value.filterNot { it.id == id })
+    }
+
+    fun undoLastWater(date: LocalDate = _selectedDate.value) {
+        val last = _waterEntries.value.lastOrNull { it.date == date.toString() } ?: return
+        deleteWaterEntry(last.id)
+    }
+
+    fun getWaterTotalForDate(date: LocalDate = _selectedDate.value): Int =
+        _waterEntries.value.filter { it.date == date.toString() }.sumOf { it.ml }
+
+    fun getWaterEntriesForDate(date: LocalDate = _selectedDate.value): List<WaterEntry> =
+        _waterEntries.value.filter { it.date == date.toString() }.reversed()
+
+    fun getWaterHistory14Days(endDate: LocalDate = LocalDate.now()): List<Pair<LocalDate, Int>> =
+        (13L downTo 0L).map { off ->
+            val d = endDate.minusDays(off)
+            d to getWaterTotalForDate(d)
+        }
+
+    // -------------------------------------------------------------
+    // CHECKLIST SECTION (Section 4: user-editable items + 7-day strip)
+    // -------------------------------------------------------------
+    fun getChecklistItems(): List<ChecklistItemDef> {
+        val defaults = listOf(
+            ChecklistItemDef("night_walk", "Night walk (${_appSettings.value.walkDurationMin} min)", true, false),
+            ChecklistItemDef("water_target", "Water target hit (${_appSettings.value.waterTargetMl / 1000.0} L)", true, false),
+            ChecklistItemDef("protein_target", "Protein target hit (${AppVersion.DEFAULT_PROTEIN_TARGET_G} g)", true, false),
+            ChecklistItemDef("mobility_5m", "5-min mobility", true, false),
+            ChecklistItemDef("creatine", "Creatine (3–5 g)", _appSettings.value.creatineEnabled, false),
+            ChecklistItemDef("sleep_2230", "Sleep by 22:30", true, false),
+            ChecklistItemDef("no_food_2100", "No food after 21:00", true, false),
+            ChecklistItemDef("checkin_photos", "Check-in photos", LocalDate.now().toString() in (database.checkInDates.ifEmpty { listOf("2027-01-10", "2027-02-14", "2027-03-14") }), false)
+        )
+        val raw = prefs.getString("custom_checklist_items_json", null) ?: return defaults.filter { it.visible }
+        val extras = runCatching {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                ChecklistItemDef(o.optString("id"), o.optString("title"), o.optBoolean("visible", true), true)
+            }
+        }.getOrDefault(emptyList())
+        return (defaults + extras).filter { it.visible }
+    }
+
+    fun addCustomChecklistItem(title: String) {
+        val clean = title.trim()
+        if (clean.isEmpty()) return
+        val raw = prefs.getString("custom_checklist_items_json", "[]") ?: "[]"
+        val arr = runCatching { org.json.JSONArray(raw) }.getOrDefault(org.json.JSONArray())
+        arr.put(org.json.JSONObject().apply {
+            put("id", "chk_${System.currentTimeMillis()}"); put("title", clean); put("visible", true)
+        })
+        prefs.edit().putString("custom_checklist_items_json", arr.toString()).apply()
+        _checklistTickVersion.value++
+    }
+
+    fun isChecklistItemDone(date: LocalDate, itemId: String): Boolean {
+        if (itemId == "water_target" && getWaterTotalForDate(date) >= _appSettings.value.waterTargetMl) return true
+        if (itemId == "protein_target" && prefs.getInt("protein_$date", 0) >= AppVersion.DEFAULT_PROTEIN_TARGET_G) return true
+        if (itemId == "mobility_5m" && prefs.getBoolean("mobility_$date", false)) return true
+        return prefs.getBoolean("cl_${date}_$itemId", false)
+    }
+
+    fun setChecklistItemDone(date: LocalDate, itemId: String, done: Boolean) {
+        prefs.edit().putBoolean("cl_${date}_$itemId", done).apply()
+        if (itemId == "mobility_5m") prefs.edit().putBoolean("mobility_$date", done).apply()
+        if (itemId == "night_walk") updateDailyHabits(date) { it.copy(nightWalk = done) }
+        _checklistTickVersion.value++
+    }
+
+    fun getChecklist7DayDots(itemId: String, endDate: LocalDate = LocalDate.now()): List<Boolean> =
+        (6L downTo 0L).map { isChecklistItemDone(endDate.minusDays(it), itemId) }
+
+    // -------------------------------------------------------------
+    // WORKOUT LAST-ACTIVITY, AUTO-END & REOPEN (Section 8.1)
+    // -------------------------------------------------------------
+    fun recordWorkoutActivity(date: LocalDate, lastRestSec: Int = 90) {
+        val now = System.currentTimeMillis()
+        prefs.edit()
+            .putLong("last_activity_ms_$date", now)
+            .putInt("last_rest_sec_$date", lastRestSec)
+            .apply()
+    }
+
+    fun checkAndAutoEndIfInactive(date: LocalDate = LocalDate.now()): GymSessionTime? {
+        val dateStr = date.toString()
+        if (prefs.getBoolean("gym_session_done_$dateStr", false)) return null
+        val inMs = prefs.getLong("gym_in_millis_$dateStr", 0L)
+        val lastMs = prefs.getLong("last_activity_ms_$dateStr", 0L)
+        if (inMs <= 0L || lastMs <= 0L) return null
+        val setsCount = (prefs.getStringSet("sets_$dateStr", emptySet()) ?: emptySet()).size
+        if (setsCount == 0) return null
+        val thresholdMs = _appSettings.value.autoEndThresholdMin.coerceIn(15, 180) * 60_000L
+        if (System.currentTimeMillis() - lastMs < thresholdMs) return null
+
+        val lastRestSec = prefs.getInt("last_rest_sec_$dateStr", 90)
+        val endMs = lastMs + lastRestSec * 1000L
+        val excludedGap = prefs.getLong("gym_excluded_gap_ms_$dateStr", 0L)
+        val durationMin = (((endMs - inMs - excludedGap).coerceAtLeast(60_000L)) / 60_000L).toInt()
+        val endFmt = java.time.Instant.ofEpochMilli(endMs).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        prefs.edit()
+            .putString("gym_out_$dateStr", endFmt)
+            .putLong("gym_out_millis_$dateStr", endMs)
+            .putInt("gym_duration_min_$dateStr", durationMin)
+            .putBoolean("gym_session_done_$dateStr", true)
+            .putString("gym_end_reason_$dateStr", "auto_inactivity")
+            .apply()
+        refreshStateForDate(date)
+        return _gymSessionTime.value
+    }
+
+    fun getSessionEndReason(date: LocalDate): String =
+        prefs.getString("gym_end_reason_$date", "manual") ?: "manual"
+
+    fun reopenWorkoutSession(date: LocalDate) {
+        val dateStr = date.toString()
+        val oldEndMs = prefs.getLong("gym_out_millis_$dateStr", 0L)
+        val gap = if (oldEndMs > 0L) (System.currentTimeMillis() - oldEndMs).coerceAtLeast(0L) else 0L
+        val prevGap = prefs.getLong("gym_excluded_gap_ms_$dateStr", 0L)
+        prefs.edit()
+            .remove("gym_out_$dateStr")
+            .remove("gym_out_millis_$dateStr")
+            .putLong("gym_excluded_gap_ms_$dateStr", prevGap + gap)
+            .putBoolean("gym_session_done_$dateStr", false)
+            .putLong("last_activity_ms_$dateStr", System.currentTimeMillis())
+            .remove("gym_end_reason_$dateStr")
+            .apply()
+        refreshStateForDate(date)
+    }
+
+    // -------------------------------------------------------------
+    // PR DETECTION (Weight PR, Rep PR, e1RM PR — Section 8.4)
+    // -------------------------------------------------------------
+    fun detectPrsForDate(date: LocalDate): List<String> {
+        val dayKey = getDayKeyForDate(date)
+        val workout = getDayWorkout(dayKey) ?: return emptyList()
+        val doneSet = prefs.getStringSet("sets_$date", emptySet()) ?: emptySet()
+        if (doneSet.isEmpty()) return emptyList()
+        val pastDates = (prefs.getStringSet("recorded_workout_dates", emptySet()) ?: emptySet())
+            .mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
+            .filter { it < date && getDayKeyForDate(it) == dayKey }
+        if (pastDates.isEmpty()) return emptyList()
+
+        val prs = mutableListOf<String>()
+        for (ex in workout.exercises) {
+            var bestPastWeight = 0.0
+            var bestPastE1rm = 0.0
+            for (pd in pastDates) {
+                for (ws in ex.workingSets) {
+                    val (pw, pr) = getCustomSetData(pd, dayKey, ex.id, ws.set)
+                    val w = parseNumericWeight(pw)
+                    val r = parseNumericReps(pr)
+                    if (w > bestPastWeight) bestPastWeight = w
+                    val e = PlanEngine.estimate1RM(w, r)
+                    if (e > bestPastE1rm) bestPastE1rm = e
+                }
+            }
+            var hitWeight = false
+            var hitE1rm = false
+            for (ws in ex.workingSets) {
+                if (!doneSet.contains("${dayKey}_${ex.id}_${ws.set}")) continue
+                val (tw, tr) = getCustomSetData(date, dayKey, ex.id, ws.set)
+                val w = parseNumericWeight(tw)
+                val r = parseNumericReps(tr)
+                val e = PlanEngine.estimate1RM(w, r)
+                if (bestPastWeight > 0 && w > bestPastWeight) hitWeight = true
+                if (bestPastE1rm > 0 && e > bestPastE1rm) hitE1rm = true
+            }
+            if (hitWeight) prs.add("${ex.name.substringBefore(" (")} • Weight PR")
+            else if (hitE1rm) prs.add("${ex.name.substringBefore(" (")} • e1RM PR")
+        }
+        return prs
+    }
+
+    // -------------------------------------------------------------
+    // NEAREST MEASURED PROGRESS POINT (Fix List #2)
+    // -------------------------------------------------------------
+    fun getNearestMeasuredProgress(date: LocalDate = LocalDate.now()): Pair<String, Int> {
+        val hist = database.progress?.overallHistory ?: emptyList()
+        val chosen = hist.filter { runCatching { LocalDate.parse(it.date) <= date }.getOrDefault(false) }
+            .maxByOrNull { it.date }
+            ?: hist.lastOrNull()
+        return if (chosen != null) chosen.date to chosen.percent else "2026-12-13" to 50
+    }
+
+    // -------------------------------------------------------------
+    // MISSED-DAY COMPENSATION QUEUE (Section 7)
+    // -------------------------------------------------------------
+    fun getMakeupProposal(referenceDate: LocalDate = LocalDate.now()): MakeupEngine.MakeupProposal {
+        val missedDates = (-7L..0L).map { referenceDate.plusDays(it) }
+            .filter { getDayCalendarStatus(it).status == WorkoutDayStatusType.MISSED }
+        val anchor = runCatching { LocalDate.parse(_appSettings.value.deloadAnchor) }.getOrDefault(PlanEngine.DEFAULT_ANCHOR)
+        return MakeupEngine.computeProposal(
+            database = database,
+            missedDates = missedDates,
+            referenceDate = referenceDate,
+            deloadAnchor = anchor,
+            allowSundayMakeup = _appSettings.value.allowSundayMakeup
+        )
+    }
+
+    fun getMakeupItemDecision(itemId: String): String =
+        prefs.getString("makeup_dec_$itemId", if (_appSettings.value.autoAcceptMakeup) "accepted" else "pending") ?: "pending"
+
+    fun setMakeupItemDecision(itemId: String, decision: String) {
+        prefs.edit().putString("makeup_dec_$itemId", decision).apply()
+    }
+
+    // -------------------------------------------------------------
+    // COMPLETE v2 ZIP BACKUP + AUTO ROLLING BACKUPS (Section 5.3)
+    // -------------------------------------------------------------
+    fun exportCompleteBackupZipBytes(): ByteArray {
+        val root = org.json.JSONObject()
+        val prefsObj = org.json.JSONObject()
+        prefs.all.forEach { (k, v) ->
+            when (v) {
+                is Set<*> -> prefsObj.put(k, org.json.JSONArray(v.toList()))
+                is Boolean, is Int, is Long, is Float, is Double, is String -> prefsObj.put(k, v)
+            }
+        }
+        root.put("prefs", prefsObj)
+        root.put("weights", org.json.JSONArray(prefs.getString("weekly_weighins_json", "[]") ?: "[]"))
+        root.put("checkins", org.json.JSONArray(prefs.getString("photo_checkins_json", "[]") ?: "[]"))
+        root.put("water", org.json.JSONArray(prefs.getString("water_entries_json", "[]") ?: "[]"))
+        val sessionsArr = org.json.JSONArray()
+        (prefs.getStringSet("recorded_workout_dates", emptySet()) ?: emptySet()).sorted().forEach { d ->
+            sessionsArr.put(org.json.JSONObject().put("date", d))
+        }
+        root.put("sessions", sessionsArr)
+        val deviceId = prefs.getString("device_id", "and-local") ?: "and-local"
+        val photosDir = java.io.File(context.filesDir, "checkin_photos")
+        return BackupManager.createBackupZip(root, deviceId, photosDir)
+    }
+
+    fun createAutoLocalBackup(prefix: String = "auto"): java.io.File? {
+        return runCatching {
+            val bytes = exportCompleteBackupZipBytes()
+            BackupManager.saveRollingBackup(java.io.File(context.filesDir, "backups"), bytes, prefix)
+        }.getOrNull()
+    }
+
+    fun getLastLocalBackupLabel(): String {
+        val summary = BackupManager.getLastBackupSummary(java.io.File(context.filesDir, "backups"))
+        val sessCount = (prefs.getStringSet("recorded_workout_dates", emptySet()) ?: emptySet()).size
+        return if (summary == null) "No local backup yet"
+        else "Last backup: ${summary.first} • ${summary.second / 1024} KB • $sessCount sessions"
+    }
+
+    fun restoreFromBackupPreview(preview: BackupManager.BackupPreview, replaceAll: Boolean): Boolean {
+        return try {
+            // Auto-backup first (Ground Rule 4)
+            createAutoLocalBackup("pre-restore")
+            val dObj = org.json.JSONObject(preview.dataJsonString)
+            val prefsObj = dObj.optJSONObject("prefs") ?: return false
+            val ed = prefs.edit()
+            if (replaceAll) ed.clear()
+            val keys = prefsObj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val v = prefsObj.get(k)
+                when (v) {
+                    is Boolean -> ed.putBoolean(k, v)
+                    is Int -> ed.putInt(k, v)
+                    is Long -> ed.putLong(k, v)
+                    is Double -> ed.putFloat(k, v.toFloat())
+                    is String -> ed.putString(k, v)
+                    is org.json.JSONArray -> {
+                        val set = mutableSetOf<String>()
+                        for (i in 0 until v.length()) set.add(v.getString(i))
+                        ed.putStringSet(k, set)
+                    }
+                }
+            }
+            ed.apply()
+            // Restore photo files
+            if (preview.photoFiles.isNotEmpty()) {
+                val pDir = java.io.File(context.filesDir, "checkin_photos")
+                if (!pDir.exists()) pDir.mkdirs()
+                preview.photoFiles.forEach { (name, bytes) ->
+                    java.io.File(pDir, name).writeBytes(bytes)
+                }
+            }
+            _appSettings.value = readAppSettings()
+            _customSounds.value = readCustomSounds()
+            _customProteinSources.value = readCustomProteinSources()
+            _weighIns.value = readWeighIns()
+            _photoCheckIns.value = readPhotoCheckIns()
+            _waterEntries.value = readWaterEntries()
+            _notificationRecords.value = readNotificationRecords()
+            refreshStateForDate(_selectedDate.value)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 }
 
@@ -1647,7 +2199,26 @@ data class AppSettings(
     val notifSundayReviewEnabled: Boolean = true,
     val notifSundayReviewTime: String = "20:00",
     val notifCheckInEnabled: Boolean = true,
-    val notifCheckInTime: String = "10:00"
+    val notifCheckInTime: String = "06:30",
+    val deloadAnchor: String = AppVersion.DEFAULT_DELOAD_ANCHOR,
+    val pullupDeloadMethod: String = "reps_cut",
+    val saturdayLegAddonEnabled: Boolean = false,
+    val shortOnTimeMode: Boolean = false,
+    val allowSundayMakeup: Boolean = false,
+    val autoAcceptMakeup: Boolean = false,
+    val autoEndThresholdMin: Int = 60,
+    val waterTargetMl: Int = AppVersion.DEFAULT_WATER_TARGET_ML,
+    val waterWindowStart: String = "07:00",
+    val waterWindowEnd: String = "20:30",
+    val waterSmartMode: Boolean = true,
+    val walkDurationMin: Int = AppVersion.DEFAULT_WALK_MINUTES,
+    val creatineEnabled: Boolean = false,
+    val animationsEnabled: Boolean = true,
+    val barbellPlatesCsv: String = "20,10,5,2.5,1.25",
+    val soundSetDoneEnabled: Boolean = true,
+    val soundPrEnabled: Boolean = true,
+    val soundCompleteEnabled: Boolean = true,
+    val playInSilentMode: Boolean = false
 )
 
 data class CustomSoundItem(
@@ -1680,7 +2251,8 @@ data class MonthMetrics(
     val missedWorkouts: Int,
     val totalWorkoutsExpected: Int,
     val adherencePercentage: Int,
-    val currentStreakDays: Int
+    val currentStreakDays: Int,
+    val unloggedWorkouts: Int = 0
 )
 
 data class WorkoutHistoryItem(
@@ -1784,7 +2356,25 @@ data class PhotoCheckIn(
 
 data class ScheduledNotificationSpec(
     val id: Int,
+    val recordId: String = "",
     val timeHHmm: String,
     val title: String,
-    val body: String
+    val body: String,
+    val deepLink: String = "/workout/today",
+    val isWater: Boolean = false,
+    val soundOn: Boolean = true
+)
+
+data class WaterEntry(
+    val id: String,
+    val date: String,
+    val ml: Int,
+    val timeHHmm: String
+)
+
+data class ChecklistItemDef(
+    val id: String,
+    val title: String,
+    val visible: Boolean = true,
+    val isCustom: Boolean = false
 )

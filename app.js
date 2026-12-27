@@ -1,6 +1,6 @@
 /**
- * SURAJ V6.3 — openGym Dark Transformation Web App Controller
- * Effective Dec 14, 2026 • Offline Notifications • Mini-Cut Habits • Gate Rule • Progress Trajectory
+ * SURAJ V6.4 — openGym Dark Transformation Web App Controller
+ * Recomposition • Heavy Phase • Re-anchored Deload (Dec 21, 2026) • Water & Checklist
  */
 (function () {
   'use strict';
@@ -61,7 +61,8 @@
   };
 
   const SEEDED_WEIGH_INS = [
-    { date: '2026-12-13', weightKg: 66.0, waistCm: null, sleepHours: 7.5 }
+    { date: '2026-12-13', weightKg: 66.0, waistCm: null, sleepHours: 7.5 },
+    { date: '2026-12-27', weightKg: 65.65, waistCm: null, sleepHours: null }
   ];
 
   const SEEDED_CHECK_INS = [
@@ -749,16 +750,21 @@
   }
 
   function getDeloadState(dateStr = state.selectedDate || localDateISO()) {
-    const startMon = new Date(2026, 5, 22); // Mon Jun 22, 2026
+    // Re-anchored to Mon Dec 21, 2026 (5 training weeks + 1 deload -> Feb 1–7, Mar 15–21, 2027)
+    const anchorStr = (DATA && DATA.deloadAnchor) || '2026-12-21';
+    const anchorMon = mondayOf(parseLocalISO(anchorStr));
     const dt = parseLocalISO(dateStr);
     const mon = mondayOf(dt);
-    const wkNum = getProgramWeekNumber(dateStr);
-    const isScheduled = wkNum >= 1 && wkNum % 6 === 0;
+    const diffDays = Math.round((mon - anchorMon) / 86400000);
+    const isScheduled = diffDays >= 0 && (diffDays % 42 === 0);
     const isForced = !!state.settings.forceDeloadMode;
     const isDeloadActive = isScheduled || isForced;
 
-    const nextDeloadWk = isScheduled ? wkNum : (Math.floor(wkNum / 6) + 1) * 6;
-    const nextMon = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + (nextDeloadWk - 1) * 7);
+    let nextMon = new Date(anchorMon.getTime());
+    if (diffDays >= 0) {
+      const steps = isScheduled ? Math.floor(diffDays / 42) + 1 : Math.ceil(diffDays / 42);
+      nextMon = new Date(anchorMon.getFullYear(), anchorMon.getMonth(), anchorMon.getDate() + steps * 42);
+    }
     const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const activeMon = isScheduled ? mon : nextMon;
     const activeSun = new Date(activeMon.getFullYear(), activeMon.getMonth(), activeMon.getDate() + 6);
@@ -768,7 +774,7 @@
     return {
       isDeloadActive,
       isScheduled,
-      weekNumber: wkNum,
+      weekNumber: getProgramWeekNumber(dateStr),
       activeRangeLabel: `${fmt(activeMon)} – ${fmt(activeSun)}`,
       nextDeloadRangeLabel: `${fmt(nextMon)} – ${fmt(nextSun)}`,
       daysUntilNextDeload: daysUntil
@@ -1294,7 +1300,7 @@
     const tEl = document.getElementById('header-screen-title');
     const sEl = document.getElementById('header-screen-subtitle');
     if (tEl) tEl.textContent = titles[ui.activeView] || 'Suraj';
-    if (sEl) sEl.textContent = `Suraj V6.3 • Day ${agg.tillDateDay} (${agg.tillDatePct}%)`;
+    if (sEl) sEl.textContent = `Suraj V6.4 • Day ${agg.tillDateDay} (~${agg.tillDatePct}% est.)`;
   }
 
   function renderActiveView() {
@@ -1379,7 +1385,7 @@
     const topRecovery = Object.entries(recoveryLoad).sort((a, b) => b[1] - a[1]).slice(0, 4);
 
     const pGrams = state.proteinByDate[activeDate] || 0;
-    const pPct = Math.min(100, Math.round((pGrams / 130) * 100));
+    const pPct = Math.min(100, Math.round((pGrams / 140) * 100));
     const mobDone = !!state.mobilityByDate[activeDate];
     const deload = getDeloadState(activeDate);
 
@@ -1464,7 +1470,7 @@
                 <span class="material-symbols-rounded" style="font-size:18px;color:${pGrams >= 130 ? 'var(--green)' : 'var(--acc)'};">restaurant</span>
                 Daily Protein Target
               </span>
-              <strong style="color:${pGrams >= 130 ? 'var(--green)' : 'var(--acc)'};">${pGrams} / 130g</strong>
+              <strong style="color:${pGrams >= 140 ? 'var(--green)' : 'var(--acc)'};">${pGrams} / 140g</strong>
             </div>
             <div class="og-track"><div class="og-fill" style="width:${pPct}%;background:${pGrams >= 130 ? 'var(--green)' : 'var(--acc)'};"></div></div>
             <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
@@ -1489,8 +1495,8 @@
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="material-symbols-rounded" style="font-size:18px;color:var(--orange);">menu_book</span>
               <div>
-                <div style="font-size:14px;font-weight:600;">V6.3 Guide (RIR, Tempo &amp; Deload)</div>
-                <div style="font-size:12px;color:var(--label-dim);">Effective Dec 14 • Day ${agg.tillDateDay} (~${agg.tillDatePct}%)</div>
+                <div style="font-size:14px;font-weight:600;">V6.4 Guide (RIR, Tempo &amp; Deload)</div>
+                <div style="font-size:12px;color:var(--label-dim);">Day ${agg.tillDateDay} (~${agg.tillDatePct}% est. • was 50% Dec 13)</div>
               </div>
             </div>
             <span class="material-symbols-rounded" style="font-size:18px;color:var(--label-32);">chevron_right</span>
@@ -1505,7 +1511,7 @@
           ['eggs5', '5 Whole Eggs'],
           ['soya38g', '38g Soya Chunks'],
           ['milk', 'Milk (250–500ml)'],
-          ['proteinMet', `Protein Target Met (${pGrams}g / 130g+)`],
+          ['proteinMet', `Protein Target Met (${pGrams}g / 140g)`],
           ['water3to4L', 'Water 3–4L'],
           ['nightWalk', 'Post-Dinner Walk (25–30 min)'],
           ['noFoodAfter9Pm', 'No Food After 9:00 PM (1 roti dinner)']
@@ -1518,7 +1524,7 @@
             </div>
             <div class="og-card og-pad" style="display:flex;flex-direction:column;gap:8px;">
               ${rows.map(([k, lbl]) => {
-                const on = k === 'proteinMet' ? (!!h[k] || pGrams >= 130) : !!h[k];
+                const on = k === 'proteinMet' ? (!!h[k] || pGrams >= 140) : !!h[k];
                 return `
                   <button class="og-row" style="padding:5px 0;" data-habit-toggle="${k}">
                     <span style="font-size:13px;color:${on ? 'var(--green)' : 'var(--label)'};font-weight:${on ? '600' : '400'};">${lbl}</span>
@@ -1619,7 +1625,7 @@
     root.innerHTML = `
       <div class="og-card og-pad">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:11px;font-weight:700;color:var(--acc);">6-DAY SPLIT • V6.3</span>
+          <span style="font-size:11px;font-weight:700;color:var(--acc);">6-DAY SPLIT • V6.4</span>
           <span style="font-size:11px;font-weight:600;color:var(--label-dim);">Planned: ${(plannedVol / 1000).toFixed(1)}t / wk</span>
         </div>
         <h2 style="margin:6px 0 4px;font-size:20px;">Weekly Training Plan</h2>
@@ -2082,11 +2088,11 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <div>
               <strong style="font-size:16px;">${escHtml(DATA.athlete?.name || 'Suraj Kumar')}</strong>
-              <div style="font-size:12px;color:var(--acc);font-weight:600;">V6.3 • Day ${agg.tillDateDay} of ${agg.totalGoal} (${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})</div>
+              <div style="font-size:12px;color:var(--acc);font-weight:600;">V6.4 • Day ${agg.tillDateDay} of ${agg.totalGoal} (${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:24px;font-weight:800;color:var(--acc);">${agg.tillDatePct}%</div>
-              <div style="font-size:10px;color:var(--label-dim);">was ${agg.basePct}% Dec 13</div>
+              <div style="font-size:22px;font-weight:800;color:var(--acc);">~${agg.tillDatePct}% est.</div>
+              <div style="font-size:10px;color:var(--label-dim);">was ${agg.basePct}% on Dec 13</div>
             </div>
           </div>
           <div class="og-track"><div class="og-fill" style="width:${agg.tillDatePct}%;"></div></div>
@@ -2167,7 +2173,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <div>
               <strong style="font-size:16px;">Anatomical Muscle Map</strong>
-              <div style="font-size:11px;color:var(--label-dim);">Tap any muscle to view Suraj's V6.3 exercises</div>
+              <div style="font-size:11px;color:var(--label-dim);">Tap any muscle to view Suraj's V6.4 exercises</div>
             </div>
           </div>
           <div class="seg-control mb-3">
@@ -2391,7 +2397,7 @@
         ${p.absSummary ? `
           <div class="og-card og-pad">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong>V6.3 Ab &amp; Waist Priority</strong>
+              <strong>V6.4 Ab &amp; Waist Priority</strong>
               <span class="chip-pill">${p.absSummary.totalSetsPerWeek} sets/wk</span>
             </div>
             <p style="margin:0 0 8px;font-size:12px;color:var(--label-dim);">${escHtml(p.absSummary.sessionsWithAbsFirst)}</p>
@@ -2415,7 +2421,7 @@
 
         ${(DATA.archivedExercises || []).length ? `
           <details class="og-card og-pad">
-            <summary style="font-size:13px;font-weight:700;color:var(--orange);cursor:pointer;">V6.3 Archived V6.2 Exercises (${DATA.archivedExercises.length}) ▾</summary>
+            <summary style="font-size:13px;font-weight:700;color:var(--orange);cursor:pointer;">V6.4 Change Log &amp; Archived Exercises (${DATA.archivedExercises.length}) ▾</summary>
             <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
               ${DATA.archivedExercises.map(a => `<div style="background:var(--surface-2);border-radius:8px;padding:8px;font-size:11px;"><strong style="color:var(--label);">${escHtml(a.name)} (${escHtml(a.day)})</strong><div style="color:var(--label-dim);">${escHtml(a.reason)}</div></div>`).join('')}
             </div>
@@ -2551,14 +2557,14 @@
       content = `
         <div class="og-card og-pad">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div><span style="font-size:10px;font-weight:700;color:var(--acc);">DAILY TARGET</span><h3 style="margin:2px 0;">${p} / 130g Protein</h3></div>
+            <div><span style="font-size:10px;font-weight:700;color:var(--acc);">DAILY TARGET</span><h3 style="margin:2px 0;">${p} / 140g Protein</h3></div>
             <div style="display:flex;gap:6px;">
               <button class="chip-pill" data-hub-p="25">+25g</button>
               <button class="chip-pill" data-hub-p="10">+10g</button>
               <button class="chip-pill" id="hub-p-reset" style="color:var(--red);">Reset</button>
             </div>
           </div>
-          <div class="og-track"><div class="og-fill" style="width:${Math.min(100, (p / 130) * 100)}%;background:${p >= 130 ? 'var(--green)' : 'var(--acc)'};"></div></div>
+          <div class="og-track"><div class="og-fill" style="width:${Math.min(100, (p / 140) * 100)}%;background:${p >= 140 ? 'var(--green)' : 'var(--acc)'};"></div></div>
           <p style="margin:10px 0 0;font-size:12px;color:var(--label-dim);">${escHtml(n.bellyFatPhilosophy || '')}</p>
         </div>
 
@@ -2668,7 +2674,7 @@
     root.innerHTML = `
       <div class="seg-control">
         <button class="seg-btn ${ui.hubSubTab === 'guide' ? 'active' : ''}" data-hsub="guide">Guide &amp; RIR</button>
-        <button class="seg-btn ${ui.hubSubTab === 'diet' ? 'active' : ''}" data-hsub="diet">Diet 130g</button>
+        <button class="seg-btn ${ui.hubSubTab === 'diet' ? 'active' : ''}" data-hsub="diet">Diet 140g</button>
         <button class="seg-btn ${ui.hubSubTab === 'mobility' ? 'active' : ''}" data-hsub="mobility">Mobility</button>
       </div>
       ${content}
@@ -2713,7 +2719,7 @@
     root.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;">
         <button class="icon-clean-btn" id="set-back-btn" style="color:var(--acc);"><span class="material-symbols-rounded">arrow_back</span></button>
-        <div><strong style="font-size:18px;">Settings</strong><div style="font-size:11px;color:var(--label-dim);">Sounds, display, reminders &amp; backups (V6.3 plan locked)</div></div>
+        <div><strong style="font-size:18px;">Settings</strong><div style="font-size:11px;color:var(--label-dim);">Sounds, reminders, backups &amp; V6.4 controls (plan locked)</div></div>
       </div>
 
       <p class="section-cap">REST TIMER &amp; SOUNDS</p>
@@ -2811,7 +2817,7 @@
 
       <p class="section-cap">ANDROID NATIVE APP (BROWSER ONLY)</p>
       <div class="og-card">
-        <a href="SurajRoutine-v6.3.apk" download="SurajRoutine-v6.3.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">Updated V6.3 native app with AlarmManager offline reminders, Check-Ins &amp; Drive sync</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
+        <a href="SurajRoutine-v6.4.apk" download="SurajRoutine-v6.4.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">Updated V6.4 native app (recomp, water, walk timer, make-up engine, share card &amp; Drive)</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
       </div>
 
       <p class="section-cap">CROSS-DEVICE CLOUD AUTO-SYNC</p>

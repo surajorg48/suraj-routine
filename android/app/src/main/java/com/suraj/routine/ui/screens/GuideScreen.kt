@@ -76,7 +76,7 @@ fun GuideScreen(
                         }
                         Column {
                             Text(
-                                text = "MASTER INSTRUCTIONS • V6.3",
+                                text = "MASTER INSTRUCTIONS • ${com.suraj.routine.data.AppVersion.VERSION_LABEL}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.secondary
                             )
@@ -197,7 +197,7 @@ fun GuideScreen(
                     ),
                     Triple(
                         "2. Fixed Weights + Stepper Buttons",
-                        "Every set is pre-filled with your V6.3 target weight. Use [−] / [+] to adjust by 2.5 kg (or use Progression Settings for +2.5kg / +5kg across all exercises).",
+                        "Every set is pre-filled with your ${com.suraj.routine.data.AppVersion.VERSION_LABEL} target weight. Use [−] / [+] to adjust by 2.5 kg (or use Progression Settings for +2.5kg / +5kg across all exercises).",
                         Icons.Rounded.Tune
                     ),
                     Triple(

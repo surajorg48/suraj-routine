@@ -116,7 +116,7 @@ object TimerManager {
                 .setColor(0xFFA3E635.toInt())
                 .setContentTitle("$exerciseName • $completedSets/$totalSets sets")
                 .setContentText("$dayTitle — $setSummary")
-                .setSubText("SURAJ V6.3")
+                .setSubText("SURAJ ${com.suraj.routine.data.AppVersion.VERSION_LABEL}")
                 .setProgress(totalSets, completedSets.coerceIn(0, totalSets), false)
                 .setCategory(NotificationCompat.CATEGORY_WORKOUT)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
