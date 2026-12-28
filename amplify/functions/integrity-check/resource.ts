@@ -12,7 +12,7 @@ export const integrityCheck = defineFunction({
   architecture: 'arm64',
   memoryMB: 256,
   timeoutSeconds: 60,
-  schedule: '0 22 ? * SAT *',
+  schedule: '0 22 ? * 7 *',
   logging: {
     retention: '2 weeks',
   },

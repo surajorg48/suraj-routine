@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "namespace": "suraj-routine:v2",
+  "expectedIds": {
+    "session:2026-12-28": "28bc6f26-2020-50e5-8d2b-462a8f3962c4",
+    "set:2026-12-28|monday|ex_1|1": "e3441c92-e0b2-53d2-95f1-659282fa13e5"
+  },
+  "records": [
+    {
+      "type": "session",
+      "naturalKey": "2026-12-28",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "android-fixture-01",
+      "rev": 2,
+      "updatedAt": "2026-12-28T02:15:00.000Z",
+      "payload": {
+        "date": "2026-12-28",
+        "inTime": "06:15 AM",
+        "outTime": "07:42 AM",
+        "inMs": 1798418700000,
+        "outMs": 1798423920000,
+        "durationMinutes": 87,
+        "done": true,
+        "endReason": "manual",
+        "excludedGapMs": 0,
+        "lastActivityAt": 1798423800000
+      }
+    },
+    {
+      "type": "set",
+      "naturalKey": "2026-12-28|monday|ex_1|1",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "android-fixture-01",
+      "rev": 1,
+      "updatedAt": "2026-12-28T01:05:12.340Z",
+      "payload": {
+        "date": "2026-12-28",
+        "dayId": "monday",
+        "exerciseId": "ex_1",
+        "setIndex": 1,
+        "checked": true,
+        "weight": "40",
+        "reps": "6",
+        "rir": "2"
+      }
+    },
+    {
+      "type": "weight",
+      "naturalKey": "2026-12-28",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "pwa-fixture-01",
+      "rev": 1,
+      "updatedAt": "2026-12-28T00:40:00.000Z",
+      "payload": {
+        "date": "2026-12-28",
+        "weightKg": 65.4,
+        "waistCm": 79.5,
+        "note": "Morning fasted",
+        "estimated": false
+      }
+    },
+    {
+      "type": "water",
+      "naturalKey": "2026-12-28",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "pwa-fixture-01",
+      "rev": 3,
+      "updatedAt": "2026-12-28T08:00:00.000Z",
+      "payload": {
+        "date": "2026-12-28",
+        "liters": 3.5,
+        "targetLiters": 3.5
+      }
+    },
+    {
+      "type": "checklist",
+      "naturalKey": "2026-12-28",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "android-fixture-01",
+      "rev": 2,
+      "updatedAt": "2026-12-28T15:30:00.000Z",
+      "payload": {
+        "date": "2026-12-28",
+        "items": {
+          "eggs5": true,
+          "soya38g": true,
+          "milk": true,
+          "proteinMet": true,
+          "water3to4L": true,
+          "nightWalk": true
+        }
+      }
+    },
+    {
+      "type": "meal",
+      "naturalKey": "2026-12-28",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "pwa-fixture-01",
+      "rev": 1,
+      "updatedAt": "2026-12-28T14:20:00.000Z",
+      "payload": {
+        "date": "2026-12-28",
+        "proteinGrams": 142
+      }
+    },
+    {
+      "type": "photoMeta",
+      "naturalKey": "2026-12-28|front",
+      "schemaVersion": 2,
+      "deleted": false,
+      "deviceId": "android-fixture-01",
+      "rev": 1,
+      "updatedAt": "2026-12-28T02:20:00.000Z",
+      "payload": {
+        "date": "2026-12-28",
+        "pose": "front",
+        "s3Key": "photos/{entity_id}/2026-12-28-front.jpg",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "width": 1200,
+        "height": 1600,
+        "sizeBytes": 184320
+      }
+    }
+  ]
+}

@@ -35,3 +35,20 @@ customHeaders:
     headers:
       - key: 'Cache-Control'
         value: 'public, max-age=0, must-revalidate'
+  - pattern: 'version.json'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=0, must-revalidate'
+  - pattern: 'syncCore.js'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=0, must-revalidate'
+  - pattern: 'ota/latest.json'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=0, must-revalidate'
+  - pattern: 'apk/latest.json'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=0, must-revalidate'
+
