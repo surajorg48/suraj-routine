@@ -1,0 +1,16 @@
+{
+  "name": "suraj-routine-pwa",
+  "private": true,
+  "version": "6.4.0",
+  "description": "Suraj Routine V6.4 — Offline-first gym tracker PWA with AWS Amplify Hosting and Gen 2 backend (Phase 2+)",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "scripts": {
+    "lint": "node scripts/verify-static.mjs --lint-only",
+    "test": "node scripts/verify-static.mjs",
+    "build": "node scripts/build-static.mjs",
+    "verify": "npm run test && npm run build"
+  }
+}
