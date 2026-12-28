@@ -13,14 +13,29 @@ android {
         applicationId = "com.suraj.routine"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "6.4"
+        val ciRunNumber = System.getenv("APP_VERSION_CODE")?.toIntOrNull()
+        versionCode = if (ciRunNumber != null) 100 + ciRunNumber else 4
+        versionName = if (ciRunNumber != null) "6.4.${100 + ciRunNumber}" else "6.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val ksPath = System.getenv("RELEASE_KEYSTORE_PATH")
+        if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            val relCfg = signingConfigs.findByName("release")
+            signingConfig = relCfg ?: signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

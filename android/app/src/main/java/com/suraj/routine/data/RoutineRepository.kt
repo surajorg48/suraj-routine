@@ -1183,63 +1183,12 @@ class RoutineRepository(private val context: Context) {
     }
 
     // -------------------------------------------------------------
-    // GOOGLE DRIVE / SAF CLOUD SYNC & AUTO-RESTORE
+    // AWS CLOUD SYNC TRIGGER (Replaces legacy Google Drive SAF sync)
     // -------------------------------------------------------------
-    fun linkCloudDriveUri(uri: android.net.Uri): Boolean {
-        return try {
-            val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
-            updateSettings { it.copy(cloudDriveUri = uri.toString(), cloudAutoSync = true) }
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun unlinkCloudDrive() {
-        updateSettings { it.copy(cloudDriveUri = null, cloudLastSync = "") }
-    }
-
-    fun syncToCloudDriveNow(): Boolean {
-        val uriStr = _appSettings.value.cloudDriveUri ?: return false
-        return try {
-            val uri = android.net.Uri.parse(uriStr)
-            val payload = exportBackupJson().toByteArray(Charsets.UTF_8)
-            context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
-                out.write(payload)
-                out.flush()
-            } ?: return false
-            val stamp = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"))
-            updateSettings { it.copy(cloudLastSync = "Synced ${LocalDate.now()} $stamp") }
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    fun checkAndRestoreFromCloudDrive(uriOverride: android.net.Uri? = null): Boolean {
-        val targetUri = uriOverride ?: _appSettings.value.cloudDriveUri?.let { android.net.Uri.parse(it) } ?: return false
-        return try {
-            val raw = context.contentResolver.openInputStream(targetUri)?.bufferedReader()?.use { it.readText() } ?: return false
-            if (raw.isBlank()) return false
-            val ok = importBackupJson(raw)
-            if (ok) {
-                val stamp = java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"))
-                updateSettings { it.copy(cloudDriveUri = targetUri.toString(), cloudLastSync = "Restored ${LocalDate.now()} $stamp") }
-            }
-            ok
-        } catch (_: Exception) {
-            false
-        }
-    }
-
     fun autoSyncIfConnected() {
-        val st = _appSettings.value
-        if (st.cloudAutoSync && !st.cloudDriveUri.isNullOrEmpty()) {
-            syncExecutor.execute {
-                syncToCloudDriveNow()
-            }
+        val cloud = CloudSyncManager.state.value
+        if (cloud.initialized && cloud.signedIn && !cloud.paused) {
+            com.suraj.routine.service.CloudSyncWorker.enqueueNow(context, cloud.wifiOnly)
         }
     }
 

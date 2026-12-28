@@ -18,6 +18,7 @@ class SurajRoutineApp : Application() {
         super.onCreate()
         createNotificationChannels()
         com.suraj.routine.data.CloudSyncManager.init(this)
+        com.suraj.routine.data.AppUpdater.init(this)
         com.suraj.routine.service.CloudSyncWorker.schedulePeriodic(
             this,
             com.suraj.routine.data.CloudSyncManager.state.value.wifiOnly

@@ -56,7 +56,7 @@ cfnUserPool.policies = {
   },
 };
 
-cfnUserPoolClient.refreshTokenValidity = 90;
+cfnUserPoolClient.refreshTokenValidity = 3650; // 10 years (Cognito max) so user stays signed in
 cfnUserPoolClient.tokenValidityUnits = {
   refreshToken: 'days',
   accessToken: 'hours',

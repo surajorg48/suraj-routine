@@ -65,3 +65,18 @@
 10. **Protein target**: Hardcoded `130g` in `HomeScreen`, `NutritionScreen`, and `app.js` instead of `140 g` (range `135–145 g`).
 11. **Keep Screen Awake**: Enabled globally while app is open instead of only while a workout is active.
 
+## 6. V6.4 AWS Cloud Architecture (Replaces Google Drive)
+- **Hosting:** AWS Amplify Hosting (`ap-south-1`, app `d3gh9cnja15i1d`, default `*.amplifyapp.com` domain). Vercel (`vercel.json`) continues serving the lightweight offline-first PWA (`--no-aws-bundle`).
+- **Backend (`amplify/` Gen 2 TypeScript):**
+  - **Auth:** Cognito User Pool (`allowAdminCreateUserOnly = true`, plain username + password, no email required, `admin_only` recovery, 12+ char password, optional TOTP MFA, **3,650-day / 10-year refresh token**), Identity Pool (`allowUnauthenticatedIdentities = false`).
+  - **Data:** AppSync + DynamoDB `SyncRecord` (`PAY_PER_REQUEST`, owner-only `userPool`, GSI `listSyncRecordsByTypeAndUpdatedAt`).
+  - **Storage:** Private S3 bucket (`BLOCK_ALL`, owner-only `photos/{entity_id}/*` & `snapshots/{entity_id}/*`, `AbortIncompleteMultipartUploads7d`).
+  - **Functions:** `snapshot-builder` (daily `03:00 IST`, arm64, 256 MB, 14-day logs) & `integrity-check` (weekly Sunday `03:30 IST`).
+  - **Alarms:** `OpsStack` (`suraj-routine-alarms` SNS + Lambda error alarms + AppSync 4XX alarm).
+- **Dual First-Class Clients (One Shared `SyncRecord` v2 Format):**
+  - **Web PWA:** `syncCore.js` + `awsClient.js` (bundled `aws-amplify@6.22.3` via `esbuild`) + `pwaCloudSync.js` + automatic `sw.js` cache-name & `/version.json` generation.
+  - **Native Android:** `SyncModels.kt` + `CloudSyncManager.kt` (`com.amplifyframework:2.27.4`) + `CloudSyncWorker.kt` (`WorkManager`) + `CloudSettingsCard.kt`.
+- **APK Distribution & Signed Updates:**
+  - Dedicated public-read `/apk/*` S3 bucket (`suraj-routine-apk-6792eecb`) + GitHub Actions `.github/workflows/build-apk.yml` (GitHub OIDC `suraj-routine-gh-apk-publisher`, zero static keys) + `AppUpdater.kt` (ECDSA P-256 `SHA256withECDSA` manifest verification, SHA-256 APK check, `FileProvider` + `REQUEST_INSTALL_PACKAGES`).
+  - Google Drive (`docs/DRIVE_SETUP.md`, `DriveBackupManager.kt`) removed completely. Local `.zip`/`.json` export remains under **Settings → Advanced**.
+

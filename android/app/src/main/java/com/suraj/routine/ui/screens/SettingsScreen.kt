@@ -136,31 +136,6 @@ fun SettingsScreen(
         }
     }
 
-    val linkDriveFileLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json")
-    ) { uri: Uri? ->
-        if (uri != null) {
-            if (repository.linkCloudDriveUri(uri) && repository.syncToCloudDriveNow()) {
-                Toast.makeText(context, "Google Drive file linked & synced!", Toast.LENGTH_LONG).show()
-            } else {
-                Toast.makeText(context, "Linked file could not be written.", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    val restoreDriveFileLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            repository.linkCloudDriveUri(uri)
-            if (repository.checkAndRestoreFromCloudDrive(uri)) {
-                Toast.makeText(context, "Cloud backup checked & auto-restored!", Toast.LENGTH_LONG).show()
-            } else {
-                Toast.makeText(context, "Selected file is not a valid Suraj ${com.suraj.routine.data.AppVersion.VERSION_LABEL} backup.", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     val soundPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->

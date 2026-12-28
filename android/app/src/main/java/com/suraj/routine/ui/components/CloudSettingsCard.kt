@@ -262,4 +262,50 @@ fun CloudSettingsSection(
             }
         }
     }
+
+    Spacer(modifier = Modifier.height(14.dp))
+
+    // About & Signed In-App APK Updates (Amendment 1 Section 3)
+    val updState by com.suraj.routine.data.AppUpdater.state.collectAsState()
+    LaunchedEffect(Unit) {
+        com.suraj.routine.data.AppUpdater.init(context)
+    }
+    SettingsGroup(
+        title = "ABOUT & APP UPDATES",
+        footer = "Updates are ECDSA P-256 signed & SHA-256 verified. Because updates come outside the Play Store, Android may ask once to allow installs from Suraj Routine. Your final tap installs the update."
+    ) {
+        SettingActionRow(
+            icon = Icons.Rounded.SystemUpdate,
+            iconTint = if (updState.readyToInstall) OgGreen else accent,
+            title = "Suraj Routine v${updState.installedVersionName} (build ${updState.installedVersionCode})",
+            subtitle = buildString {
+                if (updState.latestVersionName != null) append("Latest: v${updState.latestVersionName} (${updState.latestVersionCode}) • ")
+                if (updState.lastCheckIso != null) append("Checked ${updState.lastCheckIso?.take(16)} UTC")
+                else append("Not checked yet")
+                if (updState.statusMessage.isNotBlank()) append("\n${updState.statusMessage}")
+            },
+            value = when {
+                updState.readyToInstall -> "Install"
+                updState.checking || updState.downloading -> "…"
+                else -> "Check"
+            },
+            onClick = {
+                if (updState.readyToInstall) {
+                    val msg = com.suraj.routine.data.AppUpdater.launchInstaller(context)
+                    if (msg != null) Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                } else if (!updState.checking && !updState.downloading) {
+                    scope.launch {
+                        val isWorkoutActive = repository.gymSessionTime.value.inTime != null && !repository.gymSessionTime.value.isCompleted
+                        val next = com.suraj.routine.data.AppUpdater.checkForUpdate(
+                            context = context,
+                            force = true,
+                            isWorkoutOrTimerActive = isWorkoutActive,
+                            wifiOnly = cloudState.wifiOnly
+                        )
+                        Toast.makeText(context, next.statusMessage.ifBlank { "Checked for updates." }, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        )
+    }
 }
