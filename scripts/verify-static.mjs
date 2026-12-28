@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const ROOT = resolve(process.cwd());
 const lintOnly = process.argv.includes('--lint-only');
 
-const JS_FILES = ['app.js', 'routineData.js', 'body_paths.js', 'sw.js'];
+const JS_FILES = ['app.js', 'routineData.js', 'body_paths.js', 'sw.js', 'syncCore.js', 'pwaCloudSync.js'];
 
 for (const file of JS_FILES) {
   const fullPath = join(ROOT, file);

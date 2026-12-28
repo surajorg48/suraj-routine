@@ -997,11 +997,20 @@
     return single ? +single[1] : 0;
   }
 
-  let _cloudTimer = null;
   function scheduleCloudSync() {
-    if (!state.settings.cloudAutoSync || !state.settings.cloudGistToken) return;
-    clearTimeout(_cloudTimer);
-    _cloudTimer = setTimeout(() => { syncToCloudGist(true); }, 1800);
+    if (window.SurajCloudSync) {
+      window.SurajCloudSync.scheduleDebouncedPush(
+        () => state,
+        (next) => {
+          state = Object.assign({}, defaultState, next);
+          state.settings = Object.assign({}, defaultSettings, (next && next.settings) || {});
+          saveState(false);
+          renderHeader();
+          renderActiveView();
+        },
+        30000
+      );
+    }
   }
 
   async function syncToCloudGist(silent = false) {
@@ -2830,28 +2839,73 @@
 
       <p class="section-cap">ANDROID NATIVE APP (BROWSER ONLY)</p>
       <div class="og-card">
-        <a href="SurajRoutine-v6.4.apk" download="SurajRoutine-v6.4.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">Updated V6.4 native app (recomp, water, walk timer, make-up engine, share card &amp; Drive)</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
+        <a href="SurajRoutine-v6.4.apk" download="SurajRoutine-v6.4.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">V6.4 native app (recomp, water, walk timer, make-up engine &amp; share card)</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
       </div>
 
-      <p class="section-cap">CROSS-DEVICE CLOUD AUTO-SYNC</p>
-      <div class="og-card">
-        <div class="og-pad" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:12px;color:var(--label-dim);">Optional: paste a personal GitHub Gist token once to auto-sync workouts &amp; auto-restore across any browser &amp; phone cleanly (zero Google OAuth expiry). ${st.cloudLastSync ? `<strong style="color:var(--acc);">${escHtml(st.cloudLastSync)}</strong>` : ''}</div>
-          <input type="password" id="st-cloud-token" class="og-input" placeholder="Private Gist Token (ghp_...)" value="${escHtml(st.cloudGistToken || '')}">
-          <div style="display:flex;gap:8px;">
-            <button id="st-cloud-sync-btn" class="btn-lime-pill" style="flex:1;justify-content:center;">Sync &amp; Save Now</button>
-            <button id="st-cloud-restore-btn" class="btn-modal-step" style="height:36px;">Check &amp; Restore</button>
+      ${(() => {
+        const cs = window.SurajCloudSync ? window.SurajCloudSync.getStatus() : { initialized: false, signedIn: false, conflicts: [], updateInfo: {} };
+        const lastSyncTxt = cs.lastSyncedAt ? `Synced ${new Date(cs.lastSyncedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Not synced yet';
+        const counts = window.SurajSyncCore ? window.SurajSyncCore.computeDigest(window.SurajSyncCore.exportStateToSyncRecords(state, cs.deviceId || 'pwa')).countsByType : {};
+        const upd = cs.updateInfo || {};
+        return `
+          <p class="section-cap">CLOUD SYNC &amp; BACKUP (AWS)</p>
+          <div class="og-card">
+            ${cs.expired ? `<div class="og-pad" style="background:rgba(255,159,10,0.12);color:#ff9f0a;font-size:12px;font-weight:600;">Sign in again to resume cloud backup. Your local data is safe.</div>` : ''}
+            ${cs.signedIn ? `
+              <div class="og-pad" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div><strong>${escHtml(cs.username || 'Signed in')}</strong><div style="font-size:11px;color:var(--label-dim);">${cs.syncing ? 'Syncing…' : lastSyncTxt} • ${cs.pendingCount || 0} pending</div></div>
+                  <button class="chip-pill" id="st-aws-signout">Sign out</button>
+                </div>
+                ${cs.lastError ? `<div style="font-size:11px;color:#ff9f0a;">${escHtml(cs.lastError)}</div>` : ''}
+                ${cs.lastIntegrityMsg ? `<div style="font-size:11px;color:var(--green);">${escHtml(cs.lastIntegrityMsg)}</div>` : ''}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="st-aws-sync-now" class="btn-lime-pill" style="flex:1;justify-content:center;" ${cs.syncing ? 'disabled' : ''}>Sync now</button>
+                  <button id="st-aws-restore" class="btn-modal-step" style="height:36px;">Restore from cloud</button>
+                </div>
+                ${!cs.migrated ? `
+                  <div style="border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(163,230,53,0.06);">
+                    <div style="font-size:12px;font-weight:700;">Upload your existing data to the cloud</div>
+                    <div style="font-size:11px;color:var(--label-dim);margin:3px 0 8px;">${counts.session || 0} sessions • ${counts.set || 0} sets • ${counts.weight || 0} weights • ${counts.photoMeta || 0} photos. Auto-downloads a local backup first.</div>
+                    <button id="st-aws-migrate" class="btn-lime-pill" style="width:100%;justify-content:center;">Upload &amp; Verify Existing Data</button>
+                  </div>` : `<div style="font-size:11px;color:var(--green);font-weight:600;">✓ Verified: existing data is in the cloud</div>`}
+              </div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span><strong>Wi-Fi Only</strong><div style="font-size:11px;color:var(--label-dim);">Skip cloud sync on metered connections</div></span>${sw('st-aws-wifi', cs.wifiOnly)}</div>
+              <div class="og-divider"></div>
+              <div class="og-row"><span><strong>Pause Sync</strong><div style="font-size:11px;color:var(--label-dim);">Keep logging offline without uploading</div></span>${sw('st-aws-pause', cs.paused)}</div>
+              ${cs.conflicts && cs.conflicts.length ? `
+                <div class="og-divider"></div>
+                <details class="og-pad"><summary style="font-size:12px;font-weight:600;cursor:pointer;">Diagnostics: conflicts.log (${cs.conflicts.length})</summary>
+                  <div style="font-size:10px;color:var(--label-dim);margin-top:6px;max-height:140px;overflow:auto;">
+                    ${cs.conflicts.slice(0, 20).map(c => `<div>${escHtml(c.at)} • ${escHtml(c.type)} • winner=${escHtml(c.winner)} (${escHtml(c.reason)})</div>`).join('')}
+                  </div>
+                </details>` : ''}
+            ` : `
+              <div class="og-pad" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:12px;color:var(--label-dim);">Private single-user backup (offline-first — signing in is optional). Forgot password = reset from AWS CLI.</div>
+                <input type="text" id="st-aws-user" class="og-input" placeholder="Username" autocomplete="username">
+                <input type="password" id="st-aws-pass" class="og-input" placeholder="Password" autocomplete="current-password">
+                <input type="text" id="st-aws-totp" class="og-input" placeholder="TOTP code (only if MFA enabled)" style="display:none;" inputmode="numeric">
+                <button id="st-aws-signin" class="btn-lime-pill" style="width:100%;justify-content:center;">Sign in to Cloud Sync</button>
+              </div>
+            `}
           </div>
-        </div>
-        <div class="og-divider"></div>
-        <div class="og-row"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(10,132,255,0.16);color:var(--blue);"><span class="material-symbols-rounded">cloud_sync</span></span><div><strong>Auto-Sync on Changes</strong><div style="font-size:11px;color:var(--label-dim);">Automatically pushes changes after workouts &amp; diet</div></div></span>${sw('st-cloud-auto', st.cloudAutoSync)}</div>
-      </div>
 
-      <p class="section-cap">DATA &amp; LOCAL BACKUP</p>
+          <p class="section-cap">ABOUT &amp; UPDATES</p>
+          <div class="og-card">
+            <div class="og-row">
+              <span><strong>Suraj Routine PWA</strong><div style="font-size:11px;color:var(--label-dim);">v${escHtml(upd.currentVersion || '6.4')}${upd.updateReady ? ` • New version v${escHtml(upd.latestVersion)} ready!` : ' • Up to date'}</div></span>
+              <button class="chip-pill" id="st-check-update">${upd.updateReady ? 'Reload now' : 'Check for updates'}</button>
+            </div>
+          </div>`;
+      })()}
+
+      <p class="section-cap">ADVANCED — EMERGENCY LOCAL BACKUP</p>
       <div class="og-card">
-        <button class="og-row" id="st-export"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(10,132,255,0.16);color:var(--blue);"><span class="material-symbols-rounded">upload</span></span><div><strong>Export Backup (.json)</strong><div style="font-size:11px;color:var(--label-dim);">Download sets, weights, history &amp; settings</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Export</span></button>
+        <button class="og-row" id="st-export"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(10,132,255,0.16);color:var(--blue);"><span class="material-symbols-rounded">upload</span></span><div><strong>Export a file (.json)</strong><div style="font-size:11px;color:var(--label-dim);">Offline fallback backup of sets, weights, history &amp; settings</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Export</span></button>
         <div class="og-divider"></div>
-        <label class="og-row" style="cursor:pointer;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(48,209,88,0.16);color:var(--green);"><span class="material-symbols-rounded">download</span></span><div><strong>Restore Backup (.json)</strong><div style="font-size:11px;color:var(--label-dim);">Import previously saved JSON backup</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Import</span><input type="file" id="st-import-file" accept=".json,application/json" hidden></label>
+        <label class="og-row" style="cursor:pointer;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(48,209,88,0.16);color:var(--green);"><span class="material-symbols-rounded">download</span></span><div><strong>Restore from file (.json)</strong><div style="font-size:11px;color:var(--label-dim);">Import previously saved JSON backup</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Import</span><input type="file" id="st-import-file" accept=".json,application/json" hidden></label>
       </div>
     `;
 
@@ -2906,20 +2960,100 @@
       else showToast('No active notifications (check quiet hours).');
     };
 
-    const ctInp = document.getElementById('st-cloud-token');
-    if (ctInp) ctInp.onchange = () => { state.settings.cloudGistToken = ctInp.value.trim(); saveState(false); };
-    const csBtn = document.getElementById('st-cloud-sync-btn');
-    if (csBtn) csBtn.onclick = () => {
-      if (ctInp) state.settings.cloudGistToken = ctInp.value.trim();
-      saveState(false);
-      syncToCloudGist(false);
-    };
-    const crBtn = document.getElementById('st-cloud-restore-btn');
-    if (crBtn) crBtn.onclick = () => {
-      if (ctInp) state.settings.cloudGistToken = ctInp.value.trim();
-      saveState(false);
-      restoreFromCloudGist(false);
-    };
+    const awsSignInBtn = document.getElementById('st-aws-signin');
+    if (awsSignInBtn && window.SurajCloudSync) {
+      awsSignInBtn.onclick = async () => {
+        const u = document.getElementById('st-aws-user')?.value.trim();
+        const p = document.getElementById('st-aws-pass')?.value;
+        const totpEl = document.getElementById('st-aws-totp');
+        try {
+          if (totpEl && totpEl.style.display !== 'none' && totpEl.value.trim()) {
+            const r = await window.SurajCloudSync.confirmTotp(totpEl.value.trim());
+            showToast(r.ok ? 'Signed in to Cloud Sync!' : 'Invalid TOTP code.');
+          } else {
+            if (!u || !p) { showToast('Enter username and password.'); return; }
+            const r = await window.SurajCloudSync.signIn(u, p);
+            if (r.needsTotp && totpEl) {
+              totpEl.style.display = 'block';
+              showToast('Enter your 6-digit authenticator code.');
+              return;
+            }
+            showToast(r.ok ? 'Signed in to Cloud Sync!' : 'Sign-in needs an additional step.');
+          }
+          renderSettingsView();
+        } catch (err) {
+          showToast(String(err?.message || 'Sign-in failed. Check credentials.'));
+        }
+      };
+    }
+    const awsSignOutBtn = document.getElementById('st-aws-signout');
+    if (awsSignOutBtn && window.SurajCloudSync) {
+      awsSignOutBtn.onclick = async () => {
+        await window.SurajCloudSync.signOut();
+        showToast('Signed out. Local data is untouched.');
+        renderSettingsView();
+      };
+    }
+    const awsSyncBtn = document.getElementById('st-aws-sync-now');
+    if (awsSyncBtn && window.SurajCloudSync) {
+      awsSyncBtn.onclick = async () => {
+        const r = await window.SurajCloudSync.syncNow(() => state, (next) => {
+          state = Object.assign({}, defaultState, next);
+          state.settings = Object.assign({}, defaultSettings, (next && next.settings) || {});
+          saveState(false); renderHeader();
+        });
+        showToast(r?.ok ? `Synced (${r.pushed || 0} up, ${r.pulled || 0} down)!` : (r?.error || 'Sync paused.'));
+        renderSettingsView();
+      };
+    }
+    const awsRestoreBtn = document.getElementById('st-aws-restore');
+    if (awsRestoreBtn && window.SurajCloudSync) {
+      awsRestoreBtn.onclick = async () => {
+        try {
+          const r = await window.SurajCloudSync.restoreFromCloud(() => state, (next) => {
+            state = Object.assign({}, defaultState, next);
+            state.settings = Object.assign({}, defaultSettings, (next && next.settings) || {});
+            applyAccentTheme(); saveState(false); renderHeader();
+          }, (msg) => showToast(msg));
+          showToast(`Restored ${r.restoredCount} records from cloud!`);
+          renderSettingsView();
+        } catch (e) { showToast('Restore failed: ' + (e?.message || 'offline')); }
+      };
+    }
+    const awsMigrateBtn = document.getElementById('st-aws-migrate');
+    if (awsMigrateBtn && window.SurajCloudSync) {
+      awsMigrateBtn.onclick = async () => {
+        try {
+          const r = await window.SurajCloudSync.migrateAndVerify(
+            () => state,
+            () => document.getElementById('st-export')?.click(),
+            (msg) => showToast(msg)
+          );
+          showToast(r.verified ? 'Verified: everything is in the cloud!' : `Check differences: ${r.diffs.join(', ')}`);
+          renderSettingsView();
+        } catch (e) { showToast('Migration paused: ' + (e?.message || 'offline')); }
+      };
+    }
+    const awsWifi = document.getElementById('st-aws-wifi');
+    if (awsWifi && window.SurajCloudSync) {
+      awsWifi.onclick = () => { window.SurajCloudSync.setWifiOnly(!window.SurajCloudSync.getStatus().wifiOnly); renderSettingsView(); };
+    }
+    const awsPause = document.getElementById('st-aws-pause');
+    if (awsPause && window.SurajCloudSync) {
+      awsPause.onclick = () => { window.SurajCloudSync.setPaused(!window.SurajCloudSync.getStatus().paused); renderSettingsView(); };
+    }
+    const checkUpdBtn = document.getElementById('st-check-update');
+    if (checkUpdBtn && window.SurajCloudSync) {
+      checkUpdBtn.onclick = async () => {
+        if (window.__surajIsWorkoutActive?.()) {
+          showToast('Finish your active workout before reloading.');
+          return;
+        }
+        const info = await window.SurajCloudSync.checkForPwaUpdate(true, () => Boolean(window.__surajIsWorkoutActive?.()));
+        showToast(info?.updateReady ? `Update v${info.latestVersion} ready!` : 'You are on the latest version.');
+        renderSettingsView();
+      };
+    }
 
     root.querySelectorAll('[data-set-wstep]').forEach(b => {
       b.onclick = () => { state.settings.defaultWeightStep = Number(b.dataset.setWstep); saveState(); renderSettingsView(); };
@@ -3297,5 +3431,26 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', () => {
+    init();
+    window.__surajGetState = () => state;
+    window.__surajApplyState = (next) => {
+      state = Object.assign({}, defaultState, next);
+      state.settings = Object.assign({}, defaultSettings, (next && next.settings) || {});
+      applyAccentTheme();
+      saveState(false);
+      renderHeader();
+      renderActiveView();
+    };
+    window.__surajIsWorkoutActive = () => {
+      const s = state.gymSessions?.[localDateISO()];
+      return Boolean(s && s.inTime && !s.done);
+    };
+    if (window.SurajCloudSync) {
+      window.SurajCloudSync.init(() => {
+        if (ui.activeView === 'view-settings') renderSettingsView();
+      });
+      window.SurajCloudSync.checkForPwaUpdate(false, window.__surajIsWorkoutActive);
+    }
+  });
 })();

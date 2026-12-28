@@ -300,6 +300,9 @@
 
   <script src="body_paths.js"></script>
   <script src="routineData.js"></script>
+  <script src="syncCore.js"></script>
+  <script src="awsClient.js"></script>
+  <script src="pwaCloudSync.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
@@ -307,6 +310,11 @@
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (hadController && !refreshing) {
+          // Never interrupt an active workout — defer reload until idle (Amendment 1 Section 3)
+          if (typeof window.__surajIsWorkoutActive === 'function' && window.__surajIsWorkoutActive()) {
+            window.__surajPendingReload = true;
+            return;
+          }
           refreshing = true;
           window.location.reload();
         }
@@ -315,7 +323,10 @@
         navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
           reg.update().catch(() => {});
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+            if (document.visibilityState === 'visible') {
+              reg.update().catch(() => {});
+              if (window.SurajCloudSync) window.SurajCloudSync.checkForPwaUpdate(false, () => Boolean(window.__surajIsWorkoutActive?.()));
+            }
           });
         }).catch(() => {});
       });

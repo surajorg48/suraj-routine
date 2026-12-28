@@ -43,6 +43,10 @@ customHeaders:
     headers:
       - key: 'Cache-Control'
         value: 'public, max-age=0, must-revalidate'
+  - pattern: 'amplify_outputs.json'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=0, must-revalidate'
   - pattern: 'ota/latest.json'
     headers:
       - key: 'Cache-Control'
