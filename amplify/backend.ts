@@ -36,6 +36,7 @@ const { cfnUserPool, cfnUserPoolClient, cfnIdentityPool } = backend.auth.resourc
 cfnUserPool.addPropertyDeletionOverride('UsernameAttributes');
 cfnUserPool.addPropertyDeletionOverride('AutoVerifiedAttributes');
 cfnUserPool.addPropertyDeletionOverride('AliasAttributes');
+cfnUserPool.addPropertyDeletionOverride('UserAttributeUpdateSettings');
 cfnUserPool.addPropertyOverride('Schema', [
   { Name: 'email', Required: false, Mutable: true },
 ]);
