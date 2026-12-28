@@ -12,3 +12,4 @@ android/.kotlin/
 .DS_Store
 Thumbs.db
 *.log
+*.apk

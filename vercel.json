@@ -5,6 +5,13 @@
   "installCommand": "echo skipping heavy AWS backend install on Vercel",
   "buildCommand": "npm test && node scripts/build-static.mjs --no-aws-bundle",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/SurajRoutine-v6.4.apk",
+      "destination": "https://suraj-routine-apk-6792eecb.s3.ap-south-1.amazonaws.com/apk/SurajRoutine-latest.apk",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

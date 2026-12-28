@@ -15,8 +15,7 @@ const STATIC_FILES = [
   'pwaCloudSync.js',
   'manifest.json',
   'timer-chime.wav',
-  'countdown-warning.mp3',
-  'SurajRoutine-v6.4.apk'
+  'countdown-warning.mp3'
 ];
 
 function getCommitShort() {

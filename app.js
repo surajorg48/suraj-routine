@@ -2839,7 +2839,9 @@
 
       <p class="section-cap">ANDROID NATIVE APP (BROWSER ONLY)</p>
       <div class="og-card">
-        <a href="SurajRoutine-v6.4.apk" download="SurajRoutine-v6.4.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Android APK</strong><div style="font-size:11px;color:var(--label-dim);">V6.4 native app (recomp, water, walk timer, make-up engine &amp; share card)</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
+        <a href="https://suraj-routine-apk-6792eecb.s3.ap-south-1.amazonaws.com/apk/SurajRoutine-latest.apk" download="SurajRoutine-latest.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:var(--acc-soft);color:var(--acc);"><span class="material-symbols-rounded">android</span></span><div><strong>Download Latest Release APK (v6.4.104+)</strong><div style="font-size:11px;color:var(--label-dim);">Signed release build with AWS Cloud Sync &amp; auto-updater</div></div></span><span style="color:var(--acc);font-weight:700;font-size:12px;">Download</span></a>
+        <div class="og-divider"></div>
+        <a href="https://suraj-routine-apk-6792eecb.s3.ap-south-1.amazonaws.com/apk/SurajRoutine-v6.4-bridge-debug.apk" download="SurajRoutine-v6.4-bridge-debug.apk" class="og-row" style="text-decoration:none;"><span style="display:flex;align-items:center;gap:10px;"><span class="setting-icon-tile" style="background:rgba(255,159,10,0.16);color:#ff9f0a;"><span class="material-symbols-rounded">cloud_upload</span></span><div><strong>Bridge Update (Existing Debug Install)</strong><div style="font-size:11px;color:var(--label-dim);">Install over old app first to back up existing data to AWS before switching to Release APK</div></div></span><span style="color:#ff9f0a;font-weight:700;font-size:12px;">Bridge</span></a>
       </div>
 
       ${(() => {
