@@ -2,7 +2,7 @@
   "name": "suraj-routine-pwa",
   "private": true,
   "version": "6.4.0",
-  "description": "Suraj Routine V6.4 — Offline-first gym tracker PWA with AWS Amplify Hosting and Gen 2 backend (Phase 2+)",
+  "description": "Suraj Routine V6.4 — Offline-first gym tracker PWA with AWS Amplify Hosting and Gen 2 backend",
   "type": "module",
   "engines": {
     "node": ">=20.6.0"
@@ -12,5 +12,21 @@
     "test": "node scripts/verify-static.mjs",
     "build": "node scripts/build-static.mjs",
     "verify": "npm run test && npm run build"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1197.0",
+    "@aws-sdk/client-s3": "3.1197.0",
+    "@aws-sdk/lib-dynamodb": "3.1197.0",
+    "aws-amplify": "6.22.3",
+    "jszip": "3.10.2"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend": "1.25.1",
+    "@aws-amplify/backend-cli": "1.10.1",
+    "@types/aws-lambda": "8.10.166",
+    "@types/node": "22.20.8",
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "10.8.1",
+    "typescript": "5.9.3"
   }
 }
