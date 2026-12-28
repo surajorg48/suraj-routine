@@ -2,6 +2,9 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
+  "installCommand": "echo skipping heavy AWS backend install on Vercel",
+  "buildCommand": "npm test && node scripts/build-static.mjs --no-aws-bundle",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",
@@ -21,7 +24,7 @@
       ]
     },
     {
-      "source": "/(|index.html|sw.js|styles.css|routineData.js|body_paths.js|app.js|manifest.json)",
+      "source": "/(|index.html|sw.js|styles.css|routineData.js|body_paths.js|app.js|syncCore.js|pwaCloudSync.js|version.json|manifest.json)",
       "headers": [
         {
           "key": "Cache-Control",
