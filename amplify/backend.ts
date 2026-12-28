@@ -134,9 +134,9 @@ for (const [id, fnResource] of [
   ['SnapshotBuilder', backend.snapshotBuilder],
   ['IntegrityCheck', backend.integrityCheck],
 ] as const) {
-  const cfnFn = fnResource.resources.cfnResources.cfnFunction;
-  cfnFn.reservedConcurrentExecutions = 5;
-
+  // NOTE: New AWS Free Plan projects have a total regional Lambda concurrency quota of 10
+  // (minimum unreserved floor = 10), so explicit reservedConcurrentExecutions is omitted.
+  // Re-enable reservedConcurrentExecutions = 5 only if the project's quota is raised above 20.
   const errAlarm = new cloudwatch.Alarm(opsStack, `${id}ErrorAlarm`, {
     alarmName: `suraj-routine-${id.toLowerCase()}-errors`,
     metric: fnResource.resources.lambda.metricErrors({ period: Duration.minutes(5) }),

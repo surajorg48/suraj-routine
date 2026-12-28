@@ -27,5 +27,5 @@
 
 - Existing budget `suraj-routine-monthly-budget` and SNS topic `suraj-routine-budget-alerts` are left unchanged (no additional budgets or cost alerts added per Amendment 1).
 - DynamoDB uses `PAY_PER_REQUEST`.
-- Lambdas use `arm64`, 256 MB memory, `reservedConcurrentExecutions = 5`, 60 s timeout, 14-day log retention, no VPC/NAT.
+- Lambdas use `arm64`, 256 MB memory, 60 s timeout, 14-day log retention, no VPC/NAT. (`reservedConcurrentExecutions` omitted because this project's Free Plan regional Lambda concurrency quota is already capped at 10, the minimum unreserved floor.)
 - S3 aborts incomplete multipart uploads after 7 days; `snapshot-builder` keeps the latest 30 snapshots and prunes older snapshots past 60 days beyond those 30.
