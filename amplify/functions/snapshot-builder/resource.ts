@@ -13,7 +13,7 @@ export const snapshotBuilder = defineFunction({
   architecture: 'arm64',
   memoryMB: 256,
   timeoutSeconds: 60,
-  schedule: 'cron(30 21 * * ? *)',
+  schedule: '30 21 * * ? *',
   logging: {
     retention: '2 weeks',
   },

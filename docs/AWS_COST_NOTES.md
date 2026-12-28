@@ -1,36 +1,31 @@
 # AWS Cost Notes — Suraj Routine (V6.4)
 
-## Architecture Cost Profile (Single User, `ap-south-1`)
+> Architecture rule: **pay-per-request / serverless services only** — no EC2, no RDS, no NAT gateways, no provisioned DynamoDB capacity, and no always-on resources.
 
-All services are strictly **pay-per-request / serverless** — zero EC2 instances, zero RDS databases, zero NAT gateways, zero provisioned DynamoDB capacity, and zero always-on resources.
+## Account Plan Terms
 
-| Service | Usage Estimate (1 user / month) | Estimated Monthly Cost (USD) |
-|---|---|---|
-| **Amplify Hosting** | ~2–5 builds/mo (~2 min each), <1 GB served | **$0.00 – $0.25** (usually within Free Tier) |
-| **Amazon Cognito** | 1 MAU (`allowSelfSignUp = false`) | **$0.00** (Free Tier: 10,000 MAUs for Essentials / 50,000 legacy) |
-| **AWS AppSync** | ~5,000–15,000 GraphQL ops/mo | **$0.00 – $0.06** |
-| **Amazon DynamoDB** (`PAY_PER_REQUEST`) | <10 MB storage, ~10k writes / 20k reads | **$0.00 – $0.05** |
-| **Amazon S3** | Photos (~200 MB) + 30–60 zip snapshots (~50 MB) | **$0.01 – $0.03** |
-| **AWS Lambda** (arm64, 256 MB, concurrency 5) | ~30 daily snapshots + ~4 weekly checks (~60 GB-s/mo) | **$0.00** (within 400,000 GB-s free tier) |
-| **Amazon CloudWatch** (14-day logs + 3 alarms) | <10 MB logs/mo + 3 standard alarms | **$0.00 – $0.30** |
-| **Amazon SNS** | Near-zero notifications (alerts only) | **$0.00** |
-| **AWS Budgets** | 1 budget (`suraj-routine-monthly-budget`) | **$0.00** (first 2 budgets free) |
-| **Estimated Total** | | **~$0.01 – $0.70 / month** |
+- **Current project plan:** `FREE` plan with **$100.00 USD** credits expiring **`2027-06-28`**.
+- Under AWS's new Free Plan, usage draws from the credit pool and the plan pauses/suspends if credits are depleted or expire (up to 6 months or credits exhausted, whichever comes first). On a Paid Plan, credits apply first and standard pay-as-you-go rates apply thereafter.
+- **Offline guarantee:** Whether the AWS project is active, paused, or expired, **Suraj Routine keeps working fully offline** (workouts, timers, habits, water, diet, progress, and local `.zip` exports do not depend on AWS).
 
-*(Actual charges are covered by your project's $100 Free Tier credits while active.)*
+## Service-by-Service Allowances & Billing
 
-## Guardrails Configured
+*(Pricing checked against official `aws.amazon.com` pages on 2026-12-28. Exact `ap-south-1` per-unit rates where not confirmed directly are marked `unverified`.)*
 
-- **AWS Budget:** `suraj-routine-monthly-budget` ($10/month limit) with `ACTUAL` alerts at **30% ($3)**, **50% ($5)**, and **100% ($10)** publishing to SNS topic `suraj-routine-budget-alerts`.
-- **DynamoDB:** Explicit `PAY_PER_REQUEST` billing mode (no idle WCU/RCU charges).
-- **Lambda:** `arm64`, 256 MB memory, `reservedConcurrentExecutions = 5`, 60 s timeout, no VPC/NAT.
-- **CloudWatch Logs:** 14-day retention on both Lambda log groups.
-- **S3 Lifecycle:** `AbortIncompleteMultipartUploads7d` aborts orphaned uploads after 7 days. `snapshot-builder` deletes snapshots older than 60 days **only when more than 30 snapshots exist** (keeps the latest 30 snapshots safe even during long breaks; photos are kept forever).
-- **Tagging:** All resources tagged `app=suraj-routine`.
+| Service | No-duration-limit monthly free allowance | Time-limited / Free Plan allowance | Billed after allowance |
+|---|---|---|---|
+| **Amplify Hosting (Gen 2)** | `unverified` (note: AWS docs publish a $0 Basic plan for Gen 3 — 5 vCPU-hr, 400 GB-hr, 100 GB transfer, 1M requests; Gen 2 build-minute / GB-served free tier terms in `ap-south-1` were not confirmed directly) | Covered by Free Plan credits until `2027-06-28` | Build minutes + GB served + storage (`unverified` exact `ap-south-1` Gen 2 rate) |
+| **Amazon Cognito (User Pools — Lite / Essentials)** | 10,000 MAUs/mo (direct/social sign-in; 50 MAUs for SAML/OIDC federation) | Same | **$0.015 / MAU** beyond 10,000 (Essentials); SMS MFA billed separately via SNS (not used here) |
+| **AWS AppSync** | None confirmed | 12-month free tier on new accounts (exact Gen 2/2026 block count `unverified`) | **$4.00 / million** queries/mutations; **$2.00 / million** real-time updates; **$0.08 / million** connection minutes |
+| **Amazon DynamoDB (On-Demand)** | 25 GB Standard storage (note: the 25 WCU/25 RCU allowance is for *provisioned* mode; this app uses **On-Demand** `PAY_PER_REQUEST`) | 15 GB data transfer out (12 months); 1 GB/mo thereafter | **~$1.25 / million** WRUs, **~$0.25 / million** RRUs, **~$0.25 / GB-month** storage (`unverified` exact `ap-south-1` rate) |
+| **AWS Lambda** (arm64, 256 MB, concurrency 5) | 1M requests/mo + 400,000 GB-seconds/mo + 512 MB `/tmp` | Same | Standard per-request + GB-second compute rate (`unverified` exact `ap-south-1` rate) |
+| **Amazon S3** | None confirmed | 12-month free tier: 5 GB S3 Standard, 20,000 GET, 2,000 PUT/COPY/POST/LIST | **~$0.023 / GB-month** Standard storage (first 50 TB); request + data transfer out tiers (`unverified` exact `ap-south-1` rate) |
+| **Amazon EventBridge (Scheduler)** | Up to 14M scheduler invocations/mo | Same | Custom event bus ingress/egress rates (`unverified` for cron rules used by Amplify `schedule`) |
+| **Amazon CloudWatch Logs** | 5 GB ingestion/archive/Logs Insights scan + 1M API requests + 10 custom metrics | Same | Standard per-GB ingestion & storage (log retention set to **14 days**) |
 
-## After Free Credits Expire (`2027-06-28`)
+## Existing Guardrails
 
-Your project is on the **FREE** plan with **$100.00 USD** credits expiring **2027-06-28**.
-- Before or around `2027-06-28`, review **AWS Settings → Billing** to decide whether to upgrade to the paid plan (~<$1/month at single-user usage) or keep a spend limit / tear down AWS resources.
-- If the plan expires or pauses your project, **Suraj Routine keeps working 100% offline** — logging workouts, timers, habits, water, diet, progress, and local `.zip` exports do not depend on AWS.
-
+- Existing budget `suraj-routine-monthly-budget` and SNS topic `suraj-routine-budget-alerts` are left unchanged (no additional budgets or cost alerts added per Amendment 1).
+- DynamoDB uses `PAY_PER_REQUEST`.
+- Lambdas use `arm64`, 256 MB memory, `reservedConcurrentExecutions = 5`, 60 s timeout, 14-day log retention, no VPC/NAT.
+- S3 aborts incomplete multipart uploads after 7 days; `snapshot-builder` keeps the latest 30 snapshots and prunes older snapshots past 60 days beyond those 30.
