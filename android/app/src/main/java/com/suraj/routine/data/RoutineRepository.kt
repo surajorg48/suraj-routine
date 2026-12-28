@@ -165,7 +165,7 @@ class RoutineRepository(private val context: Context) {
         refreshStateForDate(date)
     }
 
-    private fun refreshStateForDate(date: LocalDate) {
+    internal fun refreshStateForDate(date: LocalDate) {
         val dateStr = date.toString()
         val sets = prefs.getStringSet("sets_$dateStr", emptySet()) ?: emptySet()
         _completedSets.value = sets

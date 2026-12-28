@@ -17,6 +17,11 @@ class SurajRoutineApp : Application() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels()
+        com.suraj.routine.data.CloudSyncManager.init(this)
+        com.suraj.routine.service.CloudSyncWorker.schedulePeriodic(
+            this,
+            com.suraj.routine.data.CloudSyncManager.state.value.wifiOnly
+        )
     }
 
     private fun createNotificationChannels() {

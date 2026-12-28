@@ -34,6 +34,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -61,6 +62,14 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Official AWS Amplify Gen 2 Android libraries (Auth, API/AppSync, Storage/S3) + WorkManager
+    implementation("com.amplifyframework:core:2.27.4")
+    implementation("com.amplifyframework:aws-auth-cognito:2.27.4")
+    implementation("com.amplifyframework:aws-api:2.27.4")
+    implementation("com.amplifyframework:aws-storage-s3:2.27.4")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

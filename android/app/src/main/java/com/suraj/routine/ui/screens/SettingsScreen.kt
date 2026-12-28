@@ -871,96 +871,21 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. GOOGLE DRIVE AUTO-SYNC & AUTO-RESTORE
+            // 6. AWS CLOUD SYNC & BACKUP (Replaces Google Drive — offline-first, username + password)
             item {
-                val isDriveConnected = !settings.cloudDriveUri.isNullOrEmpty()
-                SettingsGroup(
-                    title = "GOOGLE DRIVE AUTO-SYNC & RESTORE",
-                    footer = "Link a Google Drive file via Android Drive picker once. Every completed workout, weight, and protein update auto-exports to it—and linking an existing file checks & auto-restores immediately."
-                ) {
-                    SettingActionRow(
-                        icon = if (isDriveConnected) Icons.Rounded.CloudDone else Icons.Rounded.CloudSync,
-                        iconTint = if (isDriveConnected) OgGreen else OgBlue,
-                        title = if (isDriveConnected) "Google Drive Linked ✓" else "Connect Google Drive Auto-Backup",
-                        subtitle = if (settings.cloudLastSync.isNotEmpty()) settings.cloudLastSync else "Tap to choose Google Drive save location",
-                        value = if (isDriveConnected) "Relink" else "Connect",
-                        onClick = { linkDriveFileLauncher.launch("suraj-v62-drive-sync.json") }
-                    )
-
-                    if (isDriveConnected) {
-                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
-                        SettingSwitchRow(
-                            icon = Icons.Rounded.CloudSync,
-                            iconTint = accent,
-                            title = "Auto-Export on Changes",
-                            subtitle = "Automatically updates Drive file after workouts & logs",
-                            checked = settings.cloudAutoSync,
-                            onCheckedChange = { checked ->
-                                repository.updateSettings { it.copy(cloudAutoSync = checked) }
-                            }
-                        )
-                        HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
-                        SettingActionRow(
-                            icon = Icons.Rounded.Upload,
-                            iconTint = accent,
-                            title = "Sync to Drive Now",
-                            subtitle = "Force upload latest phone progress to linked Drive file",
-                            value = "Sync",
-                            onClick = {
-                                val ok = repository.syncToCloudDriveNow()
-                                Toast.makeText(context, if (ok) "Synced to Google Drive!" else "Sync failed—relink Drive file.", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    }
-
-                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
-                    SettingActionRow(
-                        icon = Icons.Rounded.Download,
-                        iconTint = OgGreen,
-                        title = "Check & Auto-Restore from Drive",
-                        subtitle = if (isDriveConnected) "Reads linked Drive file & restores saved history" else "Pick existing Drive backup file to connect & auto-restore",
-                        value = "Restore",
-                        onClick = {
-                            if (isDriveConnected) {
-                                val ok = repository.checkAndRestoreFromCloudDrive()
-                                Toast.makeText(context, if (ok) "Data restored from Google Drive!" else "Could not read linked file—re-pick below.", Toast.LENGTH_SHORT).show()
-                                if (!ok) restoreDriveFileLauncher.launch(arrayOf("application/json", "*/*"))
-                            } else {
-                                restoreDriveFileLauncher.launch(arrayOf("application/json", "*/*"))
-                            }
-                        }
-                    )
-                }
+                com.suraj.routine.ui.components.CloudSettingsSection(
+                    repository = repository,
+                    accent = accent
+                )
             }
 
-            // 7. COMPLETE BACKUP (.ZIP + .JSON) & DRIVE STATUS (Section 5.3 & 5.4)
+            // 7. ADVANCED — EMERGENCY LOCAL BACKUP (.ZIP)
             item {
                 val lastLocalLabel = remember(settings) { repository.getLastLocalBackupLabel() }
-                val driveStatus = remember { com.suraj.routine.service.DriveBackupManager.getStatus(context) }
                 SettingsGroup(
-                    title = "COMPLETE BACKUP (SCHEMA V2 + DRIVE APPDATA)",
-                    footer = "$lastLocalLabel • Drive scope: drive.appdata (hidden folder). Setup guide: docs/DRIVE_SETUP.md."
+                    title = "ADVANCED — EMERGENCY LOCAL BACKUP",
+                    footer = "$lastLocalLabel • Cloud is primary; keep a local .zip export as an offline fallback."
                 ) {
-                    SettingActionRow(
-                        icon = Icons.Rounded.CloudSync,
-                        iconTint = if (driveStatus.needsReconnect) OgOrange else if (driveStatus.connected) OgGreen else OgBlue,
-                        title = when {
-                            driveStatus.needsReconnect -> "Reconnect Google Drive (Token Expired)"
-                            driveStatus.connected -> "Drive Connected (${driveStatus.accountLabel})"
-                            else -> "Drive Backup (drive.appdata)"
-                        },
-                        subtitle = when {
-                            driveStatus.queuedOffline -> "Offline — backup queued to sync later"
-                            driveStatus.lastSuccess.isNotBlank() -> "Last Drive backup: ${driveStatus.lastSuccess}"
-                            driveStatus.lastError.isNotBlank() -> driveStatus.lastError
-                            else -> "Uses SAF Drive Files picker above or REST API OAuth (no hard-coded secrets)"
-                        },
-                        value = if (driveStatus.connected) "OK" else "Setup",
-                        onClick = {
-                            Toast.makeText(context, "See docs/DRIVE_SETUP.md for Cloud Console OAuth setup (or use SAF export above).", Toast.LENGTH_LONG).show()
-                        }
-                    )
-                    HorizontalDivider(color = OgRaisedLine, thickness = 0.7.dp)
                     SettingActionRow(
                         icon = Icons.Rounded.Upload,
                         iconTint = OgLime,
@@ -1277,7 +1202,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsGroup(
+internal fun SettingsGroup(
     title: String,
     footer: String? = null,
     content: @Composable () -> Unit
@@ -1325,7 +1250,7 @@ private fun SettingIconTile(icon: ImageVector, tint: Color) {
 }
 
 @Composable
-private fun SettingSwitchRow(
+internal fun SettingSwitchRow(
     icon: ImageVector,
     iconTint: Color,
     title: String,
@@ -1361,7 +1286,7 @@ private fun SettingSwitchRow(
 }
 
 @Composable
-private fun SettingActionRow(
+internal fun SettingActionRow(
     icon: ImageVector,
     iconTint: Color,
     title: String,
