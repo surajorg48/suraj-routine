@@ -9,7 +9,7 @@
   },
   "scripts": {
     "lint": "node scripts/verify-static.mjs --lint-only",
-    "test": "node scripts/verify-static.mjs",
+    "test": "node scripts/verify-static.mjs && node tests/sync-core.test.mjs",
     "build": "node scripts/build-static.mjs",
     "verify": "npm run test && npm run build"
   },
