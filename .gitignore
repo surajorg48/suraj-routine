@@ -4,6 +4,11 @@ dist
 .amplify
 amplify_outputs.json
 android/app/src/main/res/raw/amplify_outputs.json
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
 .DS_Store
 Thumbs.db
 *.log
